@@ -1,0 +1,140 @@
+# Architecture
+
+## Layers: simplified Feature-Sliced Design
+
+| Layer | Holds | May import |
+|---|---|---|
+| `app/` | shell, `app.config.ts`, `app.routes.ts`, interceptors, global error handler | everything below |
+| `pages/` | one folder per route: route file with `providers`, page component, resolver, URL ↔ state mapping | features, entities, shared |
+| `features/` | every block on screen together with its own forms and dialogs | entities, shared |
+| `entities/` | business entities: types, API, stores, small presentational UI | shared |
+| `shared/` | no business logic: HTTP helpers, UI primitives (helm and our own), pure utils, config | no other layer |
+
+Rules:
+1. Imports go downward only.
+2. Slices on the same layer don't import each other.
+   - If two features need the same thing, it moves into `entities` or `shared`.
+   - A dialog reachable from two places becomes a child route.
+   - Entity stores get the account id from the `ACCOUNT_ID` token in `shared/lib`.
+3. Import a slice only through its `index.ts`. `eslint-plugin-boundaries` enforces rules 1–3.
+4. Segments: `ui/` (rendering), `model/` (stores, types, form schemas), `api/` (HTTP only), `lib/` (pure functions). Tests sit next to the code as `*.spec.ts`.
+
+Not used: `processes`, a separate `widgets` layer, `@x` cross-imports.
+
+## Folder tree
+
+```text
+src/
+├── app/          app.ts (shell: <app-header/> <app-main-nav/> <router-outlet/> <hlm-toaster/>)
+│                 app.config.ts, app.routes.ts, global-error-handler.ts
+│                 interceptors/ auth, error, loading
+├── pages/
+│   ├── dashboard/   dashboard.routes.ts (providers: AccountsListStore; children: new-account)
+│   │                dashboard.page.ts, lib/dashboard-query.ts
+│   ├── account/     account.routes.ts (providers: ACCOUNT_ID, AccountStore, PolicyStore, MessageStore,
+│   │                RecommendationStore; children: policies/new, policies/:policyId/edit + roleGuard)
+│   │                account.resolver.ts, account.page.ts
+│   └── not-found/  forbidden/  coming-soon/
+├── features/
+│   ├── header/            ui/ header, account-search, user-menu
+│   ├── main-nav/          ui/main-nav, model/nav-items
+│   ├── work-queue/  portfolio-goals/  quick-actions/  market-intelligence/
+│   ├── accounts-table/    ui/ table, toolbar · model/accounts-list.store · lib/group-rows
+│   ├── create-account/    ui/create-account-dialog · model/account.schema
+│   ├── account-header/  needs-attention/  performance-metrics/  policy-cards/  account-status/
+│   ├── decision-support/  ui/ decision-support, winnability-panel, recommendations
+│   ├── communication/     ui/ communication, message-card, reply-form · lib/filter-messages
+│   ├── policies-table/    ui/ policies-table, policies-toolbar, delete-policy-dialog
+│   └── policy-form/       ui/policy-form-dialog · model/policy.schema
+├── entities/
+│   ├── session/      model/auth.store (root) · lib/role.guard
+│   ├── task/         api/task.api · model/work-queue.store (root)
+│   ├── lookups/      model/lookups.store (root)
+│   ├── account/      api/account.api · model/account.store · ui/ appetite-badge, winnability-dots
+│   ├── policy/       api/policy.api · model/policy.store · ui/policy-status · lib/rate-change
+│   ├── message/      api · model/message.store
+│   ├── recommendation/ api · model/recommendation.store
+│   └── goal/  news/  api (resource factory) · model (types)
+└── shared/
+    ├── api/     API_URL, ApiError + mapHttpError, list-params, SKIP_ERROR_TOAST
+    ├── ui/      helm/*, data-table, table-pagination, faceted-filter, block-state,
+    │            charts (line-chart, bar-list), target-gauge, stepper, status-dot
+    ├── lib/     optimistic, aggregate, date, toast.service, loading-indicator, account-id.token, pipes/
+    └── config/  routes.ts (path constants)
+```
+
+At the repo root: `mock-api/` (server.js, seed.json, db.json in .gitignore), `e2e/`, `.github/workflows/ci.yml`, `docs/`, `proxy.conf.json` and `vercel.json`.
+
+## Data flow
+
+1. A component never calls `HttpClient`. It reads signals from a store, or holds a read-only resource that comes from an entity API.
+2. The `api/` files only build `httpResource`s and run mutations. They hold no state and show no toasts.
+3. Stores keep the resources and expose `computed` values. Mutations go through `optimistic()`.
+4. Interceptors hold the cross-cutting concerns: the auth header, loading count, error → `ApiError` → toast, and one retry for GET requests on status 0 or 5xx. These are the only places that use RxJS operators.
+
+### Dashboard: URL as the source of truth
+
+`?wq=pending&q=marine&status=Active,Pending&appetite=HIGH&lob=…&sort=renewalDate&order=asc&group=status&page=2&size=10`
+
+1. `withComponentInputBinding()` turns query params into page `input()`s.
+2. `lib/dashboard-query.ts` parses them into an `AccountsQuery` and drops invalid values.
+3. `AccountsListStore` reads the query. Its `httpResource` refetches on change and cancels the stale request.
+4. When the user changes a filter, the page calls `router.navigate([], { queryParams, queryParamsHandling: 'merge', replaceUrl: true })`.
+
+The search text goes into the URL immediately, but the request uses `debounced(q, 300)`. Default values are not written to the URL.
+
+### Account page
+
+- `accountResolver` loads only `GET /accounts/:id`. The header, attention, metrics, status, compliance and winnability are fields on the account, so they render at once. A 404 redirects to `/not-found` with `RedirectCommand`.
+- `PolicyStore`, `MessageStore` and `RecommendationStore` build their resources from `ACCOUNT_ID`. Each block has its own skeleton, empty state and error state with Retry, so a failure in one block doesn't break the others.
+- Moving from `/accounts/101` to `/accounts/102` reuses the same route injector, which is why every resource is driven by the `ACCOUNT_ID` signal.
+
+## Stores
+
+| Store | Slice, scope | State | Derived | Mutations |
+|---|---|---|---|---|
+| `AuthStore` | entities/session, root | user (mock), role (signal + localStorage) | initials, canEdit | switchRole |
+| `WorkQueueStore` | entities/task, root (the header shows the open-task count everywhere) | items | counts, openTasks | complete (optimistic) |
+| `LookupsStore` | entities/lookups, root | lookups, one request per session | — | — |
+| `AccountsListStore` | features/accounts-table, `/dashboard` route | query, list resource | items (linkedSignal), total (`X-Total-Count`), pageCount, isEmpty, groups | create + reload |
+| `AccountStore` | entities/account, `/accounts/:id` route | account from resolver | complianceProgress, factorsUp/Down | — |
+| `PolicyStore` | entities/policy, `/accounts/:id` route | resource, activeId | totals, exposure | add, update, remove (optimistic) |
+| `MessageStore` | entities/message, `/accounts/:id` route | resource | — | reply (optimistic) |
+| `RecommendationStore` | entities/recommendation, `/accounts/:id` route | resource | — | apply (optimistic) |
+
+Goals and News have no store: the feature component holds `goalApi.resource()` or `newsApi.resource()` as a field. Client-side filters for messages and policies are local signals in the feature.
+
+Route stores are destroyed when you leave the route because of `withAutoCleanupInjectors()`. Store classes use `@Injectable()` with no `providedIn`.
+
+## Optimistic mutation
+
+1. Take a snapshot: `prev = res.value()`.
+2. Update the resource value with `res.value.update(…)`. A POST gets a temporary negative id and `pending: true`.
+3. Await the request with `firstValueFrom`.
+4. On success, replace the temporary entity with the server response.
+5. On error, put back the snapshot with `res.value.set(prev)`, show a toast and rethrow, so that `submit()` turns it into a form error.
+
+While an entity is pending, actions on it are disabled, so mutations can't overtake each other and no queue is needed.
+
+## Errors
+
+| Status | `ApiError.kind` | Toast | Behaviour |
+|---|---|---|---|
+| 0 | network | "Can't reach the server." | GET retried once |
+| 401 | unauthorized | "Session expired." | — |
+| 403 | forbidden | "You don't have permission to do that." | — |
+| 404 | not-found | none | resolver redirects, or the block shows an empty state |
+| 409/422 | validation | server message | — |
+| 5xx | server | "Something went wrong. Try again." | GET retried once |
+
+`SKIP_ERROR_TOAST` (an `HttpContextToken`) turns off the global toast for requests that show their own toast: the async validator and the mutations.
+
+## How signals cover the RxJS items in the rubric
+
+| Rubric item | Our solution |
+|---|---|
+| cancellation / `switchMap` | `httpResource` cancels the previous request when its params change |
+| caching / `shareReplay` | one resource in a store that every consumer reads (`LookupsStore`); route-scoped stores |
+| debounce | `debounced()`, `validateHttp({ debounce })` |
+| error paths | `catchError` and `retry` in `error.interceptor` |
+| no memory leaks | no `.subscribe()` in feature code; resources are tied to injectors |

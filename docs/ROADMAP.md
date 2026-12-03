@@ -1,0 +1,58 @@
+# Roadmap (12 h)
+
+CI comes first, so that infrastructure surprises show up in hour one; the Vercel deploy waits until the API hosting question is settled. Each phase is merged as one PR.
+
+| # | Phase | Time | Done when |
+|---|---|---|---|
+| 0 | Scaffold: `ng new` (22), Tailwind v4, `spartan init` + theme, ESLint + boundaries, Prettier, Vitest, Playwright, CI | 1 h | **Gate: CI is green** |
+| 1 | Mock API and models: `seed.json`, `server.js`, entity types, `*.api.ts` | 1 h | every endpoint in `DATA-MODEL.md` answers |
+| 2 | App and shell: interceptors, toasts, `AuthStore` + `roleGuard`, header, main-nav, system pages, theme matching the mockups | 1 h | role switch works; `/forbidden` works |
+| 3 | Dashboard: data-table wrapper, work-queue, accounts-table with URL sync, goals, quick actions, news | 2.5 h | filters survive a reload |
+| 4 | Account (read): resolver, header, metrics, cards, status, decision support, communication (read), policies table | 2 h | **Gate: both screens show data** |
+| 5 | Forms and mutations: policy form (sync + async validation, optimistic), create-account, Apply, Reply, Delete, Mark as completed | 2 h | rollback demo works with `X-Mock-Fail` |
+| 6 | Tests: 12 unit spec files and the e2e happy path with axe | 1.5 h | `npm test` and `npm run e2e` are green |
+| 7 | Polish: Vercel deploy, responsive layout, a11y pass, README, Loom, checklist | 1 h | **Gate: submission checklist closed** |
+
+## Cut in this order if behind
+1. Group in My accounts; search, filter and group in Communication and in the policies table; the View history and View trend dialogs.
+2. Header search.
+3. TTL cache for list pages.
+4. `canDeactivate` and the second e2e test (rollback).
+5. Delete policy (Apply and Reply already show rollback).
+6. The create-account form (keep the button and list the form under Next steps in the README).
+
+Never cut: query params, the resolver, the guard, the interceptor, the policy form with its async validator, one optimistic update, 6 unit tests plus one e2e test, CI and deploy.
+
+## Unit test plan
+
+1. `loss-ratio-level.pipe` (thresholds, null)
+2. `winnability-level.pipe`
+3. `compact-currency.pipe`
+4. `aggregate` (weightedAverage, groupBy, share)
+5. `dashboard-query` (round trip, defaults not written, junk dropped)
+6. `policy.schema` (debounce, notUnique, network error → null, excludeId)
+7. `policy-form-dialog` (dateOrder; Save disabled while invalid or pending)
+8. `error.interceptor` (500 → toast + kind, SKIP_ERROR_TOAST, retry only for GET)
+9. `auth.interceptor` + `role.guard`
+10. `accounts-list.store` (cancellation, debounce, statuses, X-Total-Count)
+11. `policy.store` (optimistic add → 500 → rollback; totals)
+12. `work-queue` component with ATL (counts, arrow keys, aria-selected)
+
+E2E happy path:
+- search "Maritime", then check that `?q=` is in the URL;
+- reload and check that the filter is kept;
+- open the account and add a policy with a duplicate number, then check the inline error;
+- fix the number and save, then check the new row and the TOTAL;
+- run axe on both pages.
+
+## Submission checklist
+- [ ] `npm ci && npm run lint && npm test && npm run build && npm run e2e` pass on a clean clone.
+- [ ] CI is green on the last PR.
+- [ ] The live demo works in an incognito window, the API answers, and the deep link `/accounts/103` works.
+- [ ] Filters in the URL survive a reload in production.
+- [ ] A viewer opening `/accounts/103/policies/new` lands on `/forbidden`.
+- [ ] Every page can be used with Tab, and focus is always visible.
+- [ ] At 768 px the page itself doesn't scroll sideways.
+- [ ] No `any`, no `console.log`, no Cyrillic; commits are in English.
+- [ ] The README is complete, with the sections required in `REQUIREMENTS.md`.
+- [ ] Loom, 2–4 min: filters and URL, async validation, rollback, role switch, CI.

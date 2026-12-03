@@ -1,0 +1,118 @@
+# Underwriting Workbench — guide for Claude
+
+An Angular 22 test assignment: two screens (Dashboard and Account) for an insurance underwriter, backed by a json-server mock API, with tests, CI and hosting. The time budget is 8–12 hours, so prefer the simplest solution that meets the requirement.
+
+Read these before non-trivial work:
+
+- `docs/REQUIREMENTS.md`: what the assignment demands and how it is graded. This is the source of truth for scope.
+- `docs/ARCHITECTURE.md`: layers, folder rules, state and data flow.
+- `docs/DATA-MODEL.md`: the seed collections and every endpoint.
+- `docs/FEATURES.md`: the behaviour of every block on screen.
+- `docs/ROADMAP.md`: phases, what to cut when time runs short, and the submission checklist.
+- `docs/DECISIONS.md`: decisions already taken. Do not reopen them without asking.
+- `docs/mockups/*.png`: the design. Compare against it when building UI.
+
+## Non-negotiable
+
+- Everything in the repo is in English: code, comments, commits, PR text, docs. No Cyrillic anywhere.
+- Don't add features that are neither in `docs/REQUIREMENTS.md` nor on the mockups. If something seems missing, ask.
+- No `any`, no `console.log`, no `.subscribe()` in feature code, and no NgModules.
+
+## Commands
+
+```bash
+npm run start:all   # mock API on :3001 + ng serve (proxy /api → :3001)
+npm run start:api   # mock API only
+npm run api:reset   # copy mock-api/seed.json → mock-api/db.json
+npm run lint
+npm test            # Vitest, single run
+npm run build
+npm run e2e         # Playwright; starts api + app itself
+```
+
+After every change, run `npm run lint && npm test && npm run build` before saying the work is done (the `verify` skill does this). Run e2e when routing, forms or a whole screen changed.
+
+## Architecture: simplified FSD, five layers
+
+```
+src/
+  app/       shell (header + nav + outlet + toaster), config, routes, interceptors
+  pages/     one folder per route; provides route-scoped stores; composes features
+  features/  every on-screen block and its own forms/dialogs (header, work-queue, accounts-table, policy-form, …)
+  entities/  business entities: model types, api, stores, small UI (session, task, account, policy, message, …)
+  shared/    no business logic: api helpers, ui (helm + own primitives), lib, config
+```
+
+- Imports go downward only: `app → pages → features → entities → shared`. Nothing imports upward or sideways.
+- Features never import other features. Entities never import other entities. Put shared code one layer down.
+  - A dialog opened from two places is a child route, linked from both places (`/dashboard/new-account`, `/accounts/:id/policies/new`).
+  - Entity stores that need the account id inject `ACCOUNT_ID` from `shared/lib`.
+- Import a slice only through its `index.ts`, using the aliases `@app @pages @features @entities @shared`. `eslint-plugin-boundaries` enforces both rules.
+- Segments inside a slice are `ui/` (rendering only), `model/` (stores, types, form schemas), `api/` (HTTP only, no state) and `lib/` (pure functions).
+- The header is independent. It lives in `features/header`, is rendered once by the shell, and must never know about pages.
+
+## Angular conventions
+
+- Use Angular 22 APIs: standalone components (the default), `inject()`, `input()` / `output()` / `model()`, `@if` / `@for (…; track …)` / `@switch` / `@let`, and OnPush (the default).
+- Signals first.
+  - Reads use `httpResource`, which already gives you cancellation, last-request-wins and loading/error status.
+  - Derived values use `computed`, plus `linkedSignal` where state must reset when its source changes.
+  - Debounce with `debounced(signal, ms)`.
+  - RxJS is allowed only in interceptors (`retry`, `catchError`) and for an occasional throttle that is turned into a signal with `toSignal`.
+- Writes go through store methods: `firstValueFrom(http…)` wrapped in `shared/lib/optimistic.ts` (snapshot → `res.value.update` → await → rollback and toast on error).
+- Forms use Signal Forms (`@angular/forms/signals`), not Reactive Forms. That is a deliberate deviation from the assignment and is documented in the README. Check the exact API names (`form`, `schema`, `required`, `validate`, `validateHttp`, `submit`, …) with the Angular CLI MCP `search_documentation` tool before you write the form code.
+- Service scope:
+  - Feature and entity stores use `@Injectable()` with no `providedIn`, and are listed in the route's `providers`.
+  - Only these live in root: `AuthStore`, `WorkQueueStore`, `LookupsStore`, `ToastService`, `LoadingIndicator`, `GlobalErrorHandler` and the interceptors.
+  - Beware that `@Service()` provides in root by default.
+- The router uses `withComponentInputBinding()`, so query params arrive as page `input()`s, and `withAutoCleanupInjectors()`, so route stores are destroyed when you leave the route.
+- The URL is the source of truth for dashboard filters, sort, group, page and tab. Default values are not written to the URL.
+
+## Data and API
+
+- json-server **0.17.x** (not v1) runs through `mock-api/server.js`. The server adds:
+  - the `/api` prefix;
+  - a response delay set by `API_DELAY`;
+  - forced failures through `X-Mock-Fail: 500` or `?__fail=1`;
+  - 401 when there is no `Authorization` header;
+  - `GET /policies/check-unique`, which must be registered before the router;
+  - default values for nested fields on `POST /accounts`.
+- Data rules:
+  - ids are numbers;
+  - money is a plain number in dollars, and percentages are numbers;
+  - dates are ISO strings, and only the UI formats them.
+- Account search uses `name_like`, not `q`, because `q` also matches nested fields.
+- The account resolver loads only `GET /accounts/:id`. Policies, messages and recommendations load on the page, and each block has its own skeleton, empty state and error state with Retry.
+
+## UI
+
+- Spartan/ui:
+  - brain comes from npm;
+  - helm components are copied by the CLI into `src/shared/ui/helm/`;
+  - change helm only for theming.
+- Tailwind v4, with theme tokens in `styles.css`. Don't hard-code hex colours in components.
+- Write our own component only when Spartan has nothing equivalent: target-gauge, winnability-dots, stepper, line-chart, bar-list, the data-table wrapper, block-state.
+- A11y:
+  - every icon button gets an `aria-label` with context;
+  - tables use roving focus and `aria-sort`;
+  - colour is never the only signal;
+  - after navigation, focus moves to the page `h1`.
+
+## Tests
+
+- Unit tests use Vitest with Angular Testing Library and sit next to the code as `*.spec.ts`. Test logic, not markup. Priorities:
+  - pipes;
+  - `dashboard-query`;
+  - the policy schema;
+  - the interceptors and the guard;
+  - stores (cancellation, optimistic rollback).
+- E2E uses Playwright with `@axe-core/playwright`. The happy path is in `e2e/happy-path.spec.ts`.
+
+## Git
+
+- Conventional Commits, for example `feat(accounts-table): sync filters with query params`.
+- One roadmap phase per PR. Don't commit `mock-api/db.json`.
+
+## Open questions (don't decide alone)
+
+- Where the API is hosted in production. The front end goes to Vercel; options for the API are in `docs/DECISIONS.md`.

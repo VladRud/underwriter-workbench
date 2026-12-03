@@ -1,0 +1,11 @@
+/* Tooling that runs in Node: Playwright and the ESLint config. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["playwright.config.ts", "e2e/**/*.ts", "eslint.config.mjs"]
+}
