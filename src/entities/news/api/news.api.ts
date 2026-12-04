@@ -1,0 +1,18 @@
+import { httpResource } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { API_URL } from '@shared/api';
+import { NewsItem } from '../model/news.model';
+
+/** Stateless, so it lives in root. Call resource methods from an injection context (e.g. a store field): the resource is tied to that context. */
+@Injectable({ providedIn: 'root' })
+export class NewsApi {
+  private readonly url = `${inject(API_URL)}/news`;
+
+  /** Newest first. */
+  latest(limit = 5) {
+    return httpResource<NewsItem[]>(
+      () => ({ url: this.url, params: { _sort: 'publishedAt', _order: 'desc', _limit: limit } }),
+      { defaultValue: [] },
+    );
+  }
+}

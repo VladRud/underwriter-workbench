@@ -1,0 +1,86 @@
+export type AccountStatus = 'Active' | 'Under review' | 'Pending';
+export type Appetite = 'HIGH' | 'MEDIUM' | 'CAUTIOUS';
+export type LifecycleStage = 'submitted' | 'review' | 'quote' | 'bind' | 'issue' | 'renew';
+
+export interface Address {
+  street: string;
+  city: string;
+  state: string;
+  zip: string;
+}
+
+export interface AccountHistoryPoint {
+  month: string;
+  lossRatio: number;
+  premium: number;
+}
+
+/** `impact` > 0 raises winnability, < 0 lowers it. */
+export interface WinnabilityFactor {
+  label: string;
+  impact: number;
+}
+
+export interface WinnabilityInsights {
+  trend: { month: string; score: number }[];
+  market: number;
+  topCompetitor: number;
+  factors: WinnabilityFactor[];
+}
+
+export interface AttentionItem {
+  type: 'survey' | 'loss-control' | 'claims';
+  title: string;
+  subtitle: string;
+  linkLabel: string;
+}
+
+export interface ComplianceItem {
+  item: string;
+  done: boolean;
+}
+
+export interface Account {
+  id: number;
+  name: string;
+  segment: string;
+  primaryLob: string;
+  broker: string;
+  underwriter: string;
+  accountNumber: string;
+  address: Address;
+  logoUrl: string;
+  status: AccountStatus;
+  renewalDate: string;
+  premium: number;
+  ratedPremium: number;
+  lossRatio: number;
+  lossRatioTarget: number;
+  appetite: Appetite;
+  triage: number;
+  winnability: number;
+  lifecycleStage: LifecycleStage;
+  premiumGrowth: { yoyPct: number; current: number; target: number };
+  history: AccountHistoryPoint[];
+  winnabilityInsights: WinnabilityInsights;
+  attention: AttentionItem[];
+  compliance: ComplianceItem[];
+}
+
+/** Body of `POST /accounts`; the server fills the rest. */
+export type NewAccount = Pick<
+  Account,
+  'name' | 'segment' | 'primaryLob' | 'broker' | 'renewalDate' | 'premium'
+>;
+
+/** json-server query for `GET /accounts`. Arrays are sent as repeated params. */
+export interface AccountListParams {
+  name_like?: string;
+  status?: readonly AccountStatus[];
+  appetite?: readonly Appetite[];
+  primaryLob?: readonly string[];
+  _sort?: string;
+  _order?: string;
+  _page?: number;
+  _limit?: number;
+}

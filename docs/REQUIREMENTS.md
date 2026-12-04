@@ -59,6 +59,7 @@ A condensed restatement of the assignment, used as the scope contract. Mockups a
 - Responsive for desktop and tablet.
 - Keyboard navigation and `aria-label`s.
 - Tables: `track`, sticky headers, highlighted active row, focus management.
+- Angular Material/CDK is optional and should be used selectively (tables, dialogs, menus); no ready-made admin themes. We use Spartan on the CDK, see `DECISIONS.md` 003.
 
 **F. Charts**
 - Simple charts for Performance and Winnability. Data comes from the API and is aggregated on the client.
@@ -76,6 +77,8 @@ A condensed restatement of the assignment, used as the scope contract. Mockups a
 - The app is deployed publicly, and the URL is in the README.
 
 ## Submission
+
+Timebox: 8–12 hours over 2–3 days. Prioritise the required features and note the trade-offs in the README.
 
 - A link to the deployed app and a link to the GitHub repo.
 - A README covering:
@@ -107,4 +110,5 @@ Acceptance criteria:
 - derived state, no leaks;
 - forms have async validation and optimistic updates;
 - lint, tests and CI pass;
-- the README is clear.
+- the README is clear, and commits are meaningful;
+- DI is clean, and focus and keyboard behaviour are correct.

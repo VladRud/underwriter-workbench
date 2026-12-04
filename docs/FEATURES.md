@@ -20,6 +20,7 @@ The viewer role sees everything, but write actions are disabled with a tooltip, 
 ### work-queue [req + mock]
 - Tabs Assigned to me / Pending Review / Referrals, each with a count; the active tab is kept in `?wq=`.
   - Assigned shows all items, Pending Review filters by status, Referrals filters by type.
+  - The Assigned count is the number of open items (not Completed), the same number as in the header.
 - The row ⋮ menu has Open account and Mark as completed (optimistic).
 
 ### portfolio-goals [req]

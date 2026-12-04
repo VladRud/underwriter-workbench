@@ -51,3 +51,6 @@ Thumbs.db
 
 # Nx cache created by the spartan CLI
 /.nx
+
+# Mock API working copy (reset with npm run api:reset)
+/mock-api/db.json

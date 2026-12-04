@@ -46,7 +46,6 @@ src/
 - Imports go downward only: `app → pages → features → entities → shared`. Nothing imports upward or sideways.
 - Features never import other features. Entities never import other entities. Put shared code one layer down.
   - A dialog opened from two places is a child route, linked from both places (`/dashboard/new-account`, `/accounts/:id/policies/new`).
-  - Entity stores that need the account id inject `ACCOUNT_ID` from `shared/lib`.
 - Import a slice only through its `index.ts`, using the aliases `@app @pages @features @entities @shared`. `eslint-plugin-boundaries` enforces both rules.
 - Segments inside a slice are `ui/` (rendering only), `model/` (stores, types, form schemas), `api/` (HTTP only, no state) and `lib/` (pure functions).
 - The header is independent. It lives in `features/header`, is rendered once by the shell, and must never know about pages.
@@ -63,7 +62,8 @@ src/
 - Forms use Signal Forms (`@angular/forms/signals`), not Reactive Forms. That is a deliberate deviation from the assignment and is documented in the README. Check the exact API names (`form`, `schema`, `required`, `validate`, `validateHttp`, `submit`, …) with the Angular CLI MCP `search_documentation` tool before you write the form code.
 - Service scope:
   - Feature and entity stores use `@Injectable()` with no `providedIn`, and are listed in the route's `providers`.
-  - Only these live in root: `AuthStore`, `WorkQueueStore`, `LookupsStore`, `ToastService`, `LoadingIndicator`, `GlobalErrorHandler` and the interceptors.
+  - Only these live in root: `AuthStore`, `WorkQueueStore`, `LookupsStore`, `ToastService`, `LoadingIndicator`, `GlobalErrorHandler`, the interceptors, and the stateless `XxxApi` services in `entities/*/api`.
+  - An `XxxApi` holds no state. Its resource methods are called from an injection context (a store field or a component field), so the resource lives and dies with the caller, not with root.
   - Beware that `@Service()` provides in root by default.
 - The router uses `withComponentInputBinding()`, so query params arrive as page `input()`s, and `withAutoCleanupInjectors()`, so route stores are destroyed when you leave the route.
 - The URL is the source of truth for dashboard filters, sort, group, page and tab. Default values are not written to the URL.

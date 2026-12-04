@@ -15,7 +15,7 @@ Rules:
 2. Slices on the same layer don't import each other.
    - If two features need the same thing, it moves into `entities` or `shared`.
    - A dialog reachable from two places becomes a child route.
-   - Entity stores get the account id from the `ACCOUNT_ID` token in `shared/lib`.
+   - Account-scoped API methods take `accountId` as a required parameter. The caller injects `AccountStore` and passes its id.
 3. Import a slice only through its `index.ts`. `eslint-plugin-boundaries` enforces rules 1–3.
 4. Segments: `ui/` (rendering), `model/` (stores, types, form schemas), `api/` (HTTP only), `lib/` (pure functions). Tests sit next to the code as `*.spec.ts`.
 
@@ -31,7 +31,7 @@ src/
 ├── pages/
 │   ├── dashboard/   dashboard.routes.ts (providers: AccountsListStore; children: new-account)
 │   │                dashboard.page.ts, lib/dashboard-query.ts
-│   ├── account/     account.routes.ts (providers: ACCOUNT_ID, AccountStore, PolicyStore, MessageStore,
+│   ├── account/     account.routes.ts (providers: AccountStore, PolicyStore, MessageStore,
 │   │                RecommendationStore; children: policies/new, policies/:policyId/edit + roleGuard)
 │   │                account.resolver.ts, account.page.ts
 │   └── not-found/  forbidden/  coming-soon/
@@ -54,12 +54,12 @@ src/
 │   ├── policy/       api/policy.api · model/policy.store · ui/policy-status · lib/rate-change
 │   ├── message/      api · model/message.store
 │   ├── recommendation/ api · model/recommendation.store
-│   └── goal/  news/  api (resource factory) · model (types)
+│   └── goal/  news/  api/goal.api, api/news.api · model (types)
 └── shared/
     ├── api/     API_URL, ApiError + mapHttpError, list-params, SKIP_ERROR_TOAST
     ├── ui/      helm/*, data-table, table-pagination, faceted-filter, block-state,
     │            charts (line-chart, bar-list), target-gauge, stepper, status-dot
-    ├── lib/     optimistic, aggregate, date, toast.service, loading-indicator, account-id.token, pipes/
+    ├── lib/     optimistic, aggregate, date, toast.service, loading-indicator, pipes/
     └── config/  routes.ts (path constants)
 ```
 
@@ -68,7 +68,8 @@ At the repo root: `mock-api/` (server.js, seed.json, db.json in .gitignore), `e2
 ## Data flow
 
 1. A component never calls `HttpClient`. It reads signals from a store, or holds a read-only resource that comes from an entity API.
-2. The `api/` files only build `httpResource`s and run mutations. They hold no state and show no toasts.
+2. Each `api/` file is an `XxxApi` class with `@Injectable({ providedIn: 'root' })`, so any layer above can inject it. It only builds `httpResource`s and returns mutation Observables. It holds no state and shows no toasts. Its resource methods are called from the caller's injection context (a store or component field), so each resource is destroyed with its caller.
+   - Account-scoped reads take the account id as a required parameter: `PolicyApi.list(accountId: Signal<number>)` reads `/accounts/:id/policies`. Writes go by the entity's own id; `PolicyApi.create(accountId, draft)` also takes it.
 3. Stores keep the resources and expose `computed` values. Mutations go through `optimistic()`.
 4. Interceptors hold the cross-cutting concerns: the auth header, loading count, error → `ApiError` → toast, and one retry for GET requests on status 0 or 5xx. These are the only places that use RxJS operators.
 
@@ -86,8 +87,9 @@ The search text goes into the URL immediately, but the request uses `debounced(q
 ### Account page
 
 - `accountResolver` loads only `GET /accounts/:id`. The header, attention, metrics, status, compliance and winnability are fields on the account, so they render at once. A 404 redirects to `/not-found` with `RedirectCommand`.
-- `PolicyStore`, `MessageStore` and `RecommendationStore` build their resources from `ACCOUNT_ID`. Each block has its own skeleton, empty state and error state with Retry, so a failure in one block doesn't break the others.
-- Moving from `/accounts/101` to `/accounts/102` reuses the same route injector, which is why every resource is driven by the `ACCOUNT_ID` signal.
+- Policies, messages and recommendations load with `PolicyApi.list(accountId)`, `MessageApi.list(accountId)` and `RecommendationApi.list(accountId)`; the id comes from `AccountStore`.
+- Each block has its own skeleton, empty state and error state with Retry, so a failure in one block doesn't break the others.
+- Moving from `/accounts/101` to `/accounts/102` reuses the same route injector, which is why every resource is driven by the `AccountStore.id` signal.
 
 ## Stores
 
@@ -102,7 +104,7 @@ The search text goes into the URL immediately, but the request uses `debounced(q
 | `MessageStore` | entities/message, `/accounts/:id` route | resource | — | reply (optimistic) |
 | `RecommendationStore` | entities/recommendation, `/accounts/:id` route | resource | — | apply (optimistic) |
 
-Goals and News have no store: the feature component holds `goalApi.resource()` or `newsApi.resource()` as a field. Client-side filters for messages and policies are local signals in the feature.
+Goals and News have no store: the feature component holds `inject(GoalApi).list()` or `inject(NewsApi).latest()` as a field. Client-side filters for messages and policies are local signals in the feature.
 
 Route stores are destroyed when you leave the route because of `withAutoCleanupInjectors()`. Store classes use `@Injectable()` with no `providedIn`.
 
