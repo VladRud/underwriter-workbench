@@ -1,6 +1,7 @@
-import { HttpClient, HttpResourceRequest, httpResource } from '@angular/common/http';
-import { Injectable, Signal, inject } from '@angular/core';
+import { HttpClient, httpResource, HttpResourceRequest } from '@angular/common/http';
+import { inject, Injectable, Signal } from '@angular/core';
 import { API_URL, toHttpParams } from '@shared/api';
+
 import { Policy, PolicyDraft } from '../model/policy.model';
 
 /** Stateless, so it lives in root. Call resource methods from an injection context (e.g. a store field): the resource is tied to that context. */
