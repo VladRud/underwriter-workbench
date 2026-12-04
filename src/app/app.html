@@ -1,12 +1,4 @@
-<main class="main">
-  <div class="content">
-    <div class="left-side">
-      <h1>Hello, {{ title() }}</h1>
-      <p>Congratulations! Your app is running. 🎉</p>
-    </div>
-    <div class="divider" role="separator" aria-label="Divider"></div>
-    <div class="right-side"></div>
-  </div>
+<main class="mx-auto max-w-[1680px] px-4 py-6 md:px-8">
+  <router-outlet />
 </main>
-
-<router-outlet />
+<hlm-toaster theme="dark" />

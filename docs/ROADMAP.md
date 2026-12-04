@@ -6,7 +6,8 @@ CI comes first, so that infrastructure surprises show up in hour one; the Vercel
 |---|---|---|---|
 | 0 | Scaffold: `ng new` (22), Tailwind v4, `spartan init` + theme, ESLint + boundaries, Prettier, Vitest, Playwright, CI | 1 h | **Gate: CI is green** |
 | 1 | Mock API and models: `seed.json`, `server.js`, entity types, `*.api.ts` | 1 h | every endpoint in `DATA-MODEL.md` answers |
-| 2 | App and shell: interceptors, toasts, `AuthStore` + `roleGuard`, header, main-nav, system pages, theme matching the mockups | 1 h | role switch works; `/forbidden` works |
+| 2a | App core: interceptors, `ApiError`, toasts, `AuthStore` + `roleGuard`, routes with page stubs, system pages, their unit tests | 0.5 h | requests carry the auth header; errors show a toast; the guard sends a viewer to `/forbidden` |
+| 2b | Shell UI: header (greeting, search, role menu), main-nav, minimal `WorkQueueStore`, focus on `h1`, theme checked against the mockups | 0.5 h | role switch works; the nav leads to every page |
 | 3 | Dashboard: data-table wrapper, work-queue, accounts-table with URL sync, goals, quick actions, news | 2.5 h | filters survive a reload |
 | 4 | Account (read): resolver, header, metrics, cards, status, decision support, communication (read), policies table | 2 h | **Gate: both screens show data** |
 | 5 | Forms and mutations: policy form (sync + async validation, optimistic), create-account, Apply, Reply, Delete, Mark as completed | 2 h | rollback demo works with `X-Mock-Fail` |
@@ -50,7 +51,7 @@ E2E happy path:
 - [ ] CI is green on the last PR.
 - [ ] The live demo works in an incognito window, the API answers, and the deep link `/accounts/103` works.
 - [ ] Filters in the URL survive a reload in production.
-- [ ] A viewer opening `/accounts/103/policies/new` lands on `/forbidden`.
+- [ ] After switching to viewer, opening the policy form (Add policy or `/accounts/103/policies/new` via in-app navigation) lands on `/forbidden`.
 - [ ] Every page can be used with Tab, and focus is always visible.
 - [ ] At 768 px the page itself doesn't scroll sideways.
 - [ ] No `any`, no `console.log`, no Cyrillic; commits are in English.

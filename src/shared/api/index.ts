@@ -1,2 +1,4 @@
+export { ApiError, ApiErrorKind, mapHttpError, SKIP_ERROR_TOAST } from './api-error';
 export { API_URL } from './api-url';
-export { toHttpParams, type HttpParamsRecord } from './http-params';
+export { errorInterceptor } from './error.interceptor';
+export { type HttpParamsRecord, toHttpParams } from './http-params';

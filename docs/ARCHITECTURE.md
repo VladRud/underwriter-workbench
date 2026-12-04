@@ -4,7 +4,7 @@
 
 | Layer | Holds | May import |
 |---|---|---|
-| `app/` | shell, `app.config.ts`, `app.routes.ts`, interceptors, global error handler | everything below |
+| `app/` | shell, `app.config.ts` (registers the interceptors), `app.routes.ts` | everything below |
 | `pages/` | one folder per route: route file with `providers`, page component, resolver, URL ↔ state mapping | features, entities, shared |
 | `features/` | every block on screen together with its own forms and dialogs | entities, shared |
 | `entities/` | business entities: types, API, stores, small presentational UI | shared |
@@ -26,8 +26,7 @@ Not used: `processes`, a separate `widgets` layer, `@x` cross-imports.
 ```text
 src/
 ├── app/          app.ts (shell: <app-header/> <app-main-nav/> <router-outlet/> <hlm-toaster/>)
-│                 app.config.ts, app.routes.ts, global-error-handler.ts
-│                 interceptors/ auth, error, loading
+│                 app.config.ts, app.routes.ts
 ├── pages/
 │   ├── dashboard/   dashboard.routes.ts (providers: AccountsListStore; children: new-account)
 │   │                dashboard.page.ts, lib/dashboard-query.ts
@@ -47,7 +46,7 @@ src/
 │   ├── policies-table/    ui/ policies-table, policies-toolbar, delete-policy-dialog
 │   └── policy-form/       ui/policy-form-dialog · model/policy.schema
 ├── entities/
-│   ├── session/      model/auth.store (root) · lib/role.guard
+│   ├── session/      api/auth.interceptor · model/auth.store (root) · lib/role.guard
 │   ├── task/         api/task.api · model/work-queue.store (root)
 │   ├── lookups/      model/lookups.store (root)
 │   ├── account/      api/account.api · model/account.store · ui/ appetite-badge, winnability-dots
@@ -56,11 +55,11 @@ src/
 │   ├── recommendation/ api · model/recommendation.store
 │   └── goal/  news/  api/goal.api, api/news.api · model (types)
 └── shared/
-    ├── api/     API_URL, ApiError + mapHttpError, list-params, SKIP_ERROR_TOAST
+    ├── api/     API_URL, ApiError + mapHttpError, error.interceptor, list-params, SKIP_ERROR_TOAST
     ├── ui/      helm/*, data-table, table-pagination, faceted-filter, block-state,
     │            charts (line-chart, bar-list), target-gauge, stepper, status-dot
-    ├── lib/     optimistic, aggregate, date, toast.service, loading-indicator, pipes/
-    └── config/  routes.ts (path constants)
+    ├── lib/     optimistic, aggregate, date, toast.service, pipes/
+    └── config/  paths.ts (route path constants)
 ```
 
 At the repo root: `mock-api/` (server.js, seed.json, db.json in .gitignore), `e2e/`, `.github/workflows/ci.yml`, `docs/`, `proxy.conf.json` and `vercel.json`.
@@ -71,7 +70,7 @@ At the repo root: `mock-api/` (server.js, seed.json, db.json in .gitignore), `e2
 2. Each `api/` file is an `XxxApi` class with `@Injectable({ providedIn: 'root' })`, so any layer above can inject it. It only builds `httpResource`s and returns mutation Observables. It holds no state and shows no toasts. Its resource methods are called from the caller's injection context (a store or component field), so each resource is destroyed with its caller.
    - Account-scoped reads take the account id as a required parameter: `PolicyApi.list(accountId: Signal<number>)` reads `/accounts/:id/policies`. Writes go by the entity's own id; `PolicyApi.create(accountId, draft)` also takes it.
 3. Stores keep the resources and expose `computed` values. Mutations go through `optimistic()`.
-4. Interceptors hold the cross-cutting concerns: the auth header, loading count, error → `ApiError` → toast, and one retry for GET requests on status 0 or 5xx. These are the only places that use RxJS operators.
+4. Interceptors hold the cross-cutting concerns (`auth.interceptor` in `entities/session`, `error.interceptor` in `shared/api`): the auth header, error → `ApiError` → toast, and one retry for GET requests on status 0 or 5xx. These are the only places that use RxJS operators.
 
 ### Dashboard: URL as the source of truth
 
@@ -95,7 +94,7 @@ The search text goes into the URL immediately, but the request uses `debounced(q
 
 | Store | Slice, scope | State | Derived | Mutations |
 |---|---|---|---|---|
-| `AuthStore` | entities/session, root | user (mock), role (signal + localStorage) | initials, canEdit | switchRole |
+| `AuthStore` | entities/session, root | user (mock), role (signal, resets to underwriter on reload) | initials, canEdit | switchRole |
 | `WorkQueueStore` | entities/task, root (the header shows the open-task count everywhere) | items | counts, openTasks | complete (optimistic) |
 | `LookupsStore` | entities/lookups, root | lookups, one request per session | — | — |
 | `AccountsListStore` | features/accounts-table, `/dashboard` route | query, list resource | items (linkedSignal), total (`X-Total-Count`), pageCount, isEmpty, groups | create + reload |

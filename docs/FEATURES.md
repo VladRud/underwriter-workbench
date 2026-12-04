@@ -9,7 +9,7 @@ The viewer role sees everything, but write actions are disabled with a tooltip, 
 ### features/header [req + mock]
 - Shows "Hi Arthur, welcome! You have N open tasks." The count comes from `WorkQueueStore.openTasks`.
 - Account search: `debounced(term)` → `GET /accounts?name_like=&_limit=5`, a dropdown of up to 5 results, and a click opens the account.
-- Avatar menu with the role switch (underwriter / viewer), stored in localStorage.
+- Avatar menu with the role switch (underwriter / viewer). The role lives in memory, so a reload resets it to underwriter.
 
 ### features/main-nav [req + mock]
 - Dashboard works. Accounts is highlighted on account pages, and `/accounts` redirects to `/dashboard`. Every other tab leads to coming-soon.
