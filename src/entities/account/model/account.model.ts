@@ -1,3 +1,5 @@
+import type { ListQuery } from '@shared/api';
+
 export enum AccountStatus {
   Active = 'Active',
   UnderReview = 'Under review',
@@ -96,14 +98,19 @@ export type NewAccount = Pick<
   'name' | 'segment' | 'primaryLob' | 'broker' | 'renewalDate' | 'premium'
 >;
 
-/** json-server query for `GET /accounts`. Arrays are sent as repeated params. */
-export interface AccountListParams {
+/** Values are the account fields the server sorts by. */
+export enum AccountSortField {
+  Name = 'name',
+  RenewalDate = 'renewalDate',
+  Premium = 'premium',
+  RatedPremium = 'ratedPremium',
+  LossRatio = 'lossRatio',
+  Triage = 'triage',
+  Winnability = 'winnability',
+}
+
+/** A page of accounts; `AccountApi.list` turns it into the json-server query. */
+export interface AccountListQuery extends ListQuery<AccountSortField> {
+  /** The account name contains this text. */
   name_like?: string;
-  status?: readonly AccountStatus[];
-  appetite?: readonly Appetite[];
-  primaryLob?: readonly string[];
-  _sort?: string;
-  _order?: string;
-  _page?: number;
-  _limit?: number;
 }

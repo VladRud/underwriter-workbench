@@ -1,0 +1,57 @@
+<h2 hlmCardTitle id="accounts-title" class="me-3">My accounts</h2>
+<label for="accounts-search" class="sr-only">Search my accounts</label>
+<input
+  #searchInput
+  hlmInput
+  id="accounts-search"
+  type="search"
+  placeholder="Search"
+  class="w-64"
+  [value]="store.state().name_like"
+  (input)="store.patch({ name_like: searchInput.value })"
+/>
+<button appPill [active]="store.state().sort !== null" [hlmDropdownMenuTrigger]="sortMenu">
+  Sort
+</button>
+<a appPill active [routerLink]="comingSoon">+ New</a>
+
+<ng-template #sortMenu>
+  <hlm-dropdown-menu class="w-52">
+    <hlm-dropdown-menu-group>
+      <hlm-dropdown-menu-label>Sort by</hlm-dropdown-menu-label>
+      <button
+        hlmDropdownMenuRadio
+        [checked]="store.state().sort === null"
+        (triggered)="store.patch({ sort: null, order: SortOrder.Asc })"
+      >
+        <hlm-dropdown-menu-radio-indicator />
+        Default
+      </button>
+      @for (option of sortOptions; track option.field) {
+        <button
+          hlmDropdownMenuRadio
+          [checked]="store.state().sort === option.field"
+          (triggered)="store.patch({ sort: option.field })"
+        >
+          <hlm-dropdown-menu-radio-indicator />
+          {{ option.label }}
+        </button>
+      }
+    </hlm-dropdown-menu-group>
+    <hlm-dropdown-menu-separator />
+    <hlm-dropdown-menu-group>
+      <hlm-dropdown-menu-label>Order</hlm-dropdown-menu-label>
+      @for (option of orders; track option.order) {
+        <button
+          hlmDropdownMenuRadio
+          [disabled]="store.state().sort === null"
+          [checked]="store.state().order === option.order"
+          (triggered)="store.patch({ order: option.order })"
+        >
+          <hlm-dropdown-menu-radio-indicator />
+          {{ option.label }}
+        </button>
+      }
+    </hlm-dropdown-menu-group>
+  </hlm-dropdown-menu>
+</ng-template>

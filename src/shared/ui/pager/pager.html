@@ -1,0 +1,17 @@
+@if (pageCount() > 1 || page() > 1) {
+  <nav class="flex items-center justify-end gap-3" [attr.aria-label]="label()">
+    <span class="text-muted-foreground text-sm">Page {{ page() }} of {{ pageCount() }}</span>
+    <button hlmBtn variant="outline" size="sm" [disabled]="page() <= 1" (click)="previous()">
+      Previous
+    </button>
+    <button
+      hlmBtn
+      variant="outline"
+      size="sm"
+      [disabled]="page() >= pageCount()"
+      (click)="pageChange.emit(page() + 1)"
+    >
+      Next
+    </button>
+  </nav>
+}

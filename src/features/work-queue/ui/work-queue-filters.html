@@ -1,0 +1,14 @@
+@for (option of store.filterOptions(); track option.filter) {
+  @let on = option.filter === store.state().filter;
+  <button
+    appPill
+    [active]="on"
+    [attr.aria-pressed]="on"
+    (click)="store.patch({ filter: option.filter })"
+  >
+    {{ option.label }}
+    @if (option.count !== null) {
+      ({{ option.count }})
+    }
+  </button>
+}

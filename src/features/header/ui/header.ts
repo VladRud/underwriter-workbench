@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { AuthStore } from '@entities/session';
-import { WorkQueueStore } from '@entities/task';
+import { TaskStore } from '@entities/task';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 
@@ -15,7 +15,7 @@ import { UserMenu } from './user-menu';
 })
 export class Header {
   protected readonly firstName = inject(AuthStore).user.firstName;
-  private readonly openTasks = inject(WorkQueueStore).openTasks;
+  private readonly openTasks = inject(TaskStore).openTasks;
 
   protected readonly tasksText = computed(() => {
     const count = this.openTasks();

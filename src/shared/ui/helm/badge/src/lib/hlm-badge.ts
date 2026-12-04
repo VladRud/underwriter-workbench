@@ -14,6 +14,14 @@ const badgeVariants = cva(
         outline: 'border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground',
         ghost: 'hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50',
         link: 'text-primary underline-offset-4 hover:underline',
+        // Theme, as on the mockups. Solid status badges (loss ratio) keep WCAG AA text contrast,
+        // so green gets dark text where the mockup has white.
+        success: 'bg-success text-background font-semibold',
+        warning: 'bg-warning text-warning-foreground font-semibold',
+        danger: 'bg-destructive text-white font-semibold',
+        // A filled navy badge (appetite) and a blue outlined one (triage, winnability).
+        accent: 'bg-accent text-accent-foreground',
+        info: 'border-info text-info',
       },
     },
     defaultVariants: {

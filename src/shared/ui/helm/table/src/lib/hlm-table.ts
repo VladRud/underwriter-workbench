@@ -85,7 +85,7 @@ export class HlmTr {
     classes(
       () =>
         // Theme: zebra rows, as on the mockups.
-        'even:bg-muted hover:bg-accent/60 data-[state=selected]:bg-accent border-b transition-colors has-aria-expanded:bg-accent/60',
+        'even:bg-muted hover:bg-accent/60 focus-visible:bg-accent data-[state=selected]:bg-accent border-b transition-colors has-aria-expanded:bg-accent/60',
     );
   }
 }

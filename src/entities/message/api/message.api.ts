@@ -1,6 +1,6 @@
 import { HttpClient, httpResource } from '@angular/common/http';
 import { inject, Injectable, Signal } from '@angular/core';
-import { API_URL } from '@shared/api';
+import { API_URL, jsonServerParams, SortOrder } from '@shared/api';
 
 import { Message } from '../model/message.model';
 
@@ -15,7 +15,7 @@ export class MessageApi {
     return httpResource<Message[]>(
       () => ({
         url: `${this.apiUrl}/accounts/${accountId()}/messages`,
-        params: { _sort: 'sentAt', _order: 'desc' },
+        params: jsonServerParams({ sort: 'sentAt', order: SortOrder.Desc }),
       }),
       { defaultValue: [] },
     );

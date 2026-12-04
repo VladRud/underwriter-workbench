@@ -1,3 +1,3 @@
-export { TaskApi } from './api/task.api';
 export * from './model/task.model';
-export { WorkQueueStore } from './model/work-queue.store';
+export { TaskStore } from './model/task.store';
+export { TaskStatusDot } from './ui/task-status-dot';

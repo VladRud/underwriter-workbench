@@ -7,7 +7,7 @@ The viewer role sees everything, but write actions are disabled with a tooltip, 
 ## Shell (every page)
 
 ### features/header [req + mock]
-- Shows "Hi Arthur, welcome! You have N open tasks." The count comes from `WorkQueueStore.openTasks`.
+- Shows "Hi Arthur, welcome! You have N open tasks." The count comes from `TaskStore.openTasks`.
 - Account search: `debounced(term)` → `GET /accounts?name_like=&_limit=5`, a dropdown of up to 5 results, and a click opens the account.
 - Avatar menu with the role switch (underwriter / viewer). The role lives in memory, so a reload resets it to underwriter.
 
@@ -18,7 +18,7 @@ The viewer role sees everything, but write actions are disabled with a tooltip, 
 ## Dashboard `/dashboard`
 
 ### work-queue [req + mock]
-- Tabs Assigned to me / Pending Review / Referrals, each with a count; the active tab is kept in `?wq=`.
+- Filter pills Assigned to me / Pending Review / Referrals (one on at a time, `aria-pressed`), each with a count; the chosen one is kept in `?wq-filter=`. All tasks load at once and are filtered in memory.
   - Assigned shows all items, Pending Review filters by status, Referrals filters by type.
   - The Assigned count is the number of open items (not Completed), the same number as in the header.
 - The row ⋮ menu has Open account and Mark as completed (optimistic).
