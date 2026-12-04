@@ -84,7 +84,8 @@ export class HlmTr {
   constructor() {
     classes(
       () =>
-        'hover:bg-muted/50 data-[state=selected]:bg-muted border-b transition-colors has-aria-expanded:bg-muted/50',
+        // Theme: zebra rows, as on the mockups.
+        'even:bg-muted hover:bg-accent/60 data-[state=selected]:bg-accent border-b transition-colors has-aria-expanded:bg-accent/60',
     );
   }
 }
@@ -102,7 +103,8 @@ export class HlmTh {
   constructor() {
     classes(
       () =>
-        'text-foreground h-10 px-2 text-start align-middle font-medium whitespace-nowrap [&:has([role=checkbox])]:pe-0',
+        // Theme: an opaque header band with small caps labels, as on the mockups (opaque so a sticky header hides the rows).
+        'bg-muted text-muted-foreground h-10 px-2 text-start align-middle text-xs font-medium uppercase whitespace-nowrap [&:has([role=checkbox])]:pe-0',
     );
   }
 }
