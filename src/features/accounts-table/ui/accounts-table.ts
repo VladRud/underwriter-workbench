@@ -19,6 +19,6 @@ import { AccountsToolbar } from './accounts-toolbar';
 export class AccountsTable {
   protected readonly store = inject(AccountsTableStore);
   protected readonly emptyText = computed(() =>
-    this.store.state().name_like ? 'No accounts match the search.' : 'No accounts yet.',
+    this.store.filtersOn() ? 'No accounts match the search or filters.' : 'No accounts yet.',
   );
 }

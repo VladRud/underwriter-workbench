@@ -10,7 +10,7 @@ CI comes first, so that infrastructure surprises show up in hour one; the Vercel
 | 2b | Shell UI: header (greeting, search, role menu), main-nav, minimal `TaskStore` | 0.5 h | role switch works; the nav leads to every page |
 | 3a | Dashboard blocks: layout, work-queue (tab in `?wq-filter=`), portfolio goals, quick actions, market intelligence, `block-state` | 1 h | every block shows data, loading and error with Retry |
 | 3b-1 | My accounts: `appPill`, URL query + `AccountsTableStore`, the table (all columns, levels), search, sort, pagination | 1 h | search, sort and page survive a reload |
-| 3b-2 | My accounts: `LookupsStore`, Filter (status, appetite, line), Group (cut first) | 0.5 h | filters survive a reload |
+| 3b-2 | My accounts: `LookupsStore`, Filter (status, appetite, line) in the URL. Group is deferred (first in the cut list) | 0.5 h | filters survive a reload |
 | 4 | Account (read): resolver, header, metrics, cards, status, decision support, communication (read), policies table | 2 h | **Gate: both screens show data** |
 | 5 | Forms and mutations: policy form (sync + async validation, optimistic), create-account, Apply, Reply, Delete, Mark as completed | 2 h | rollback demo works with `X-Mock-Fail` |
 | 6 | Tests: 12 unit spec files and the e2e happy path with axe | 1.5 h | `npm test` and `npm run e2e` are green |

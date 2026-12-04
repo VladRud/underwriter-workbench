@@ -113,4 +113,8 @@ export enum AccountSortField {
 export interface AccountListQuery extends ListQuery<AccountSortField> {
   /** The account name contains this text. */
   name_like?: string;
+  /** Any of these; the server takes a repeated param as "or". */
+  status?: AccountStatus[];
+  appetite?: Appetite[];
+  primaryLob?: string[];
 }

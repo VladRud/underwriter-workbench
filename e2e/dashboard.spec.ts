@@ -51,3 +51,40 @@ test('My accounts keeps search, sort and page in the URL', async ({ page }) => {
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toContainText('Maritime Logistics Corp');
 });
+
+test('My accounts filters survive a reload', async ({ page }) => {
+  await page.goto('/dashboard');
+  const accounts = page.locator('app-accounts-table');
+  const rows = accounts.locator('tbody tr');
+  await expect(rows).toHaveCount(10);
+
+  await accounts.getByRole('button', { name: 'Filter' }).click();
+  await page.getByRole('menuitemcheckbox', { name: 'Pending' }).click();
+  await page.getByRole('menuitemcheckbox', { name: 'CAUTIOUS' }).click();
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/acc-status=Pending&acc-appetite=CAUTIOUS/);
+  await expect(rows).toHaveCount(2);
+
+  await page.reload();
+  await expect(rows).toHaveCount(2);
+  await accounts.getByRole('button', { name: 'Filter' }).click();
+  await expect(page.getByRole('menuitemcheckbox', { name: 'Pending' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+});
+
+test('a filter picked while typing a search keeps the typed text', async ({ page }) => {
+  await page.goto('/dashboard');
+  const accounts = page.locator('app-accounts-table');
+  await expect(accounts.locator('tbody tr')).toHaveCount(10);
+
+  // Pick the filter within the 300 ms the search box waits before it sends the text.
+  const search = accounts.getByRole('searchbox', { name: 'Search my accounts' });
+  await search.fill('nor');
+  await accounts.getByRole('button', { name: 'Filter' }).click();
+  await page.getByRole('menuitemcheckbox', { name: 'Active' }).click();
+
+  await expect(page).toHaveURL(/acc-status=Active.*acc-name_like=nor/);
+  await expect(search).toHaveValue('nor');
+});

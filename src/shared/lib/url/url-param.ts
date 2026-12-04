@@ -29,3 +29,13 @@ export const pageNumber = (): UrlParam<number> => ({
   },
   serialize: (value) => (value > 1 ? String(value) : null),
 });
+
+/** Several values as `a,b`; with `values`, anything outside them is dropped. Empty by default. */
+export function listOf<T extends string = string>(values?: Record<string, T>): UrlParam<T[]> {
+  const allowed = values && new Set<string>(Object.values(values));
+  return {
+    parse: (raw) =>
+      (raw ? raw.split(',') : []).filter((value): value is T => !allowed || allowed.has(value)),
+    serialize: (value) => (value.length ? value.join(',') : null),
+  };
+}

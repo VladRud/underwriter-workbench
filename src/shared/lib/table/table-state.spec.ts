@@ -3,10 +3,10 @@ import { SortOrder } from '@shared/api';
 
 import { TableState } from './table-state';
 
-class Table extends TableState<{ search: string }, 'name'> {
+class Table extends TableState<{ search: string; tags: string[] }, 'name'> {
   readonly rows = signal<number | undefined>(25);
   constructor() {
-    super({ search: '' });
+    super({ search: '', tags: [] });
   }
   protected rowCount(): number | undefined {
     return this.rows();
@@ -16,7 +16,13 @@ class Table extends TableState<{ search: string }, 'name'> {
 describe('TableState', () => {
   it('starts from the filters with no sort on page 1, 10 rows a page', () => {
     const table = new Table();
-    expect(table.state()).toEqual({ search: '', sort: null, order: SortOrder.Asc, page: 1 });
+    expect(table.state()).toEqual({
+      search: '',
+      tags: [],
+      sort: null,
+      order: SortOrder.Asc,
+      page: 1,
+    });
     expect(table.pageSize).toBe(10);
   });
 
@@ -42,5 +48,33 @@ describe('TableState', () => {
 
     table.rows.set(0);
     expect(table.pageCount()).toBe(1);
+  });
+
+  it('toggles a value in a checkbox filter, back on page 1', () => {
+    const table = new Table();
+    table.patch({ page: 3 });
+    table.toggle('tags', 'a');
+    table.toggle('tags', 'b');
+    expect(table.state()).toMatchObject({ tags: ['a', 'b'], page: 1 });
+    table.toggle('tags', 'a');
+    expect(table.state().tags).toEqual(['b']);
+  });
+
+  it('knows when a filter is on, the search included, and clears the given filters or all of them', () => {
+    const table = new Table();
+    expect(table.filtersOn()).toBe(false);
+
+    table.patch({ search: 'mari' });
+    expect(table.filtersOn()).toBe(true);
+    table.toggle('tags', 'a');
+    expect(table.isOn('tags', 'a')).toBe(true);
+
+    table.patch({ sort: 'name' });
+    table.clearFilters(['tags']);
+    expect(table.state()).toMatchObject({ search: 'mari', tags: [] });
+
+    table.clearFilters();
+    expect(table.state()).toMatchObject({ search: '', tags: [], sort: 'name', page: 1 });
+    expect(table.filtersOn()).toBe(false);
   });
 });
