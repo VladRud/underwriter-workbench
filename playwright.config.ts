@@ -13,11 +13,18 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  // shortcut: only the app for now; switch to `npm run start:all` once the mock API lands (phase 1).
-  webServer: {
-    command: `npx ng serve --port ${PORT}`,
-    url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env['CI'],
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      // Every run starts from the seed.
+      command: 'npm run api:reset && npm run start:api',
+      port: 3001,
+      reuseExistingServer: !process.env['CI'],
+    },
+    {
+      command: `npx ng serve --port ${PORT}`,
+      url: `http://localhost:${PORT}`,
+      reuseExistingServer: !process.env['CI'],
+      timeout: 120_000,
+    },
+  ],
 });
