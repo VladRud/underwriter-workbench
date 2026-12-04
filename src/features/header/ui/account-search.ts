@@ -14,22 +14,20 @@ export class AccountSearch {
   private readonly router = inject(Router);
 
   protected readonly inputId = 'account-search';
-  protected readonly search = signal('');
-  protected readonly selected = signal<Account | null | undefined>(null);
   protected readonly toName = (account: Account) => account.name;
 
-  private readonly term = debounced(() => this.search().trim(), 300);
-  private readonly results = inject(AccountApi).list(() => {
-    const term = this.term.value();
-    return term ? { name_like: term, _limit: 5 } : undefined;
-  });
-
+  // Search: the request goes out 300 ms after the last keystroke.
+  protected readonly search = signal('');
+  private readonly term = debounced(this.search, 300);
+  private readonly results = inject(AccountApi).search(this.term.value);
+  // value() throws while the resource is in the error state.
   protected readonly accounts = computed(() =>
     this.results.hasValue() ? this.results.value() : [],
   );
-  protected readonly searching = computed(
-    () => this.results.isLoading() || this.term.value() !== this.search().trim(),
-  );
+  protected readonly searching = computed(() => this.term.isLoading() || this.results.isLoading());
+
+  // Selection: bound two-way only so that open() can clear the picked account from the input.
+  protected readonly selected = signal<Account | null | undefined>(null);
 
   protected open(account: Account | null | undefined): void {
     if (!account) return;

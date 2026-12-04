@@ -21,6 +21,14 @@ export class AccountApi {
     );
   }
 
+  /** Name search for the header, up to 5 results. A blank term sends no request. */
+  search(term: () => string) {
+    return this.list(() => {
+      const name = term().trim();
+      return name ? { name_like: name, _limit: 5 } : undefined;
+    });
+  }
+
   get(id: number) {
     return this.http.get<Account>(`${this.url}/${id}`);
   }
