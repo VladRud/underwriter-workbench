@@ -67,8 +67,8 @@ src/
   - Only these live in root: `AuthStore`, `WorkQueueStore`, `LookupsStore`, `ToastService` and the stateless `XxxApi` services in `entities/*/api`.
   - An `XxxApi` holds no state. Its resource methods are called from an injection context (a store field or a component field), so the resource lives and dies with the caller, not with root.
   - Beware that `@Service()` provides in root by default.
-- The router uses `withComponentInputBinding()`, so query params arrive as page `input()`s, and `withAutoCleanupInjectors()`, so route stores are destroyed when you leave the route.
-- The URL is the source of truth for dashboard filters, sort, group, page and tab. Default values are not written to the URL.
+- The router uses `withComponentInputBinding()`, so route params arrive as page `input()`s, and `withAutoCleanupInjectors()`, so route stores are destroyed when you leave the route.
+- The URL is the source of truth for dashboard filters, sort, group, page and tab. Each block keeps its own params through `queryParamState()` from `@shared/lib`; pages don't relay them. Default values are not written to the URL.
 
 ## Data and API
 
@@ -104,7 +104,7 @@ src/
 
 - Unit tests use Vitest with Angular Testing Library and sit next to the code as `*.spec.ts`. Test logic, not markup. Priorities:
   - pipes;
-  - `dashboard-query`;
+  - `accounts-query`;
   - the policy schema;
   - the interceptors and the guard;
   - stores (cancellation, optimistic rollback).

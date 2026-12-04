@@ -5,7 +5,7 @@
 | Layer | Holds | May import |
 |---|---|---|
 | `app/` | shell, `app.config.ts` (registers the interceptors), `app.routes.ts` | everything below |
-| `pages/` | one folder per route: route file with `providers`, page component, resolver, URL ↔ state mapping | features, entities, shared |
+| `pages/` | one folder per route: route file with `providers`, page component, resolver | features, entities, shared |
 | `features/` | every block on screen together with its own forms and dialogs | entities, shared |
 | `entities/` | business entities: types, API, stores, small presentational UI | shared |
 | `shared/` | no business logic: HTTP helpers, UI primitives (helm and our own), pure utils, config | no other layer |
@@ -29,7 +29,7 @@ src/
 │                 app.config.ts, app.routes.ts, title.strategy.ts
 ├── pages/
 │   ├── dashboard/   dashboard.routes.ts (providers: AccountsListStore; children: new-account)
-│   │                dashboard.page.ts, lib/dashboard-query.ts
+│   │                dashboard.page.ts
 │   ├── account/     account.routes.ts (providers: AccountStore, PolicyStore, MessageStore,
 │   │                RecommendationStore; children: policies/new, policies/:policyId/edit + roleGuard)
 │   │                account.resolver.ts, account.page.ts
@@ -38,7 +38,7 @@ src/
 │   ├── header/            ui/ header, account-search, user-menu
 │   ├── main-nav/          ui/main-nav, model/nav-items
 │   ├── work-queue/  portfolio-goals/  quick-actions/  market-intelligence/
-│   ├── accounts-table/    ui/ table, toolbar · model/accounts-list.store · lib/group-rows
+│   ├── accounts-table/    ui/ table, toolbar · model/accounts-list.store · lib/ accounts-query, group-rows
 │   ├── create-account/    ui/create-account-dialog · model/account.schema
 │   ├── account-header/  needs-attention/  performance-metrics/  policy-cards/  account-status/
 │   ├── decision-support/  ui/ decision-support, winnability-panel, recommendations
@@ -57,7 +57,7 @@ src/
 └── shared/
     ├── api/     API_URL, ApiError + mapHttpError, error.interceptor, list-params, SKIP_ERROR_TOAST
     ├── ui/      helm/*, data-table, table-pagination, faceted-filter, block-state,
-    │            charts (line-chart, bar-list), target-gauge, stepper, status-dot
+    │            charts (line-chart, bar-list), target-gauge, target-progress, stepper, status-dot
     ├── lib/     optimistic, aggregate, date, toast.service, pipes/
     └── config/  paths.ts (route path constants)
 ```
@@ -76,10 +76,11 @@ At the repo root: `mock-api/` (server.js, seed.json, db.json in .gitignore), `e2
 
 `?wq=pending&q=marine&status=Active,Pending&appetite=HIGH&lob=…&sort=renewalDate&order=asc&group=status&page=2&size=10`
 
-1. `withComponentInputBinding()` turns query params into page `input()`s.
-2. `lib/dashboard-query.ts` parses them into an `AccountsQuery` and drops invalid values.
-3. `AccountsListStore` reads the query. Its `httpResource` refetches on change and cancels the stale request.
-4. When the user changes a filter, the page calls `router.navigate([], { queryParams, queryParamsHandling: 'merge', replaceUrl: true })`.
+Each block owns its own params; the page only composes the blocks.
+
+1. A block reads and writes a param through `queryParamState(key, parse, default)` from `@shared/lib`. It reads the URL of the last finished navigation and writes with `queryParamsHandling: 'merge'` and `replaceUrl: true`, so the blocks never overwrite each other's params.
+2. Work queue: `?wq=`.
+3. My accounts: `features/accounts-table/lib/accounts-query.ts` parses its params into an `AccountsQuery` and drops invalid values. `AccountsListStore` reads the query; its `httpResource` refetches on change and cancels the stale request.
 
 The search text goes into the URL immediately, but the request uses `debounced(q, 300)`. Default values are not written to the URL.
 

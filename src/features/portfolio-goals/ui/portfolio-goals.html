@@ -1,0 +1,43 @@
+<section hlmCard class="h-full" aria-labelledby="goals-title">
+  <div hlmCardHeader>
+    <h2 hlmCardTitle id="goals-title">Portfolio goals</h2>
+  </div>
+  <div hlmCardContent>
+    <app-block-state [resource]="goals" [rows]="4" emptyText="No goals set.">
+      <ng-template>
+        <div class="flex flex-col gap-6">
+          @for (goal of goals.value(); track goal.id) {
+            @let titleId = 'goal-' + goal.id;
+            <div class="flex flex-col gap-1">
+              <!-- shortcut: small-caps subheading styled in place; the theme phase moves it into a theme token or helm variant. -->
+              <h3 hlmCardDescription class="text-xs uppercase" [id]="titleId">{{ goal.title }}</h3>
+              @switch (goal.kind) {
+                @case (kind.Gauge) {
+                  <app-target-gauge
+                    [attr.aria-labelledby]="titleId"
+                    [attr.aria-valuetext]="view.gaugeCaption(goal)"
+                    [value]="goal.value"
+                    [target]="goal.target"
+                    [zones]="view.gaugeZones(goal)"
+                    [targetLabel]="view.targetLabel(goal)"
+                    [targetMarker]="!goal.targetRange"
+                    [status]="view.gaugeStatus(goal)"
+                  />
+                }
+                @case (kind.Progress) {
+                  <app-target-progress
+                    [labelledBy]="titleId"
+                    [value]="goal.value"
+                    [target]="goal.target"
+                    [valueLabel]="goal.value | compactCurrency"
+                    [targetLabel]="goal.target | compactCurrency"
+                  />
+                }
+              }
+            </div>
+          }
+        </div>
+      </ng-template>
+    </app-block-state>
+  </div>
+</section>

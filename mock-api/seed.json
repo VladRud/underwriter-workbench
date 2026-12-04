@@ -3883,7 +3883,7 @@
       "targetRange": [85, 90],
       "zones": [
         {
-          "from": 0,
+          "from": 60,
           "to": 70,
           "level": "critical"
         },
@@ -3939,27 +3939,6 @@
       "title": "Environmental regulatory changes in CA",
       "source": "Regulatory watch",
       "publishedAt": "2025-04-24T08:00:00.000Z",
-      "severity": "info"
-    },
-    {
-      "id": 4,
-      "title": "Medical malpractice severity trending up in Q1",
-      "source": "Claims analytics",
-      "publishedAt": "2025-04-20T08:00:00.000Z",
-      "severity": "medium"
-    },
-    {
-      "id": 5,
-      "title": "Property cat reinsurance renewals stabilize",
-      "source": "Reinsurance bulletin",
-      "publishedAt": "2025-04-15T08:00:00.000Z",
-      "severity": "info"
-    },
-    {
-      "id": 6,
-      "title": "D&O pricing softens for large caps",
-      "source": "Market pricing desk",
-      "publishedAt": "2025-04-02T08:00:00.000Z",
       "severity": "info"
     }
   ],

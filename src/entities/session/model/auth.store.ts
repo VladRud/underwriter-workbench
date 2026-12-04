@@ -1,4 +1,5 @@
 import { computed, Injectable, signal } from '@angular/core';
+import { initials } from '@shared/lib';
 
 import { Role } from './session.model';
 
@@ -6,7 +7,7 @@ import { Role } from './session.model';
 @Injectable({ providedIn: 'root' })
 export class AuthStore {
   readonly user = { firstName: 'Arthur', lastName: 'Reed' } as const;
-  readonly initials = `${this.user.firstName[0]}${this.user.lastName[0]}`;
+  readonly initials = initials(`${this.user.firstName} ${this.user.lastName}`);
 
   readonly role = signal(Role.Underwriter);
   readonly canEdit = computed(() => this.role() === Role.Underwriter);

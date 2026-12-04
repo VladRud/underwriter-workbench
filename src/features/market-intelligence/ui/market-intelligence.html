@@ -1,0 +1,22 @@
+<section hlmCard class="h-full" aria-labelledby="market-title">
+  <div hlmCardHeader>
+    <h2 hlmCardTitle id="market-title">Market intelligence</h2>
+  </div>
+  <div hlmCardContent>
+    <app-block-state [resource]="news" emptyText="No news yet.">
+      <ng-template>
+        <ul class="flex flex-col gap-3">
+          @for (item of news.value(); track item.id) {
+            <li class="flex flex-col gap-3">
+              <app-status-dot [tone]="tone[item.severity]">
+                <span class="sr-only">{{ item.severity }} severity:</span>
+                {{ item.title }}
+              </app-status-dot>
+              <hlm-separator />
+            </li>
+          }
+        </ul>
+      </ng-template>
+    </app-block-state>
+  </div>
+</section>

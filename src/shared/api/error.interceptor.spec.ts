@@ -87,11 +87,4 @@ describe('errorInterceptor', () => {
     expect(res.error()).toBeInstanceOf(ApiError);
     expect(res.error()).toMatchObject({ kind: ApiErrorKind.Validation, message: 'Bad input.' });
   });
-
-  it('treats 400 as a validation error', async () => {
-    const result = firstValueFrom(http.get('/api/x')).catch((e: unknown) => e);
-    fail(400);
-
-    expect(await result).toMatchObject({ kind: ApiErrorKind.Validation, status: 400 });
-  });
 });

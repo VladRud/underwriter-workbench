@@ -9,7 +9,7 @@ Resources, Signal Forms and `debounced()` are stable in 22, and OnPush is the de
 This deviates from the letter of the assignment, which says Reactive Forms. We chose Signal Forms because they are the modern, stable API and `validateHttp` has debounce built in. The README has a section that shows, point by point, how every requirement of section D is met. Risk: the forms block is worth 15 points.
 
 ## 003 — Spartan/ui on Tailwind v4 instead of PrimeNG or Material
-PrimeNG 22 and later need a commercial license key, and v21 doesn't install on Angular 22. Spartan is MIT, the helm styles live in our repo (easy to match the dark mockup), and the CDK provides a11y. We wire server-side mode for the data table ourselves through TanStack (`manualSorting`, `manualPagination`).
+PrimeNG 22 and later need a commercial license key, and v21 doesn't install on Angular 22. Spartan is MIT, the helm styles live in our repo (easy to match the dark mockup), and the CDK provides a11y. The server sorts and pages the accounts table, so we use the helm table directly, with our own sortable headers (`aria-sort`) and pagination; TanStack Table would only be a layer in between.
 
 ## 004 — Own signal stores, no NgRx
 The data is small, nothing has to sync across features, `computed` covers derived state, and route `providers` together with `withAutoCleanupInjectors()` keep the scope per feature.

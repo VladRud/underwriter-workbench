@@ -8,7 +8,8 @@ CI comes first, so that infrastructure surprises show up in hour one; the Vercel
 | 1 | Mock API and models: `seed.json`, `server.js`, entity types, `*.api.ts` | 1 h | every endpoint in `DATA-MODEL.md` answers |
 | 2a | App core: interceptors, `ApiError`, toasts, `AuthStore` + `roleGuard`, routes with page stubs, system pages, their unit tests | 0.5 h | requests carry the auth header; errors show a toast; the guard sends a viewer to `/forbidden` |
 | 2b | Shell UI: header (greeting, search, role menu), main-nav, minimal `WorkQueueStore` | 0.5 h | role switch works; the nav leads to every page |
-| 3 | Dashboard: data-table wrapper, work-queue, accounts-table with URL sync, goals, quick actions, news | 2.5 h | filters survive a reload |
+| 3a | Dashboard blocks: layout, work-queue (tab in `?wq=`), portfolio goals, quick actions, market intelligence, `block-state` | 1 h | every block shows data, loading and error with Retry |
+| 3b | My accounts: data-table wrapper, accounts-table with search, filter, sort, pagination (and group, cut first) in the URL | 1.5 h | filters survive a reload |
 | 4 | Account (read): resolver, header, metrics, cards, status, decision support, communication (read), policies table | 2 h | **Gate: both screens show data** |
 | 5 | Forms and mutations: policy form (sync + async validation, optimistic), create-account, Apply, Reply, Delete, Mark as completed | 2 h | rollback demo works with `X-Mock-Fail` |
 | 6 | Tests: 12 unit spec files and the e2e happy path with axe | 1.5 h | `npm test` and `npm run e2e` are green |
@@ -30,7 +31,7 @@ Never cut: query params, the resolver, the guard, the interceptor, the policy fo
 2. `winnability-level.pipe`
 3. `compact-currency.pipe`
 4. `aggregate` (weightedAverage, groupBy, share)
-5. `dashboard-query` (round trip, defaults not written, junk dropped)
+5. `accounts-query` (round trip, defaults not written, junk dropped)
 6. `policy.schema` (debounce, notUnique, network error → null, excludeId)
 7. `policy-form-dialog` (dateOrder; Save disabled while invalid or pending)
 8. `error.interceptor` (500 → toast + kind, SKIP_ERROR_TOAST, retry only for GET)
