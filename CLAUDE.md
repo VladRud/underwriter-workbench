@@ -93,12 +93,12 @@ src/
   - helm components are copied by the CLI into `src/shared/ui/helm/`;
   - change helm only for theming.
 - Tailwind v4, with theme tokens in `styles.css`. Don't hard-code hex colours in components.
+- Use helm components as they are, with their `variant` and `size` inputs. Tailwind classes in our templates are for layout only (flex, grid, gap, width, spacing, `sr-only`). Don't restyle helm components with classes to match the mockups: the look comes from the theme (tokens in `styles.css`, helm theming), and we move it towards the mockups there.
 - Write our own component only when Spartan has nothing equivalent: target-gauge, winnability-dots, stepper, line-chart, bar-list, the data-table wrapper, block-state.
 - A11y:
   - every icon button gets an `aria-label` with context;
   - tables use roving focus and `aria-sort`;
-  - colour is never the only signal;
-  - after navigation, focus moves to the page `h1`.
+  - colour is never the only signal.
 
 ## Tests
 

@@ -1,0 +1,26 @@
+<button hlmBtn variant="ghost" size="icon" align="end" [hlmDropdownMenuTrigger]="menu">
+  <span class="sr-only">Account menu for {{ fullName }}</span>
+  <hlm-avatar>
+    <span hlmAvatarFallback aria-hidden="true">{{ auth.initials }}</span>
+  </hlm-avatar>
+</button>
+
+<ng-template #menu>
+  <hlm-dropdown-menu class="w-56">
+    <hlm-dropdown-menu-label>{{ fullName }}</hlm-dropdown-menu-label>
+    <hlm-dropdown-menu-separator />
+    <hlm-dropdown-menu-group>
+      <hlm-dropdown-menu-label>Role</hlm-dropdown-menu-label>
+      @for (role of roles; track role.value) {
+        <button
+          hlmDropdownMenuRadio
+          [checked]="auth.role() === role.value"
+          (triggered)="auth.switchRole(role.value)"
+        >
+          <hlm-dropdown-menu-radio-indicator />
+          {{ role.label }}
+        </button>
+      }
+    </hlm-dropdown-menu-group>
+  </hlm-dropdown-menu>
+</ng-template>

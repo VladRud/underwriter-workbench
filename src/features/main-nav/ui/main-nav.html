@@ -1,0 +1,47 @@
+<nav aria-label="Main" class="page-container flex items-center gap-3 py-4">
+  <!-- p-1/-m-1 leave room for the focus ring, which overflow would clip. -->
+  <ul
+    #list
+    class="-m-1 flex min-w-0 grow gap-3 overflow-x-auto p-1 [scrollbar-width:none]"
+    (scroll)="update()"
+  >
+    @for (item of items; track item.path) {
+      <li>
+        <a
+          hlmBtn
+          size="lg"
+          [variant]="link.isActive ? 'default' : 'outline'"
+          [routerLink]="['/', item.path]"
+          routerLinkActive
+          #link="routerLinkActive"
+          ariaCurrentWhenActive="page"
+        >
+          <ng-icon [name]="item.icon" aria-hidden="true" />
+          {{ item.label }}
+        </a>
+      </li>
+    }
+  </ul>
+  @if (overflows()) {
+    <button
+      hlmBtn
+      variant="outline"
+      size="icon-lg"
+      aria-label="Scroll navigation left"
+      [disabled]="atStart()"
+      (click)="scroll(-1)"
+    >
+      <ng-icon name="lucideArrowLeft" aria-hidden="true" />
+    </button>
+    <button
+      hlmBtn
+      variant="outline"
+      size="icon-lg"
+      aria-label="Scroll navigation right"
+      [disabled]="atEnd()"
+      (click)="scroll(1)"
+    >
+      <ng-icon name="lucideArrowRight" aria-hidden="true" />
+    </button>
+  }
+</nav>

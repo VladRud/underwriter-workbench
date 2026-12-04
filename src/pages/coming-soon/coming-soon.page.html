@@ -1,5 +1,9 @@
-<section class="mx-auto flex max-w-xl flex-col items-center gap-4 py-24 text-center">
-  <h1 class="text-3xl font-semibold">{{ section() ?? 'This page' }} is coming soon</h1>
-  <p class="text-muted-foreground">It is outside the scope of this demo.</p>
-  <a hlmBtn routerLink="/dashboard">Back to dashboard</a>
+<section hlmEmpty>
+  <div hlmEmptyHeader>
+    <h1 hlmEmptyTitle>{{ section() ?? 'This page' }} is coming soon</h1>
+    <p hlmEmptyDescription>It is outside the scope of this demo.</p>
+  </div>
+  <div hlmEmptyContent>
+    <a hlmBtn routerLink="/dashboard">Back to dashboard</a>
+  </div>
 </section>

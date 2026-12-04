@@ -66,7 +66,8 @@
   --card-foreground: #f1f3f8;
   --popover: #1e2233;
   --popover-foreground: #f1f3f8;
-  --primary: #3b82f6;
+  /* The mockup blue #3b82f6 gives white text only 3.7:1; this keeps the hue at 5.2:1 (WCAG AA). */
+  --primary: #2563eb;
   --primary-foreground: #ffffff;
   --secondary: #0c0f17;
   --secondary-foreground: #f1f3f8;
@@ -98,6 +99,11 @@
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+}
+
+/* The page width and side gutter shared by the header, the nav and the page content. */
+@utility page-container {
+  @apply mx-auto max-w-[1680px] px-4 md:px-8;
 }
 
 @layer base {
