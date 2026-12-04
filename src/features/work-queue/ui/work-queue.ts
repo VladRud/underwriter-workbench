@@ -1,11 +1,11 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TaskStatus, WorkQueueStore } from '@entities/task';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideEllipsisVertical } from '@ng-icons/lucide';
 import { PATHS } from '@shared/config';
-import { initials } from '@shared/lib';
+import { initials, queryParamState } from '@shared/lib';
 import { BlockState, StatusDot, Tone } from '@shared/ui';
 import { BrnTabsImports } from '@spartan-ng/brain/tabs';
 import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
@@ -22,7 +22,7 @@ import {
   WorkQueueTab,
 } from '../lib/work-queue-tabs';
 
-/** The user's tasks in three tabs. The page keeps the active tab in the URL. */
+/** The user's tasks in three tabs. */
 @Component({
   selector: 'app-work-queue',
   imports: [
@@ -42,8 +42,9 @@ import {
   templateUrl: './work-queue.html',
 })
 export class WorkQueue {
-  readonly tab = input.required<WorkQueueTab>();
-  readonly tabChange = output<WorkQueueTab>();
+  // The active tab lives in `?wq=`, so it survives a reload and can be linked to.
+  private readonly tabState = queryParamState('wq', toWorkQueueTab, WorkQueueTab.Assigned);
+  protected readonly tab = this.tabState.value;
 
   protected readonly store = inject(WorkQueueStore);
   private readonly all = computed(() =>
@@ -68,6 +69,6 @@ export class WorkQueue {
   protected readonly initials = initials;
 
   protected select(tab: string): void {
-    this.tabChange.emit(toWorkQueueTab(tab));
+    this.tabState.set(toWorkQueueTab(tab));
   }
 }

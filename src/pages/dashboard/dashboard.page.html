@@ -1,11 +1,7 @@
 <!-- The mockup has no visible page title; the h1 keeps the heading structure for screen readers. -->
 <h1 class="sr-only">Dashboard</h1>
 <div class="grid gap-6 md:grid-cols-2 2xl:grid-cols-[minmax(0,1fr)_18rem_18rem]">
-  <app-work-queue
-    class="md:col-span-2 2xl:col-span-1"
-    [tab]="workQueueTab()"
-    (tabChange)="selectWorkQueueTab($event)"
-  />
+  <app-work-queue class="md:col-span-2 2xl:col-span-1" />
   <app-portfolio-goals />
   <div class="flex flex-col gap-6">
     <app-quick-actions />

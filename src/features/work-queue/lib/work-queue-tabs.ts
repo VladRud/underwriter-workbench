@@ -14,7 +14,7 @@ export const WORK_QUEUE_TABS = [
 ] as const;
 
 /** Anything that is not a known tab falls back to Assigned. */
-export function toWorkQueueTab(value: string | undefined): WorkQueueTab {
+export function toWorkQueueTab(value: string | null): WorkQueueTab {
   return Object.values(WorkQueueTab).find((tab) => tab === value) ?? WorkQueueTab.Assigned;
 }
 

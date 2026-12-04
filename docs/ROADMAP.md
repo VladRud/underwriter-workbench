@@ -31,7 +31,7 @@ Never cut: query params, the resolver, the guard, the interceptor, the policy fo
 2. `winnability-level.pipe`
 3. `compact-currency.pipe`
 4. `aggregate` (weightedAverage, groupBy, share)
-5. `dashboard-query` (round trip, defaults not written, junk dropped)
+5. `accounts-query` (round trip, defaults not written, junk dropped)
 6. `policy.schema` (debounce, notUnique, network error → null, excludeId)
 7. `policy-form-dialog` (dateOrder; Save disabled while invalid or pending)
 8. `error.interceptor` (500 → toast + kind, SKIP_ERROR_TOAST, retry only for GET)

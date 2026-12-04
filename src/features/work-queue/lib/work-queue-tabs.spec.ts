@@ -15,7 +15,7 @@ describe('work-queue tabs', () => {
   it('reads the tab from the URL and falls back to Assigned', () => {
     expect(toWorkQueueTab('pending')).toBe(WorkQueueTab.PendingReview);
     expect(toWorkQueueTab('junk')).toBe(WorkQueueTab.Assigned);
-    expect(toWorkQueueTab(undefined)).toBe(WorkQueueTab.Assigned);
+    expect(toWorkQueueTab(null)).toBe(WorkQueueTab.Assigned);
   });
 
   it('lists every item under Assigned but counts only the open ones', () => {
