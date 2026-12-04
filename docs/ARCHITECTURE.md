@@ -26,7 +26,7 @@ Not used: `processes`, a separate `widgets` layer, `@x` cross-imports.
 ```text
 src/
 ├── app/          app.ts (shell: <app-header/> <app-main-nav/> <router-outlet/> <hlm-toaster/>)
-│                 app.config.ts, app.routes.ts
+│                 app.config.ts, app.routes.ts, title.strategy.ts
 ├── pages/
 │   ├── dashboard/   dashboard.routes.ts (providers: AccountsListStore; children: new-account)
 │   │                dashboard.page.ts, lib/dashboard-query.ts

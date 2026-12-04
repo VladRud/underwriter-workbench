@@ -1,0 +1,19 @@
+<label [for]="inputId" class="sr-only">Search accounts</label>
+<hlm-autocomplete
+  [(search)]="search"
+  [(value)]="selected"
+  [itemToString]="toName"
+  (valueChange)="open($event)"
+>
+  <hlm-autocomplete-input [inputId]="inputId" placeholder="Search" class="w-full" />
+  <hlm-autocomplete-content *hlmAutocompletePortal>
+    <hlm-autocomplete-empty>
+      {{ searching() ? 'Searching…' : 'No accounts found.' }}
+    </hlm-autocomplete-empty>
+    <div hlmAutocompleteList>
+      @for (account of accounts(); track account.id) {
+        <hlm-autocomplete-item [value]="account">{{ account.name }}</hlm-autocomplete-item>
+      }
+    </div>
+  </hlm-autocomplete-content>
+</hlm-autocomplete>

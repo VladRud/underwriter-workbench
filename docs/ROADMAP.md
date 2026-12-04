@@ -7,7 +7,7 @@ CI comes first, so that infrastructure surprises show up in hour one; the Vercel
 | 0 | Scaffold: `ng new` (22), Tailwind v4, `spartan init` + theme, ESLint + boundaries, Prettier, Vitest, Playwright, CI | 1 h | **Gate: CI is green** |
 | 1 | Mock API and models: `seed.json`, `server.js`, entity types, `*.api.ts` | 1 h | every endpoint in `DATA-MODEL.md` answers |
 | 2a | App core: interceptors, `ApiError`, toasts, `AuthStore` + `roleGuard`, routes with page stubs, system pages, their unit tests | 0.5 h | requests carry the auth header; errors show a toast; the guard sends a viewer to `/forbidden` |
-| 2b | Shell UI: header (greeting, search, role menu), main-nav, minimal `WorkQueueStore`, focus on `h1`, theme checked against the mockups | 0.5 h | role switch works; the nav leads to every page |
+| 2b | Shell UI: header (greeting, search, role menu), main-nav, minimal `WorkQueueStore`, theme checked against the mockups | 0.5 h | role switch works; the nav leads to every page |
 | 3 | Dashboard: data-table wrapper, work-queue, accounts-table with URL sync, goals, quick actions, news | 2.5 h | filters survive a reload |
 | 4 | Account (read): resolver, header, metrics, cards, status, decision support, communication (read), policies table | 2 h | **Gate: both screens show data** |
 | 5 | Forms and mutations: policy form (sync + async validation, optimistic), create-account, Apply, Reply, Delete, Mark as completed | 2 h | rollback demo works with `X-Mock-Fail` |
