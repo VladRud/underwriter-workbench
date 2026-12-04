@@ -3,7 +3,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
-import { PolicyDraft } from '../model/policy.model';
+
+import { PolicyDraft, PolicyStatus } from '../model/policy.model';
 import { PolicyApi } from './policy.api';
 
 describe('PolicyApi', () => {
@@ -33,7 +34,7 @@ describe('PolicyApi', () => {
     const draft: PolicyDraft = {
       policyNo: 'PL-2026-0100',
       lob: 'Property',
-      status: 'Pending',
+      status: PolicyStatus.Pending,
       effective: null,
       expiration: null,
       expiringTech: 0,

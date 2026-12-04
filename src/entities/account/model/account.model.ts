@@ -1,6 +1,23 @@
-export type AccountStatus = 'Active' | 'Under review' | 'Pending';
-export type Appetite = 'HIGH' | 'MEDIUM' | 'CAUTIOUS';
-export type LifecycleStage = 'submitted' | 'review' | 'quote' | 'bind' | 'issue' | 'renew';
+export enum AccountStatus {
+  Active = 'Active',
+  UnderReview = 'Under review',
+  Pending = 'Pending',
+}
+
+export enum Appetite {
+  High = 'HIGH',
+  Medium = 'MEDIUM',
+  Cautious = 'CAUTIOUS',
+}
+
+export enum LifecycleStage {
+  Submitted = 'submitted',
+  Review = 'review',
+  Quote = 'quote',
+  Bind = 'bind',
+  Issue = 'issue',
+  Renew = 'renew',
+}
 
 export interface Address {
   street: string;
@@ -28,8 +45,14 @@ export interface WinnabilityInsights {
   factors: WinnabilityFactor[];
 }
 
+export enum AttentionType {
+  Survey = 'survey',
+  LossControl = 'loss-control',
+  Claims = 'claims',
+}
+
 export interface AttentionItem {
-  type: 'survey' | 'loss-control' | 'claims';
+  type: AttentionType;
   title: string;
   subtitle: string;
   linkLabel: string;

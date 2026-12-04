@@ -1,4 +1,7 @@
-export type MessageStatus = 'new' | 'responded';
+export enum MessageStatus {
+  New = 'new',
+  Responded = 'responded',
+}
 
 export interface Attachment {
   name: string;

@@ -1,4 +1,13 @@
-export type GoalLevel = 'good' | 'warning' | 'critical';
+export enum GoalLevel {
+  Good = 'good',
+  Warning = 'warning',
+  Critical = 'critical',
+}
+
+export enum GoalKind {
+  Gauge = 'gauge',
+  Progress = 'progress',
+}
 
 export interface GoalZone {
   from: number;
@@ -9,7 +18,7 @@ export interface GoalZone {
 export interface Goal {
   id: string;
   title: string;
-  kind: 'gauge' | 'progress';
+  kind: GoalKind;
   value: number;
   target: number;
   targetRange?: [number, number];

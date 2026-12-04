@@ -1,2 +1,2 @@
 export { LookupsApi } from './api/lookups.api';
-export type * from './model/lookups.model';
+export * from './model/lookups.model';

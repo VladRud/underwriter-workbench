@@ -1,2 +1,2 @@
 export { AccountApi } from './api/account.api';
-export type * from './model/account.model';
+export * from './model/account.model';
