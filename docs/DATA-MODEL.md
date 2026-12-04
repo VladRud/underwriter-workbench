@@ -30,7 +30,7 @@ accounts {
 }
 
 policies {
-  id: number; accountId: number; policyNo: string;  // unique, PL-YYYY-NNNN
+  id: number; accountId: number; policyNo: string;  // unique without case, PL-YYYY-NNNN (the form accepts 4–8 digits)
   lob: string; status: 'Active' | 'Pending' | 'Expired';
   effective: string | null; expiration: string | null;
   expiringTech: number; expiringPremium: number;
@@ -65,6 +65,8 @@ Notes:
 - `accounts.premium` is stored as a field and is not recalculated from policies. The policies TOTAL and the exposure split are computed on the client. Seed numbers must not contradict each other.
 - `goals.value` is stored in the seed.
 - The whole work queue belongs to the current user, so there is no assignee.
+- Work-queue counts: "Assigned to me" and the header count open items (status is not Completed); the Assigned list itself shows every item. "Pending Review" counts status Pending Review, "Referrals" counts type Underwriter Referral.
+- The section counts in the Account Details menu (4 / 6 / 2) are not data. Only Winnability has content, so they are static UI.
 - The user is a mock held in `AuthStore`. There is no `/me` endpoint.
 
 ## Seed
@@ -73,7 +75,7 @@ Notes:
 - 12 accounts, with the mockup accounts (Maritime Logistics Corp id 101, NAMEX, Alliance Healthcare, GreenField…) kept as they are;
 - about 40 policies;
 - 3–5 messages and 2 recommendations per account;
-- 15 work items, with counts that match the mockup tabs (12 / 8 / 3);
+- 15 work items, with counts that match the mockup tabs (12 / 8 / 3): 12 open (4 New + 8 Pending Review), 3 Completed, 3 Underwriter Referrals;
 - 4 goals and 6 news items;
 - the lookups object.
 
@@ -87,14 +89,14 @@ Fix the mockup typos ("Prorerty", "Meduim", `&#39;`).
 | `GET /api/accounts/:id` | `accountResolver` | — |
 | `POST /api/accounts` | create-account | Not optimistic; the list reloads afterwards. The server fills nested defaults. |
 | `GET /api/lookups` | filters and forms | One request per session |
-| `GET /api/policies?accountId=` | policy cards, exposure, policies table | One resource |
+| `GET /api/accounts/:id/policies` | policy cards, exposure, policies table | One resource; json-server nested route |
 | `GET /api/policies/check-unique?policyNo&excludeId` | async validator | Custom route → `{ unique: boolean }` |
-| `POST /api/policies` | policy form (Add) | Optimistic |
-| `PATCH /api/policies/:id` | policy form (Edit) | Optimistic |
+| `POST /api/policies` | policy form (Add) | Optimistic; 409 if `policyNo` is taken |
+| `PATCH /api/policies/:id` | policy form (Edit) | Optimistic; 409 if `policyNo` is taken |
 | `DELETE /api/policies/:id` | policies table ⋮ | Optimistic; first thing to cut |
-| `GET /api/messages?accountId=&_sort=sentAt&_order=desc` | communication | Search, filter and group happen on the client |
+| `GET /api/accounts/:id/messages?_sort=sentAt&_order=desc` | communication | Search, filter and group happen on the client |
 | `PATCH /api/messages/:id` | reply | `{ replies, status: 'responded' }`, optimistic |
-| `GET /api/recommendations?accountId=` | decision-support | — |
+| `GET /api/accounts/:id/recommendations` | decision-support | — |
 | `PATCH /api/recommendations/:id` | Apply | `{ status: 'applied' }`, optimistic |
 | `GET /api/workQueue?_sort=createdAt&_order=desc` | header count, work-queue | Tabs are counted on the client |
 | `PATCH /api/workQueue/:id` | Mark as completed | Optimistic |
@@ -108,5 +110,7 @@ Fix the mockup typos ("Prorerty", "Meduim", `&#39;`).
 - `X-Mock-Fail: 500|422` or `?__fail=1` forces a failure, to demo rollbacks and toasts.
 - A request without an `Authorization` header gets 401.
 - `GET /policies/check-unique` is registered before the router and compares `policyNo` without case, ignoring `excludeId`.
+- `POST`/`PATCH /policies` answer 409 when `policyNo` is taken, so the async validator is not the only guard.
+- `*_like` values are escaped, so search text is matched literally ("(" no longer causes a 500).
 - On `POST /accounts`, the server fills `history`, `winnabilityInsights`, `attention`, `compliance` and the metric fields with default values.
 - `npm run api:reset` copies `seed.json` to `db.json`.

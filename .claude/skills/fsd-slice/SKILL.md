@@ -14,7 +14,7 @@ description: Scaffold a new slice (feature, entity or page) in this repo's simpl
 2. **Create only the segments you need:**
    - `ui/` for components (standalone, OnPush by default, `input()` / `output()`, `@if` / `@for … track`);
    - `model/` for the store (`@Injectable()` with **no** `providedIn`), the types, and the form schema;
-   - `api/` for `httpResource` factories and mutation methods (HTTP only: no state, no toasts);
+   - `api/` for the `XxxApi` class (`@Injectable({ providedIn: 'root' })`): methods that build `httpResource`s and return mutation Observables (HTTP only: no state, no toasts). Account-scoped methods take `accountId` as a required parameter;
    - `lib/` for pure functions.
 
 3. **Write `index.ts`** that exports only what other layers use. Never import another slice's internals.
@@ -22,7 +22,6 @@ description: Scaffold a new slice (feature, entity or page) in this repo's simpl
 4. **Register providers in the right place:**
    - a route-scoped store goes into the `providers` of the page route;
    - root is allowed only for the stores listed in CLAUDE.md;
-   - an entity store that needs the account id injects `ACCOUNT_ID` from `@shared/lib`.
 
 5. **Data:**
    - reads use `httpResource`;

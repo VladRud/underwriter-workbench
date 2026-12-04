@@ -14,5 +14,5 @@ description: Check a change before calling it done in this repo — lint (includ
    - open the page at 1440 px and at 768 px;
    - compare it with the matching PNG in `docs/mockups/`;
    - list any visible differences.
-6. Check the diff for `any`, `console.log`, `.subscribe(`, `providedIn: 'root'` inside `features/` or `entities/` (except the stores CLAUDE.md allows in root), and Cyrillic text.
+6. Check the diff for `any`, `console.log`, `.subscribe(`, `providedIn: 'root'` inside `features/` or `entities/` (except the stores and `XxxApi` services CLAUDE.md allows in root), and Cyrillic text.
 7. Report what passed, what you fixed, and anything left. Don't claim success unless every step passed.
