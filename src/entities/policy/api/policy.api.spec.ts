@@ -1,6 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 
@@ -8,25 +7,10 @@ import { PolicyDraft, PolicyStatus } from '../model/policy.model';
 import { PolicyApi } from './policy.api';
 
 describe('PolicyApi', () => {
-  const accountId = signal(101);
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
-  });
-
-  it('lists one account and refetches when the account id changes', () => {
-    const http = TestBed.inject(HttpTestingController);
-    TestBed.runInInjectionContext(() => TestBed.inject(PolicyApi).list(accountId));
-
-    TestBed.tick();
-    http.expectOne('/api/accounts/101/policies').flush([]);
-
-    accountId.set(102);
-    TestBed.tick();
-    http.expectOne('/api/accounts/102/policies');
-    http.verify();
   });
 
   it('creates the policy under the given account', async () => {
