@@ -76,7 +76,7 @@ Notes:
 - about 40 policies;
 - 3–5 messages and 2 recommendations per account;
 - 15 work items, with counts that match the mockup tabs (12 / 8 / 3): 12 open (4 New + 8 Pending Review), 3 Completed, 3 Underwriter Referrals;
-- 4 goals and 6 news items;
+- 4 goals and 3 news items (the three on the mockup);
 - the lookups object.
 
 Fix the mockup typos ("Prorerty", "Meduim", `&#39;`).

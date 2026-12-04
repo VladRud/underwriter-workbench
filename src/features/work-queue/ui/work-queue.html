@@ -1,0 +1,104 @@
+<section hlmCard class="h-full" aria-labelledby="work-queue-title">
+  <div hlmCardHeader>
+    <h2 hlmCardTitle id="work-queue-title">Work Queue</h2>
+  </div>
+  <div hlmCardContent>
+    <!-- Brain tabs for the a11y and arrow keys; the triggers look like the nav pills, only smaller.
+         The gap matches the card spacing, so title, pills and table sit at equal distances. -->
+    <div class="flex flex-col gap-6" [brnTabs]="tab()" (tabActivated)="select($event)">
+      <div brnTabsList class="flex flex-wrap gap-2" aria-label="Work queue views">
+        @for (item of tabs(); track item.id) {
+          <button
+            hlmBtn
+            size="sm"
+            [variant]="item.id === tab() ? 'default' : 'outline'"
+            [brnTabsTrigger]="item.id"
+          >
+            {{ item.label }}
+            @if (item.count !== null) {
+              ({{ item.count }})
+            }
+          </button>
+        }
+      </div>
+      @for (item of tabs(); track item.id) {
+        <div [brnTabsContent]="item.id">
+          @if (item.id === tab()) {
+            <app-block-state
+              [resource]="store.tasks"
+              [empty]="tasks().length === 0"
+              emptyText="No tasks in this view."
+            >
+              <ng-template>
+                <!-- The queue scrolls inside the card, so the row keeps the height of the goals column. -->
+                <div hlmTableContainer class="max-h-[28rem] overflow-y-auto">
+                  <table hlmTable>
+                    <thead hlmTHead class="sticky top-0 z-10">
+                      <tr hlmTr>
+                        <th hlmTh>Originator</th>
+                        <th hlmTh>Client / Line</th>
+                        <th hlmTh>Type</th>
+                        <th hlmTh>Status</th>
+                        <th hlmTh>Created</th>
+                        <th hlmTh><span class="sr-only">Actions</span></th>
+                      </tr>
+                    </thead>
+                    <tbody hlmTBody>
+                      @for (task of tasks(); track task.id) {
+                        <tr hlmTr>
+                          <td hlmTd>
+                            <div class="flex items-center gap-2">
+                              <hlm-avatar size="sm">
+                                <span hlmAvatarFallback aria-hidden="true">
+                                  {{ initials(task.originator) }}
+                                </span>
+                              </hlm-avatar>
+                              {{ task.originator }}
+                            </div>
+                          </td>
+                          <td hlmTd>
+                            <div>{{ task.accountName }}</div>
+                            <div hlmCardDescription>{{ task.lob }}</div>
+                          </td>
+                          <td hlmTd>{{ task.type }}</td>
+                          <td hlmTd>
+                            <app-status-dot [tone]="statusTone[task.status]">
+                              {{ task.status }}
+                            </app-status-dot>
+                          </td>
+                          <td hlmTd>{{ task.createdAt | date: 'MM/dd/yyyy' }}</td>
+                          <td hlmTd>
+                            <button
+                              hlmBtn
+                              variant="ghost"
+                              size="icon"
+                              align="end"
+                              [hlmDropdownMenuTrigger]="menu"
+                              [attr.aria-label]="'Actions for ' + task.accountName"
+                            >
+                              <ng-icon name="lucideEllipsisVertical" aria-hidden="true" />
+                            </button>
+                            <ng-template #menu>
+                              <hlm-dropdown-menu>
+                                <a
+                                  hlmDropdownMenuItem
+                                  [routerLink]="['/', accountsPath, task.accountId]"
+                                >
+                                  Open account
+                                </a>
+                              </hlm-dropdown-menu>
+                            </ng-template>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </ng-template>
+            </app-block-state>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</section>

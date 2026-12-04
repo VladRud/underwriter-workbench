@@ -1,0 +1,25 @@
+<div class="grow">
+  <hlm-progress
+    class="h-6"
+    [attr.aria-labelledby]="labelledBy()"
+    [value]="value()"
+    [max]="target()"
+    [getValueLabel]="valueText"
+  >
+    <hlm-progress-indicator
+      class="flex items-center justify-end rounded-full pe-3 text-sm font-semibold"
+      aria-hidden="true"
+    >
+      {{ valueLabel() }}
+    </hlm-progress-indicator>
+  </hlm-progress>
+  <div class="relative h-5" aria-hidden="true">
+    <span
+      class="absolute -translate-x-1/2 text-xs text-muted-foreground"
+      [style.left.%]="percent() > 100 ? 100 : percent()"
+    >
+      {{ percent() }}%
+    </span>
+  </div>
+</div>
+<span class="w-14 text-end text-lg font-semibold" aria-hidden="true">{{ targetLabel() }}</span>

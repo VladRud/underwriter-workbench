@@ -57,7 +57,7 @@ src/
 └── shared/
     ├── api/     API_URL, ApiError + mapHttpError, error.interceptor, list-params, SKIP_ERROR_TOAST
     ├── ui/      helm/*, data-table, table-pagination, faceted-filter, block-state,
-    │            charts (line-chart, bar-list), target-gauge, stepper, status-dot
+    │            charts (line-chart, bar-list), target-gauge, target-progress, stepper, status-dot
     ├── lib/     optimistic, aggregate, date, toast.service, pipes/
     └── config/  paths.ts (route path constants)
 ```

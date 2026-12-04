@@ -1,0 +1,26 @@
+@switch (state()) {
+  @case ('loading') {
+    <div class="flex flex-col gap-3" aria-busy="true">
+      <span class="sr-only">Loading…</span>
+      @for (row of skeletonRows(); track row) {
+        <hlm-skeleton class="h-8 w-full" />
+      }
+    </div>
+  }
+  @case ('error') {
+    <div hlmEmpty>
+      <p hlmEmptyDescription>Couldn't load this block.</p>
+      <div hlmEmptyContent>
+        <button hlmBtn variant="outline" (click)="resource().reload()">Retry</button>
+      </div>
+    </div>
+  }
+  @case ('empty') {
+    <div hlmEmpty>
+      <p hlmEmptyDescription>{{ emptyText() }}</p>
+    </div>
+  }
+  @default {
+    <ng-container [ngTemplateOutlet]="content()" />
+  }
+}
