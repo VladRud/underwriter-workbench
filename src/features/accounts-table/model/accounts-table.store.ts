@@ -1,33 +1,59 @@
-import { computed, debounced, inject, Injectable } from '@angular/core';
-import { AccountApi, AccountSortField } from '@entities/account';
+import { computed, inject, Injectable } from '@angular/core';
+import { AccountApi, AccountSortField, AccountStatus, Appetite } from '@entities/account';
+import { LookupsStore } from '@entities/lookups';
 import { SortOrder } from '@shared/api';
-import { oneOf, pageNumber, syncWithUrl, TableState, text } from '@shared/lib';
+import {
+  type ListKey,
+  listOf,
+  oneOf,
+  pageNumber,
+  syncWithUrl,
+  TableState,
+  text,
+} from '@shared/lib';
+
+/** The table's filters, named as the server names them. */
+interface AccountsFilters {
+  name_like: string;
+  status: AccountStatus[];
+  appetite: Appetite[];
+  primaryLob: string[];
+}
 
 /** My accounts: the table state, mirrored in the URL, and the page of accounts it loads from the server. */
 @Injectable()
-export class AccountsTableStore extends TableState<{ name_like: string }, AccountSortField> {
-  // Read one by one, so a keystroke in the search box doesn't rebuild the request before the search catches up.
-  private readonly nameLike = debounced(
-    computed(() => this.state().name_like),
-    300,
-  );
-  private readonly sort = computed(() => this.state().sort);
-  private readonly order = computed(() => this.state().order);
-  private readonly page = computed(() => this.state().page);
+export class AccountsTableStore extends TableState<AccountsFilters, AccountSortField> {
+  private readonly lookups = inject(LookupsStore);
 
-  readonly accounts = inject(AccountApi).list(() => ({
-    name_like: this.nameLike.value(),
-    sort: this.sort(),
-    order: this.order(),
-    page: this.page(),
-    pageSize: this.pageSize,
-  }));
+  /** The Filter menu: one group per checkbox filter. Status and appetite are closed sets; lines come from the lookups. */
+  readonly filterMenu = computed(() => {
+    const groups: { key: ListKey<AccountsFilters>; label: string; options: readonly string[] }[] = [
+      { key: 'status', label: 'Status', options: Object.values(AccountStatus) },
+      { key: 'appetite', label: 'Appetite', options: Object.values(Appetite) },
+      { key: 'primaryLob', label: 'Line', options: this.lookups.lobs() },
+    ];
+    return groups;
+  });
+
+  /** The filters the Filter menu holds; its Clear leaves the search alone. */
+  readonly menuFilterKeys = computed(() => this.filterMenu().map(({ key }) => key));
+
+  /** Whether a filter from the menu is on (the search box has its own). */
+  readonly menuFiltersOn = computed(() =>
+    this.menuFilterKeys().some((key) => this.state()[key].length > 0),
+  );
+
+  // Every state change is a real one (the search box debounces before it patches), so the request is the state.
+  readonly accounts = inject(AccountApi).list(() => ({ ...this.state(), pageSize: this.pageSize }));
 
   constructor() {
-    super({ name_like: '' });
-    // acc-name_like, acc-sort, acc-order, acc-page
+    super({ name_like: '', status: [], appetite: [], primaryLob: [] });
+    // acc-name_like, acc-status, acc-appetite, acc-primaryLob, acc-sort, acc-order, acc-page
     syncWithUrl(this.state, (value) => this.patch(value), 'acc', {
       name_like: text(),
+      status: listOf(AccountStatus),
+      appetite: listOf(Appetite),
+      primaryLob: listOf(),
       sort: oneOf(AccountSortField, null),
       order: oneOf(SortOrder, SortOrder.Asc),
       page: pageNumber(),

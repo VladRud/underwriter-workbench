@@ -1,10 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { AccountSortField } from '@entities/account';
+import { LookupsStore } from '@entities/lookups';
 import { SortOrder } from '@shared/api';
 
 import { AccountsTableStore } from './accounts-table.store';
@@ -20,6 +21,8 @@ describe('AccountsTableStore', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         AccountsTableStore,
+        // The Filter menu's lines; not what these tests are about.
+        { provide: LookupsStore, useValue: { lobs: signal([]) } },
       ],
     });
     const harness = await RouterTestingHarness.create(url);
@@ -46,6 +49,17 @@ describe('AccountsTableStore', () => {
 
     expect(store.total()).toBe(12);
     expect(store.pageCount()).toBe(2);
+  });
+
+  it('sends the filters from the URL as repeated params and knows they are on', async () => {
+    const { store, http } = await setup(
+      '/dashboard?acc-status=Active,Pending&acc-primaryLob=Marine%20Cargo&acc-appetite=junk',
+    );
+    expect(http.expectOne((r) => r.url === '/api/accounts').request.urlWithParams).toBe(
+      '/api/accounts?status=Active&status=Pending&primaryLob=Marine%20Cargo&_page=1&_limit=10',
+    );
+    expect(store.filtersOn()).toBe(true);
+    expect(store.menuFiltersOn()).toBe(true);
   });
 
   it('has no pages after a failed load', async () => {

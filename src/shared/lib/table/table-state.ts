@@ -9,6 +9,9 @@ export type TableQuery<F extends object, S extends string> = F & {
   page: number;
 };
 
+/** The filters that hold a list of values (checkbox filters). */
+export type ListKey<F> = { [K in keyof F]: F[K] extends readonly unknown[] ? K : never }[keyof F];
+
 /** The sort orders as a menu shows them. */
 export const SORT_ORDERS = [
   { order: SortOrder.Asc, label: 'Ascending' },
@@ -16,12 +19,13 @@ export const SORT_ORDERS = [
 ] as const;
 
 /**
- * The state of a table, the one way to change it, and its paging. Knows nothing about where the rows come from
+ * The state of a table, the ways to change it, and its paging. Knows nothing about where the rows come from
  * or about the URL: the store that extends it says how many rows there are and may mirror the state with `syncWithUrl`.
+ * The filters are the fields of the defaults given to the constructor; sort, order and page are added here.
  */
 export abstract class TableState<F extends object, S extends string> {
   readonly pageSize: number = 10;
-  /** The table's one state. Read-only from outside: `patch` is the only way to change it. */
+  /** The table's one state. Read-only from outside: change it with `patch`, `toggle` or `clearFilters`. */
   readonly state: Signal<TableQuery<F, S>>;
 
   /** Rows in the whole result, across pages; `undefined` while not known yet (e.g. the next page is loading). */
@@ -34,9 +38,18 @@ export abstract class TableState<F extends object, S extends string> {
   });
   readonly pageCount = computed(() => Math.max(1, Math.ceil(this.total() / this.pageSize)));
 
-  constructor(filters: F) {
+  /** Whether any filter, the search included, differs from its default. */
+  readonly filtersOn = computed(() => {
+    const state: Record<string, unknown> = this.state();
+    return Object.entries(this.filterDefaults).some(([key, initial]) => {
+      const value = state[key];
+      return Array.isArray(value) ? value.length > 0 : value !== initial;
+    });
+  });
+
+  constructor(private readonly filterDefaults: F) {
     this.state = signal<TableQuery<F, S>>({
-      ...filters,
+      ...filterDefaults,
       sort: null,
       order: SortOrder.Asc,
       page: 1,
@@ -51,5 +64,27 @@ export abstract class TableState<F extends object, S extends string> {
       page: 1,
       ...changes,
     }));
+  }
+
+  /** The given filters back to their defaults; all of them when none are given. */
+  clearFilters(keys: readonly (keyof F)[] = Object.keys(this.filterDefaults) as (keyof F)[]): void {
+    const defaults = Object.fromEntries(keys.map((key) => [key, this.filterDefaults[key]]));
+    this.patch(defaults as Partial<TableQuery<F, S>>);
+  }
+
+  /** Whether a checkbox filter has `value` on. */
+  isOn(key: ListKey<F>, value: string): boolean {
+    return this.list(key).includes(value);
+  }
+
+  /** A checkbox filter: takes `value` out of the list under `key` if it is there, adds it otherwise. */
+  toggle(key: ListKey<F>, value: string): void {
+    const list = this.list(key);
+    const next = list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
+    this.patch({ [key]: next } as Partial<TableQuery<F, S>>);
+  }
+
+  private list(key: ListKey<F>): readonly string[] {
+    return this.state()[key] as readonly string[];
   }
 }

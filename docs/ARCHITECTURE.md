@@ -73,17 +73,12 @@ At the repo root: `mock-api/` (server.js, seed.json, db.json in .gitignore), `e2
 3. Stores keep the resources and expose `computed` values. Mutations go through `optimistic()`.
 4. Interceptors hold the cross-cutting concerns (`auth.interceptor` in `entities/session`, `error.interceptor` in `shared/api`): the auth header, error → `ApiError` → toast, and one retry for GET requests on status 0 or 5xx. These are the only places that use RxJS operators.
 
-### Dashboard: URL as the source of truth
+### Tables and the URL
 
-`?wq-filter=pending&acc-name_like=marine&acc-status=Active,Pending&acc-appetite=HIGH&acc-lob=…&acc-sort=renewalDate&acc-order=desc&acc-group=status&acc-page=2`
-
-The state lives in signals; the URL is only its mirror, and only where a store asks for it.
-
-1. `@shared/lib/table/table-state`: `TableState<Filters, SortField>` is a table's whole state as one object (`{ ...filters, sort, order, page }`; search is one of the filters) read-only (`state()`), and the one way to change it: `patch(changes)`. Any change but the page itself goes back to page 1. `SORT_ORDERS` gives the order options with their labels for a sort menu. `pageSize` is 10 unless a store overrides it. It also owns the paging numbers: `total` (the last known count is kept while the next page loads) and `pageCount`; the store only answers `rowCount()`. It knows nothing about the server or the URL.
-2. `@shared/lib/url`: `syncWithUrl(state, setState, prefix, schema)` mirrors a state in the URL both ways (`<prefix>-<name>` per field, defaults left out, other params kept, the block's own navigations not read back). Both directions compare param by param (`ParamMap.get(key)` against what the state would write), so a navigation that changed only another block's params leaves the state alone, and an unchanged state doesn't navigate. Its two effects live as long as the caller's injector, so leaving the page stops them; nothing to clean up by hand. `url-param` has the field codecs (`text`, `oneOf`, `pageNumber`). It is the only code that touches the URL.
-3. A table store extends `TableState` and decides the rest: `AccountsTableStore` mirrors its state in the URL with `syncWithUrl(this.state, (value) => this.patch(value), 'acc', …)` (`acc-name_like`, `acc-sort`, `acc-order`, `acc-page`), debounces the search (300 ms), loads the page with `AccountApi.list`, and answers `rowCount()` from `X-Total-Count` (0 after a failed load, so no pager under the error). `WorkQueueTableStore` is the in-memory case: all tasks come at once from `TaskStore`, the `filter` picks `filteredTasks`, and `rowCount()` is their length. A table without the URL (the policies table later) simply doesn't call `syncWithUrl`.
-4. Filters are named as the server names them (`name_like`). The entity API turns a list query into params with one call, `jsonServerParams(query)` from `@shared/api`: filters go as they are (text trimmed), sort and paging become `_sort`, `_order` (only with a sort field), `_page`, `_limit`, empty values are dropped. Every list endpoint (accounts, tasks, messages, news) uses it.
-5. The components read `store.state()` and change it with `store.patch(…)`, one job each: `accounts-table` provides the store and lays out the block, `accounts-toolbar` holds search, the Sort menu and "+ New", `accounts-grid` the headers (a click on the same column flips the order) and the rows with their arrow keys. How a status or a loss ratio looks lives with the entity (`entities/account/ui`); `shared/ui/pager` only emits the page asked for; from a page past the end (an old link) Previous goes to the last page there is.
+- **One state per table.** A table store extends `TableState` (`shared/lib/table`): the table's filters, sort, order and page as one read-only object, changed only through the base's methods. Any change but the page itself goes back to page 1. The store passes the filter defaults and answers how many rows there are; the paging numbers come from the base. The base knows nothing about the server or the URL.
+- **The store is the one place for a table's filters:** their defaults, how they look in the URL, which options a filter menu shows. Components render the store and call its methods; they hold no filter logic.
+- **State first, the URL is a mirror.** A store that wants its state in the URL calls `syncWithUrl` (`shared/lib/url`), the only code that touches the URL. It reads the URL into the state at start and on navigations the block didn't make, writes every state change back, keeps each block under its own key prefix (`wq-`, `acc-`), leaves defaults out and other blocks' params alone, and lives as long as the caller's injector. How one value reads from and writes to the URL is a small codec (`url-param`).
+- **Server or memory.** A server table sends its state as the request; filters are named as the server names them, and the entity API turns a list query into params with `jsonServerParams()` (`shared/api`). An in-memory table filters a list it already holds.
 
 ### Account page
 
@@ -97,10 +92,10 @@ The state lives in signals; the URL is only its mirror, and only where a store a
 | Store | Slice, scope | State | Derived | Mutations |
 |---|---|---|---|---|
 | `AuthStore` | entities/session, root | user (mock), role (signal, resets to underwriter on reload) | initials, canEdit | switchRole |
-| `TaskStore` | entities/task, root (the header shows the open count everywhere; the work-queue table filters the same list) | items | counts, openTasks | complete (optimistic) |
-| `WorkQueueTableStore` | features/work-queue, the block's `providers` | extends `TableState`: the filter, mirrored in `?wq-filter=` | filteredTasks, filterOptions with counts (in memory, from `TaskStore`) | `patch` (from `TableState`) |
-| `LookupsStore` | entities/lookups, root | lookups, one request per session | — | — |
-| `AccountsTableStore` | features/accounts-table, the block's `providers` | extends `TableState`: one state (filters, sort, page), mirrored in the URL | total, pageCount (from `TableState`) | `patch` (from `TableState`); reload after create (phase 5) |
+| `TaskStore` | entities/task, root (one list for the header and the work queue) | items | openTasks | complete (optimistic) |
+| `WorkQueueTableStore` | features/work-queue, the block's `providers` | `TableState`, in the URL; tasks from `TaskStore` | rows and counts per filter (in memory) | from `TableState` |
+| `LookupsStore` | entities/lookups, root | lookups, one request per session | option lists | — |
+| `AccountsTableStore` | features/accounts-table, the block's `providers` | `TableState`, in the URL; the page from the server | filter menu, total, pageCount | from `TableState`; reload after create (phase 5) |
 | `AccountStore` | entities/account, `/accounts/:id` route | account from resolver | complianceProgress, factorsUp/Down | — |
 | `PolicyStore` | entities/policy, `/accounts/:id` route | resource, activeId | totals, exposure | add, update, remove (optimistic) |
 | `MessageStore` | entities/message, `/accounts/:id` route | resource | — | reply (optimistic) |

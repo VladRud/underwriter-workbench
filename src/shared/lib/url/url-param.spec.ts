@@ -1,4 +1,4 @@
-import { oneOf, pageNumber, text } from './url-param';
+import { listOf, oneOf, pageNumber, text } from './url-param';
 
 enum Color {
   Red = 'red',
@@ -19,5 +19,13 @@ describe('url params', () => {
     expect(oneOf(Color, Color.Red).parse('blue')).toBe(Color.Blue);
     for (const raw of ['0', '-3', '2.5', 'x', null]) expect(pageNumber().parse(raw)).toBe(1);
     expect(pageNumber().parse('3')).toBe(3);
+  });
+
+  it('reads a list as comma-separated values and drops unknown ones when it knows them', () => {
+    expect(listOf(Color).parse('red,green,blue')).toEqual([Color.Red, Color.Blue]);
+    expect(listOf().parse('D&O Liability,Property')).toEqual(['D&O Liability', 'Property']);
+    expect(listOf().parse(null)).toEqual([]);
+    expect(listOf(Color).serialize([])).toBeNull();
+    expect(listOf(Color).serialize([Color.Red, Color.Blue])).toBe('red,blue');
   });
 });

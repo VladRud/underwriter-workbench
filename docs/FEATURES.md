@@ -33,7 +33,12 @@ The viewer role sees everything, but write actions are disabled with a tooltip, 
 - The five latest news items, with a dot coloured by severity.
 
 ### accounts-table — My accounts [req + mock]
-- Search (`name_like`), Filter (status, appetite, line), Sort (popover or a click on a column header) and pagination: all on the server and all in the URL.
+- Search (`name_like`), Filter (status, appetite, line), Sort (a menu or a click on a column header) and pagination: all on the server and all in the URL (`acc-name_like`, `acc-status`, `acc-appetite`, `acc-primaryLob`, `acc-sort`, `acc-order`, `acc-page`).
+- The search box shows every keystroke; the table gets the text once typing stops for 300 ms.
+- Filter is one pill with a menu of checkbox groups (status and appetite from their enums, lines from the lookups) and Clear filters, which leaves the search alone. The pill is filled while a menu filter is on. Several values of one filter mean "any of them".
+- A click on a column header sorts by it; a second click on the same column flips the order. The Sort menu keeps the order when the field changes.
+- The pager hides on the only page there is. From a page past the end (an old link), Previous goes to the last page there is.
+- The empty state says whether nothing matches the search or filters, or there are no accounts yet.
 - Group [mock] by status, appetite or line: the server sorts by the group field first, and the client renders group header rows.
 - "+ New" [mock] links to `/dashboard/new-account`.
 - A row click or ⋮ → Open account.

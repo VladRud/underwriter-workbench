@@ -29,9 +29,15 @@ export function syncWithUrl<S extends Record<string, UrlParam<unknown>>>(
     Object.fromEntries(
       fields.map(({ name, param, key }) => [name, param.parse(query.get(key))]),
     ) as Values<S>;
-  /** The URL already says what the state says: each param as the state would write it. */
+  /**
+   * The URL already says what the state says: each param, read and written back (so junk counts as the default),
+   * equals what the state would write.
+   */
   const inUrl = (query: ParamMap, value: Record<string, unknown>) =>
-    fields.every(({ name, param, key }) => query.get(key) === param.serialize(value[name]));
+    fields.every(
+      ({ name, param, key }) =>
+        param.serialize(param.parse(query.get(key))) === param.serialize(value[name]),
+    );
 
   setState(read(router.parseUrl(router.url).queryParamMap));
 
