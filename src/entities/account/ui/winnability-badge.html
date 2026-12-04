@@ -1,0 +1,11 @@
+<span hlmBadge variant="info">
+  <span class="flex gap-0.5" aria-hidden="true">
+    @for (slot of slots; track slot) {
+      <span
+        class="size-2 rounded-full"
+        [class]="slot <= view().dots ? 'bg-info' : 'bg-info/25'"
+      ></span>
+    }
+  </span>
+  {{ view().level }}
+</span>

@@ -8,9 +8,9 @@
     @for (item of items; track item.path) {
       <li>
         <a
-          hlmBtn
+          appPill
           size="lg"
-          [variant]="link.isActive ? 'default' : 'outline'"
+          [active]="link.isActive"
           [routerLink]="['/', item.path]"
           routerLinkActive
           #link="routerLinkActive"

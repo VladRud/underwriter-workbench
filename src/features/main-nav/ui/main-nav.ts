@@ -20,6 +20,7 @@ import {
   lucideKeyRound,
   lucideUsers,
 } from '@ng-icons/lucide';
+import { Pill } from '@shared/ui';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 import { NAV_ITEMS } from '../model/nav-items';
@@ -27,7 +28,7 @@ import { NAV_ITEMS } from '../model/nav-items';
 /** Pill navigation; the arrows show up only when the pills overflow. */
 @Component({
   selector: 'app-main-nav',
-  imports: [RouterLink, RouterLinkActive, NgIcon, HlmButtonImports],
+  imports: [RouterLink, RouterLinkActive, NgIcon, Pill, HlmButtonImports],
   providers: [
     provideIcons({
       lucideArrowLeft,

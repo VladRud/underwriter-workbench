@@ -1,6 +1,6 @@
 import { HttpClient, httpResource } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { API_URL } from '@shared/api';
+import { API_URL, jsonServerParams, SortOrder } from '@shared/api';
 
 import { Task } from '../model/task.model';
 
@@ -13,7 +13,10 @@ export class TaskApi {
   /** Newest first. */
   list() {
     return httpResource<Task[]>(
-      () => ({ url: this.url, params: { _sort: 'createdAt', _order: 'desc' } }),
+      () => ({
+        url: this.url,
+        params: jsonServerParams({ sort: 'createdAt', order: SortOrder.Desc }),
+      }),
       { defaultValue: [] },
     );
   }

@@ -64,11 +64,11 @@ src/
 - Forms use Signal Forms (`@angular/forms/signals`), not Reactive Forms. That is a deliberate deviation from the assignment and is documented in the README. Check the exact API names (`form`, `schema`, `required`, `validate`, `validateHttp`, `submit`, …) with the Angular CLI MCP `search_documentation` tool before you write the form code.
 - Service scope:
   - Feature and entity stores use `@Injectable()` with no `providedIn`, and are listed in the route's `providers`.
-  - Only these live in root: `AuthStore`, `WorkQueueStore`, `LookupsStore`, `ToastService` and the stateless `XxxApi` services in `entities/*/api`.
+  - Only these live in root: `AuthStore`, `TaskStore`, `LookupsStore`, `ToastService` and the stateless `XxxApi` services in `entities/*/api`.
   - An `XxxApi` holds no state. Its resource methods are called from an injection context (a store field or a component field), so the resource lives and dies with the caller, not with root.
   - Beware that `@Service()` provides in root by default.
 - The router uses `withComponentInputBinding()`, so route params arrive as page `input()`s, and `withAutoCleanupInjectors()`, so route stores are destroyed when you leave the route.
-- The URL is the source of truth for dashboard filters, sort, group, page and tab. Each block keeps its own params through `queryParamState()` from `@shared/lib`; pages don't relay them. Default values are not written to the URL.
+- The URL is the source of truth for dashboard filters, sort, group, page and tab. State lives in signals; a store that wants it in the URL mirrors it with `syncWithUrl()` from `@shared/lib`, under its own key prefix. Pages don't relay it. A table store extends `TableState` (one state object, changed with `patch()`). Server param names (`name_like`, `_sort`, …) live only in the entity API. Default values are not written to the URL.
 
 ## Data and API
 
@@ -94,7 +94,7 @@ src/
   - change helm only for theming.
 - Tailwind v4, with theme tokens in `styles.css`. Don't hard-code hex colours in components.
 - Use helm components as they are, with their `variant` and `size` inputs. Tailwind classes in our templates are for layout only (flex, grid, gap, width, spacing, `sr-only`). Don't restyle helm components with classes to match the mockups: the look comes from the theme (tokens in `styles.css`, helm theming), and we move it towards the mockups there.
-- Write our own component only when Spartan has nothing equivalent: target-gauge, winnability-dots, stepper, line-chart, bar-list, the data-table wrapper, block-state.
+- Write our own component only when Spartan has nothing equivalent: target-gauge, target-progress, winnability-badge, stepper, line-chart, bar-list, block-state, and the `appPill` button shape. Tables are plain helm tables; sort headers and row focus live in the table component until a second table needs them.
 - A11y:
   - every icon button gets an `aria-label` with context;
   - tables use roving focus and `aria-sort`;
@@ -104,7 +104,7 @@ src/
 
 - Unit tests use Vitest with Angular Testing Library and sit next to the code as `*.spec.ts`. Test logic, not markup. Priorities:
   - pipes;
-  - `accounts-query`;
+  - `table-state` and `url-sync`;
   - the policy schema;
   - the interceptors and the guard;
   - stores (cancellation, optimistic rollback).

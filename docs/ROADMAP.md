@@ -7,9 +7,10 @@ CI comes first, so that infrastructure surprises show up in hour one; the Vercel
 | 0 | Scaffold: `ng new` (22), Tailwind v4, `spartan init` + theme, ESLint + boundaries, Prettier, Vitest, Playwright, CI | 1 h | **Gate: CI is green** |
 | 1 | Mock API and models: `seed.json`, `server.js`, entity types, `*.api.ts` | 1 h | every endpoint in `DATA-MODEL.md` answers |
 | 2a | App core: interceptors, `ApiError`, toasts, `AuthStore` + `roleGuard`, routes with page stubs, system pages, their unit tests | 0.5 h | requests carry the auth header; errors show a toast; the guard sends a viewer to `/forbidden` |
-| 2b | Shell UI: header (greeting, search, role menu), main-nav, minimal `WorkQueueStore` | 0.5 h | role switch works; the nav leads to every page |
-| 3a | Dashboard blocks: layout, work-queue (tab in `?wq=`), portfolio goals, quick actions, market intelligence, `block-state` | 1 h | every block shows data, loading and error with Retry |
-| 3b | My accounts: data-table wrapper, accounts-table with search, filter, sort, pagination (and group, cut first) in the URL | 1.5 h | filters survive a reload |
+| 2b | Shell UI: header (greeting, search, role menu), main-nav, minimal `TaskStore` | 0.5 h | role switch works; the nav leads to every page |
+| 3a | Dashboard blocks: layout, work-queue (tab in `?wq-filter=`), portfolio goals, quick actions, market intelligence, `block-state` | 1 h | every block shows data, loading and error with Retry |
+| 3b-1 | My accounts: `appPill`, URL query + `AccountsTableStore`, the table (all columns, levels), search, sort, pagination | 1 h | search, sort and page survive a reload |
+| 3b-2 | My accounts: `LookupsStore`, Filter (status, appetite, line), Group (cut first) | 0.5 h | filters survive a reload |
 | 4 | Account (read): resolver, header, metrics, cards, status, decision support, communication (read), policies table | 2 h | **Gate: both screens show data** |
 | 5 | Forms and mutations: policy form (sync + async validation, optimistic), create-account, Apply, Reply, Delete, Mark as completed | 2 h | rollback demo works with `X-Mock-Fail` |
 | 6 | Tests: 12 unit spec files and the e2e happy path with axe | 1.5 h | `npm test` and `npm run e2e` are green |
@@ -31,17 +32,17 @@ Never cut: query params, the resolver, the guard, the interceptor, the policy fo
 2. `winnability-level.pipe`
 3. `compact-currency.pipe`
 4. `aggregate` (weightedAverage, groupBy, share)
-5. `accounts-query` (round trip, defaults not written, junk dropped)
+5. `table-state` / `url-sync` (page reset on patch; URL read at start, written on change, other params kept, own writes not read back)
 6. `policy.schema` (debounce, notUnique, network error → null, excludeId)
 7. `policy-form-dialog` (dateOrder; Save disabled while invalid or pending)
 8. `error.interceptor` (500 → toast + kind, SKIP_ERROR_TOAST, retry only for GET)
 9. `auth.interceptor` + `role.guard`
-10. `accounts-list.store` (cancellation, debounce, statuses, X-Total-Count)
+10. `accounts-table.store` (cancellation, debounce, statuses, X-Total-Count)
 11. `policy.store` (optimistic add → 500 → rollback; totals)
-12. `work-queue` component with ATL (counts, arrow keys, aria-selected)
+12. `work-queue-table.store` (filter from the URL, counts per filter)
 
 E2E happy path:
-- search "Maritime", then check that `?q=` is in the URL;
+- search "Maritime", then check that `acc-name_like=` is in the URL;
 - reload and check that the filter is kept;
 - open the account and add a policy with a duplicate number, then check the inline error;
 - fix the number and save, then check the new row and the TOTAL;

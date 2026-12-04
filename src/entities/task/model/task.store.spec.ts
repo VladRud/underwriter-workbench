@@ -4,17 +4,17 @@ import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { Task, TaskStatus } from './task.model';
-import { WorkQueueStore } from './work-queue.store';
+import { TaskStore } from './task.store';
 
-describe('WorkQueueStore.openTasks', () => {
-  let store: WorkQueueStore;
+describe('TaskStore.openTasks', () => {
+  let store: TaskStore;
   let backend: HttpTestingController;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
-    store = TestBed.inject(WorkQueueStore);
+    store = TestBed.inject(TaskStore);
     backend = TestBed.inject(HttpTestingController);
     TestBed.tick();
   });

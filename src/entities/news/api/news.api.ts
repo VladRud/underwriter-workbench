@@ -1,6 +1,6 @@
 import { httpResource } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { API_URL } from '@shared/api';
+import { API_URL, jsonServerParams, SortOrder } from '@shared/api';
 
 import { NewsItem } from '../model/news.model';
 
@@ -12,7 +12,10 @@ export class NewsApi {
   /** Newest first. */
   latest(limit = 5) {
     return httpResource<NewsItem[]>(
-      () => ({ url: this.url, params: { _sort: 'publishedAt', _order: 'desc', _limit: limit } }),
+      () => ({
+        url: this.url,
+        params: jsonServerParams({ sort: 'publishedAt', order: SortOrder.Desc, pageSize: limit }),
+      }),
       { defaultValue: [] },
     );
   }
