@@ -1,6 +1,7 @@
 import { httpResource } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { API_URL } from '@shared/api';
+
 import { Goal } from '../model/goal.model';
 
 /** Stateless, so it lives in root. Call resource methods from an injection context (e.g. a store field): the resource is tied to that context. */

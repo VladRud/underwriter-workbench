@@ -1,4 +1,8 @@
-export type NewsSeverity = 'high' | 'medium' | 'info';
+export enum NewsSeverity {
+  High = 'high',
+  Medium = 'medium',
+  Info = 'info',
+}
 
 export interface NewsItem {
   id: number;

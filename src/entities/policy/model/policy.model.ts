@@ -1,4 +1,8 @@
-export type PolicyStatus = 'Active' | 'Pending' | 'Expired';
+export enum PolicyStatus {
+  Active = 'Active',
+  Pending = 'Pending',
+  Expired = 'Expired',
+}
 
 export interface Policy {
   id: number;

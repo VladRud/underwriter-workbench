@@ -1,2 +1,2 @@
 export { RecommendationApi } from './api/recommendation.api';
-export type * from './model/recommendation.model';
+export * from './model/recommendation.model';

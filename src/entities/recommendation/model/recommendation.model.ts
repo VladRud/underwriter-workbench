@@ -1,4 +1,7 @@
-export type RecommendationStatus = 'open' | 'applied';
+export enum RecommendationStatus {
+  Open = 'open',
+  Applied = 'applied',
+}
 
 export interface Recommendation {
   id: number;

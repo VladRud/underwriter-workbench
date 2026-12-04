@@ -36,7 +36,7 @@ After every change, run `npm run lint && npm test && npm run build` before sayin
 
 ```
 src/
-  app/       shell (header + nav + outlet + toaster), config, routes, interceptors
+  app/       shell (header + nav + outlet + toaster), config (registers the interceptors), routes
   pages/     one folder per route; provides route-scoped stores; composes features
   features/  every on-screen block and its own forms/dialogs (header, work-queue, accounts-table, policy-form, …)
   entities/  business entities: model types, api, stores, small UI (session, task, account, policy, message, …)
@@ -53,6 +53,8 @@ src/
 ## Angular conventions
 
 - Use Angular 22 APIs: standalone components (the default), `inject()`, `input()` / `output()` / `model()`, `@if` / `@for (…; track …)` / `@switch` / `@let`, and OnPush (the default).
+- A component keeps its template in a separate `.html` file (`templateUrl`), never inline.
+- Closed sets of values are string enums (`enum PolicyStatus { Active = 'Active' }`), not string-literal unions. The enum values are the strings the API sends.
 - Signals first.
   - Reads use `httpResource`, which already gives you cancellation, last-request-wins and loading/error status.
   - Derived values use `computed`, plus `linkedSignal` where state must reset when its source changes.
@@ -62,7 +64,7 @@ src/
 - Forms use Signal Forms (`@angular/forms/signals`), not Reactive Forms. That is a deliberate deviation from the assignment and is documented in the README. Check the exact API names (`form`, `schema`, `required`, `validate`, `validateHttp`, `submit`, …) with the Angular CLI MCP `search_documentation` tool before you write the form code.
 - Service scope:
   - Feature and entity stores use `@Injectable()` with no `providedIn`, and are listed in the route's `providers`.
-  - Only these live in root: `AuthStore`, `WorkQueueStore`, `LookupsStore`, `ToastService`, `LoadingIndicator`, `GlobalErrorHandler`, the interceptors, and the stateless `XxxApi` services in `entities/*/api`.
+  - Only these live in root: `AuthStore`, `WorkQueueStore`, `LookupsStore`, `ToastService` and the stateless `XxxApi` services in `entities/*/api`.
   - An `XxxApi` holds no state. Its resource methods are called from an injection context (a store field or a component field), so the resource lives and dies with the caller, not with root.
   - Beware that `@Service()` provides in root by default.
 - The router uses `withComponentInputBinding()`, so query params arrive as page `input()`s, and `withAutoCleanupInjectors()`, so route stores are destroyed when you leave the route.
@@ -116,3 +118,4 @@ src/
 ## Open questions (don't decide alone)
 
 - Where the API is hosted in production. The front end goes to Vercel; options for the API are in `docs/DECISIONS.md`.
+- How the mock role is chosen and kept. For now it is an in-memory switch in the avatar menu; persisting it (e.g. in localStorage) was rejected. Revisit before phase 7.

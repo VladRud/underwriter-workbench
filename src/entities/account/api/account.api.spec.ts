@@ -2,7 +2,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AccountListParams } from '../model/account.model';
+
+import { AccountListParams, AccountStatus } from '../model/account.model';
 import { AccountApi } from './account.api';
 
 describe('AccountApi.list', () => {
@@ -22,7 +23,7 @@ describe('AccountApi.list', () => {
 
     params.set({
       name_like: '',
-      status: ['Active', 'Pending'],
+      status: [AccountStatus.Active, AccountStatus.Pending],
       appetite: [],
       _page: 2,
       _limit: 10,
