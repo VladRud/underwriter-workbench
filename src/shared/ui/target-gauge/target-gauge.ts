@@ -36,8 +36,12 @@ export class TargetGauge {
   /** A target range has no single point, so it gets the label without the arrow. */
   readonly targetMarker = input(true);
 
-  protected readonly bg = TONE_BG;
   protected readonly text = TONE_TEXT;
+  /** The mockup's rounded 17 × 11 triangles: the target marker points down, the value marker up. */
+  protected readonly markerDown =
+    'M.7 4.1 6.83 10.3a2.4 2.4 0 0 0 3.34 0L16.3 4.1C17.8 2.59 16.73 0 14.62 0H2.36C.25 0-.79 2.59.7 4.1Z';
+  protected readonly markerUp =
+    'M16.3 6.9 10.17.7a2.4 2.4 0 0 0-3.34 0L.7 6.9C-.8 8.41.27 11 2.38 11h12.26c2.11 0 3.15-2.59 1.66-4.1Z';
   protected readonly min = computed(() => this.zones()[0]?.from ?? 0);
   protected readonly max = computed(() => this.zones().at(-1)?.to ?? 100);
   protected readonly valueTone = computed(
@@ -49,6 +53,11 @@ export class TargetGauge {
   protected readonly valueText = computed(() =>
     this.valueTone() === Tone.Danger ? 'text-white' : 'text-background',
   );
+
+  /** A zone's fill; the gauge's red is brighter than the red of badges, as on the mockup. */
+  protected zoneBg(tone: Tone): string {
+    return tone === Tone.Danger ? 'bg-gauge-danger' : TONE_BG[tone];
+  }
 
   /** Position on the bar in percent, clamped to the bar. */
   protected at(point: number): number {

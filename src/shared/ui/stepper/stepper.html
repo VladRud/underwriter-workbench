@@ -2,7 +2,7 @@
   @for (step of steps(); track step; let i = $index) {
     @let done = i < current();
     <li
-      class="relative flex flex-col items-center gap-3 text-center"
+      class="relative flex flex-col items-center gap-2 text-center"
       [attr.aria-current]="i === current() ? 'step' : null"
     >
       @if (i > 0) {

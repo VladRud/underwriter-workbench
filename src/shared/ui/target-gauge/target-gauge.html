@@ -1,21 +1,22 @@
-<!-- Each label is stacked with its arrow and centred on the point, so the arrow sits exactly on it. -->
-<div class="relative h-9" aria-hidden="true">
+<!-- Geometry from the mockup (B = the bar's top): label cap at B−25, marker B−15…B−4, bar 25px, arrow and status under it. -->
+<div class="relative h-7.5" aria-hidden="true">
   <span
-    class="absolute bottom-0 flex -translate-x-1/2 flex-col items-center text-xs whitespace-nowrap text-muted-foreground"
+    class="absolute flex -translate-x-1/2 flex-col items-center gap-0.5 text-2xs leading-none whitespace-nowrap text-muted-foreground"
+    [class]="targetMarker() ? 'bottom-1' : 'bottom-2.5'"
     [style.left.%]="at(target())"
   >
     {{ targetLabel() }}
     @if (targetMarker()) {
-      <!-- The target marker: a 19 × 11 triangle, as on the mockup. -->
-      <svg class="text-info" width="19" height="11" viewBox="0 0 19 11">
-        <path d="M0 0h19L9.5 11z" fill="currentColor" />
+      <!-- The target marker: the mockup's rounded 17 × 11 triangle. -->
+      <svg class="text-info" width="17" height="11" viewBox="0 0 17 11">
+        <path [attr.d]="markerDown" fill="currentColor" />
       </svg>
     }
   </span>
 </div>
-<div class="relative flex h-6 overflow-hidden rounded-full">
+<div class="relative flex h-6.25 overflow-hidden rounded-full">
   @for (zone of zones(); track zone.from) {
-    <span [class]="bg[zone.tone]" [style.width.%]="at(zone.to) - at(zone.from)"></span>
+    <span [class]="zoneBg(zone.tone)" [style.width.%]="at(zone.to) - at(zone.from)"></span>
   }
   <span
     class="absolute inset-y-0 flex -translate-x-1/2 items-center text-xs font-semibold"
@@ -26,12 +27,15 @@
     {{ value() }}%
   </span>
 </div>
-<div class="relative h-10" aria-hidden="true">
+<div class="relative h-5.5" aria-hidden="true">
   <span
-    class="absolute top-0 flex -translate-x-1/2 flex-col items-center text-xs font-medium whitespace-nowrap uppercase"
+    class="absolute top-0 flex -translate-x-1/2 flex-col items-center text-2xs leading-none font-medium whitespace-nowrap uppercase"
     [class]="text[valueTone()]"
     [style.left.%]="at(value())"
   >
-    <span>▲</span>{{ status() }}
+    <svg width="17" height="11" viewBox="0 0 17 11">
+      <path [attr.d]="markerUp" fill="currentColor" />
+    </svg>
+    {{ status() }}
   </span>
 </div>

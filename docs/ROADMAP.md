@@ -14,6 +14,7 @@ CI comes first, so that infrastructure surprises show up in hour one; the Vercel
 | 4 | Account (read): resolver, header, metrics, cards, status, decision support, communication (read), policies table | 2 h | **Gate: both screens show data** |
 | 5 | Forms and mutations: policy form (sync + async validation, optimistic), create-account, Apply, Reply, Delete, Mark as completed. Also the View history and View trend dialogs, and Group in all three tables (My accounts, Communication, policies) through `TableState` | 2.5 h | rollback demo works with `X-Mock-Fail`; groups and the dialogs work |
 | 6 | Tests: 12 unit spec files and the e2e happy path with axe | 1.5 h | `npm test` and `npm run e2e` are green |
+| 6b | Gaps against the assignment PDF: a GET cache with in-flight sharing (`cacheInterceptor`, `shareReplay`), arrow keys and Enter on the rows of every table (`appRovingRows` over the CDK `FocusKeyManager`), a sticky header on the policies table, an outlined focused row | 1 h | `npm test` and `npm run e2e` are green; going back to the dashboard makes no list request |
 | 7 | Polish: base theme towards the mockups (helm theming, tokens), Vercel deploy, responsive layout, a11y pass, README, Loom, checklist | 1 h | **Gate: submission checklist closed** |
 
 ## Cut in this order if behind

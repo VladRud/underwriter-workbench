@@ -1,19 +1,12 @@
 import { DatePipe } from '@angular/common';
-import {
-  afterRenderEffect,
-  Component,
-  type ElementRef,
-  inject,
-  untracked,
-  viewChildren,
-} from '@angular/core';
+import { afterRenderEffect, Component, inject, untracked, viewChildren } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AccountStore, LossRatioBadge } from '@entities/account';
 import { LobIcon, PolicyStatusDot, PolicyStore, RateChange } from '@entities/policy';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideEllipsisVertical } from '@ng-icons/lucide';
 import { UsdPipe } from '@shared/lib';
-import { BlockState, FocusFallback, Pill, Section } from '@shared/ui';
+import { BlockState, FocusFallback, Pill, RovingRow, RovingRows, Section } from '@shared/ui';
 import { FilterMenu } from '@shared/ui/filter-menu';
 import { GroupMenu } from '@shared/ui/group-menu';
 import { HlmCardImports } from '@spartan-ng/helm/card';
@@ -59,6 +52,8 @@ const COLUMNS = [
     FilterMenu,
     GroupMenu,
     Pill,
+    RovingRows,
+    RovingRow,
     Section,
     HlmCardImports,
     HlmDropdownMenuImports,
@@ -76,19 +71,19 @@ export class PoliciesTable {
   /** The columns, as on the mockup; the actions column comes after them. */
   protected readonly columns = COLUMNS;
 
-  private readonly rows = viewChildren<ElementRef<HTMLElement>>('row');
+  private readonly rows = viewChildren(RovingRow);
 
   constructor() {
     // A card click: bring the row into view and move focus to it, so keyboard users land there too.
     afterRenderEffect(() => {
       const id = String(this.policyStore.selectedId());
-      const row = untracked(this.rows).find((r) => r.nativeElement.dataset['policyId'] === id);
+      const row = untracked(this.rows).find((r) => r.element.dataset['policyId'] === id)?.element;
       const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      row?.nativeElement.scrollIntoView({
+      row?.scrollIntoView({
         behavior: reduceMotion ? 'auto' : 'smooth',
         block: 'center',
       });
-      row?.nativeElement.focus({ preventScroll: true });
+      row?.focus({ preventScroll: true });
     });
   }
 }

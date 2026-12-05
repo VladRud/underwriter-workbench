@@ -1,7 +1,7 @@
 <!-- The queue scrolls inside the card, so the row keeps the height of the goals column. -->
 <!-- Six whole rows (32px header + 6 × 62px), then the queue scrolls. -->
 <div hlmTableContainer class="max-h-[25.25rem] overflow-y-auto">
-  <table hlmTable>
+  <table hlmTable appRovingRows>
     <thead hlmTHead sticky>
       <tr hlmTr>
         <th hlmTh>Originator</th>
@@ -14,7 +14,16 @@
     </thead>
     <tbody hlmTBody>
       @for (task of store.filteredTasks(); track task.id) {
-        <tr hlmTr [attr.aria-busy]="taskStore.isPending(task.id) || null">
+        <!-- A click or Enter opens the account, as the row menu's first item. -->
+        <tr
+          #row="appRovingRow"
+          hlmTr
+          appRovingRow
+          interactive
+          (click)="openAccount(task.accountId)"
+          [attr.aria-busy]="taskStore.isPending(task.id) || null"
+          (rowEnter)="openAccount(task.accountId)"
+        >
           <td hlmTd>
             <div class="flex items-center gap-2">
               <hlm-avatar>
@@ -46,8 +55,10 @@
               variant="ring"
               size="icon"
               align="end"
+              [tabIndex]="row.active() ? 0 : -1"
               [hlmDropdownMenuTrigger]="menu"
               [attr.aria-label]="'Task actions for ' + task.accountName"
+              (click)="$event.stopPropagation()"
             >
               <ng-icon name="lucideEllipsisVertical" aria-hidden="true" />
             </button>

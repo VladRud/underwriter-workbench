@@ -5,10 +5,11 @@
   <div hlmCardContent>
     <app-block-state [resource]="goals" [rows]="4" emptyText="No goals set.">
       <ng-template>
-        <div class="flex flex-col gap-6">
+        <!-- Spacing from the mockup: 32px between goals, the caption 2px over its bar. -->
+        <div class="flex flex-col gap-8 pt-2">
           @for (goal of goals.value(); track goal.id) {
             @let titleId = 'goal-' + goal.id;
-            <div class="flex flex-col gap-1">
+            <div class="flex flex-col gap-0.5">
               <h3 class="caption-caps" [id]="titleId">{{ goal.title }}</h3>
               @switch (goal.kind) {
                 @case (kind.Gauge) {

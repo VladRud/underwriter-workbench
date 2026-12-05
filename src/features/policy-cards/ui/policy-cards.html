@@ -11,11 +11,11 @@
                   type="button"
                   hlmCard
                   variant="panel"
-                  class="relative w-full text-start"
+                  class="relative w-full pt-5.75 text-start"
                   (click)="policyStore.select(policy.id)"
                 >
-                  <!-- One header holds the title and its lines: they sit as close as on the mockup. -->
-                  <span hlmCardHeader>
+                  <!-- One header holds the title and its lines, with no gap between them: the card is 135px, as measured. -->
+                  <span hlmCardHeader class="gap-0">
                     <span hlmCardTitle class="flex items-center gap-2">
                       <app-lob-icon [lob]="policy.lob" />
                       {{ policy.lob }}
