@@ -1,10 +1,10 @@
 <div hlmTableContainer class="max-h-[36rem] overflow-y-auto">
   <table hlmTable>
-    <thead hlmTHead class="sticky top-0 z-10">
+    <thead hlmTHead sticky>
       <tr hlmTr>
         @for (column of columns; track column.label) {
           @if (column.field; as field) {
-            <th hlmTh [class.text-end]="column.money" [attr.aria-sort]="ariaSort(field)">
+            <th hlmTh [align]="column.money ? 'end' : 'start'" [attr.aria-sort]="ariaSort(field)">
               <button type="button" class="inline-flex items-center gap-1" (click)="sortBy(field)">
                 {{ column.label }}
                 @switch (ariaSort(field)) {
@@ -37,7 +37,7 @@
           <tr
             #row
             hlmTr
-            class="cursor-pointer"
+            interactive
             [tabIndex]="account.id === activeId() ? 0 : -1"
             (focus)="activeId.set(account.id)"
             (click)="open(account)"
@@ -50,8 +50,8 @@
             <td hlmTd>{{ account.primaryLob }}</td>
             <td hlmTd>{{ account.broker }}</td>
             <td hlmTd>{{ account.renewalDate | date: 'MM/dd/yyyy' }}</td>
-            <td hlmTd class="figure-accent text-end">{{ account.premium | compactCurrency }}</td>
-            <td hlmTd class="text-end">{{ account.ratedPremium | compactCurrency }}</td>
+            <td hlmTd align="end" class="figure-accent">{{ account.premium | compactCurrency }}</td>
+            <td hlmTd align="end">{{ account.ratedPremium | compactCurrency }}</td>
             <td hlmTd>
               <app-loss-ratio-badge
                 [lossRatio]="account.lossRatio"

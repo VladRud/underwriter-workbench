@@ -31,12 +31,6 @@ export interface FilterControls {
   clearFilters(keys?: readonly string[]): void;
 }
 
-/** The sort orders as a menu shows them. */
-export const SORT_ORDERS = [
-  { order: SortOrder.Asc, label: 'Ascending' },
-  { order: SortOrder.Desc, label: 'Descending' },
-] as const;
-
 /**
  * The state of a table, the ways to change it, and its paging. Knows nothing about where the rows come from
  * or about the URL: the store that extends it says how many rows there are and may mirror the state with `syncWithUrl`.
@@ -44,6 +38,7 @@ export const SORT_ORDERS = [
  */
 export abstract class TableState<F extends object, S extends string, G extends string = never> {
   readonly pageSize: number = 10;
+  private readonly query: WritableSignal<TableQuery<F, S, G>>;
   /** The table's one state. Read-only from outside: change it with `patch`, `toggle` or `clearFilters`. */
   readonly state: Signal<TableQuery<F, S, G>>;
 
@@ -56,6 +51,8 @@ export abstract class TableState<F extends object, S extends string, G extends s
     computation: (count, previous) => count ?? previous?.value ?? 0,
   });
   readonly pageCount = computed(() => Math.max(1, Math.ceil(this.total() / this.pageSize)));
+  /** No rows to show: the block shows `emptyText` instead of the table. */
+  readonly empty = computed(() => this.total() === 0);
 
   /** The block's empty-state text: no rows under the filters, or none at all. */
   readonly emptyText = computed(() =>
@@ -70,19 +67,19 @@ export abstract class TableState<F extends object, S extends string, G extends s
     private readonly filterDefaults: F,
     private readonly itemsName: string,
   ) {
-    this.state = signal<TableQuery<F, S, G>>({
+    this.query = signal<TableQuery<F, S, G>>({
       ...filterDefaults,
       sort: null,
       order: SortOrder.Asc,
       group: null,
       page: 1,
     });
+    this.state = this.query.asReadonly();
   }
 
   /** Changes part of the state. Any change but the page itself goes back to page 1: the old page may not exist any more. */
   patch(changes: Partial<TableQuery<F, S, G>>): void {
-    // The one write: `state` is created writable and only typed read-only for everyone else.
-    (this.state as WritableSignal<TableQuery<F, S, G>>).update((query) => ({
+    this.query.update((query) => ({
       ...query,
       page: 1,
       ...changes,

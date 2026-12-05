@@ -14,10 +14,11 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmTextarea {
   constructor() {
-    // Theme: the error ring follows aria-invalid.
+    // Theme: filled and borderless like the inputs, with a large radius (a pill would not fit several lines).
+    // The error ring follows aria-invalid.
     classes(
       () =>
-        'border-input dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 rounded-md border aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/40 bg-transparent px-2.5 py-2 text-base shadow-xs transition-[color,box-shadow] focus-visible:ring-3 md:text-sm placeholder:text-muted-foreground flex field-sizing-content min-h-16 w-full outline-none disabled:cursor-not-allowed disabled:opacity-50',
+        'border-transparent dark:bg-muted focus-visible:border-ring focus-visible:ring-ring/50 rounded-2xl border aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/40 bg-transparent px-2.5 py-2 text-base shadow-xs transition-[color,box-shadow] focus-visible:ring-3 placeholder:text-muted-foreground flex field-sizing-content min-h-16 w-full outline-none disabled:cursor-not-allowed disabled:opacity-50',
     );
   }
 }

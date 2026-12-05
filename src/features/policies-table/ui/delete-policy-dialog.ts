@@ -5,8 +5,6 @@ import { BlockState, Pill } from '@shared/ui';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 
-import { POLICIES_SEARCH_ID } from './policies-table';
-
 /**
  * The delete confirmation: the dialog of the child route `policies/:policyId/delete`. Delete closes it and removes
  * the policy through `PolicyStore`: the row waits with its loader and goes once the server confirms.
@@ -27,12 +25,8 @@ export class DeletePolicyDialog {
     this.store.items().find((policy) => policy.id === this.policyId()),
   );
 
-  protected async delete(): Promise<void> {
+  protected delete(): void {
+    void this.store.remove(this.policyId());
     this.close();
-    // Focus went back to the row's ⋮, which goes with the row: move it to the table's search box.
-    const removed = await this.store.remove(this.policyId());
-    if (removed && document.activeElement === document.body) {
-      document.getElementById(POLICIES_SEARCH_ID)?.focus();
-    }
   }
 }

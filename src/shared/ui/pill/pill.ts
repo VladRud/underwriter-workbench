@@ -12,6 +12,8 @@ const SIZES = {
   md: { button: 'lg', extra: 'min-w-30' },
   toolbar: { button: 'sm', extra: 'h-7 min-w-25' },
   lg: { button: 'lg', extra: "h-12 gap-2.5 px-4 [&_ng-icon:not([class*='text-'])]:text-2xl" },
+  /** A round 48px arrow next to the nav pills. */
+  'icon-lg': { button: 'icon-lg', extra: 'size-12' },
   icon: {
     button: 'icon-xs',
     extra: "[&_ng-icon:not([class*='text-'])]:text-[length:--spacing(3.5)]",

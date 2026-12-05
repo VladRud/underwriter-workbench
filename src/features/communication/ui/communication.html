@@ -10,7 +10,6 @@
           id="messages-search"
           type="search"
           placeholder="Search"
-          class="w-64"
           [value]="store.state().text"
           (input)="store.patch({ text: search.value })"
         />
@@ -22,15 +21,15 @@
         />
       </div>
       <app-block-state
-        [resource]="store.messages"
-        [empty]="store.filteredMessages().length === 0"
+        [resource]="messages"
+        [empty]="store.empty()"
         [emptyText]="store.emptyText()"
       >
         <ng-template>
           <div class="flex flex-col gap-3">
             @for (group of store.rowGroups(); track group.value) {
               @if (group.label !== null) {
-                <h3 class="label-caps">{{ group.label }}</h3>
+                <h3 class="caption-caps">{{ group.label }}</h3>
               }
               <ul class="gap-4 md:columns-2">
                 @for (message of group.rows; track message.id) {

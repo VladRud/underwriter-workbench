@@ -2,7 +2,7 @@
 <!-- Six whole rows (40px header + 6 × 61px), then the queue scrolls. -->
 <div hlmTableContainer class="max-h-[25.5rem] overflow-y-auto">
   <table hlmTable>
-    <thead hlmTHead class="sticky top-0 z-10">
+    <thead hlmTHead sticky>
       <tr hlmTr>
         <th hlmTh>Originator</th>
         <th hlmTh>Client / Line</th>
@@ -42,7 +42,6 @@
           <td hlmTd>{{ task.createdAt | date: 'MM/dd/yyyy' }}</td>
           <td hlmTd>
             <button
-              #actions
               appPill
               variant="ring"
               size="icon"
@@ -62,7 +61,7 @@
                   [disabled]="
                     task.status === Completed || taskStore.isPending(task.id) || !canEdit()
                   "
-                  (triggered)="complete(task.id)"
+                  (triggered)="taskStore.complete(task.id)"
                 >
                   Mark as completed{{ canEdit() ? '' : ' (underwriters only)' }}
                 </button>

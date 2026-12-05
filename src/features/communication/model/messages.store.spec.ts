@@ -52,5 +52,6 @@ describe('MessagesStore', () => {
 
     expect(await replied).toBe(false);
     expect(store.items()[0]).toMatchObject({ status: MessageStatus.New, replies: [] });
+    expect(store.unsent(1)).toBe('Thanks');
   });
 });

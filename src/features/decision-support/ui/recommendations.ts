@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { type Recommendation, RecommendationStatus } from '@entities/recommendation';
+import { RecommendationStatus } from '@entities/recommendation';
 import { AuthStore, VIEWER_HINT } from '@entities/session';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideRocket } from '@ng-icons/lucide';
@@ -30,10 +30,4 @@ export class Recommendations {
   protected readonly canEdit = inject(AuthStore).canEdit;
   protected readonly Status = RecommendationStatus;
   protected readonly viewerHint = VIEWER_HINT;
-
-  /** Off for a viewer, once applied, and while it saves (the button stays focusable, so the click is checked here). */
-  protected apply(item: Recommendation): void {
-    const off = !this.canEdit() || item.status === RecommendationStatus.Applied;
-    if (!off && !this.store.isPending(item.id)) void this.store.apply(item.id);
-  }
 }

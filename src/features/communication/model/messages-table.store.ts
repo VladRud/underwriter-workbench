@@ -26,9 +26,6 @@ enum MessageGroupField {
 @Injectable()
 export class MessagesTableStore extends TableState<MessageFilters, never, MessageGroupField> {
   private readonly messageStore = inject(MessagesStore);
-  /** The request, for the block's loading and error states. */
-  readonly messages = this.messageStore.messages;
-
   /** The messages that match the search (subject, sender, body) and the status filter. */
   readonly filteredMessages = computed(() => {
     const { text, status } = this.state();

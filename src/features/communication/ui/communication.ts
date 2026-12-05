@@ -26,4 +26,6 @@ import { MessageCard } from './message-card';
 })
 export class Communication {
   protected readonly store = inject(MessagesTableStore);
+  /** The messages request, for the block's loading and error states. */
+  protected readonly messages = inject(MessagesStore).messages;
 }

@@ -1,4 +1,12 @@
-import { computed, effect, inject, Injectable, untracked } from '@angular/core';
+import {
+  computed,
+  debounced,
+  effect,
+  inject,
+  Injectable,
+  linkedSignal,
+  untracked,
+} from '@angular/core';
 import {
   AccountApi,
   AccountGroupField,
@@ -53,6 +61,15 @@ export class AccountsTableStore extends TableState<
     { key: AccountGroupField.Line, label: 'Line' },
   ];
 
+  /**
+   * The search box's text. It shows every keystroke; the table gets it once typing stops for 300 ms (below).
+   * It follows the search back too (a link clears it), but only the search: another filter changing mid-typing
+   * must not wipe what is being typed.
+   */
+  // Through a computed: it only changes when the search does, so another filter changing leaves the text alone.
+  readonly searchText = linkedSignal(computed(() => this.state().name_like));
+  private readonly typed = debounced(this.searchText, 300);
+
   // Every state change is a real one (the search box debounces before it patches), so the request is the state.
   readonly accounts = inject(AccountApi).list(() => ({ ...this.state(), pageSize: this.pageSize }));
 
@@ -77,6 +94,13 @@ export class AccountsTableStore extends TableState<
       order: oneOf(SortOrder, SortOrder.Asc),
       group: oneOf(AccountGroupField, null),
       page: pageNumber(),
+    });
+
+    effect(() => {
+      const text = this.typed.value();
+      untracked(() => {
+        if (text !== this.state().name_like) this.patch({ name_like: text });
+      });
     });
 
     // An account created on the page (the New account dialog) may belong on this page: load it again.

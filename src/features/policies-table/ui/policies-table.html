@@ -1,25 +1,25 @@
 @let target = account().lossRatioTarget;
 <app-section heading="Policies" label="Policies table">
-  <div hlmCard>
+  <!-- A deleted row takes its ⋮ with it: focus stays in the block. -->
+  <div hlmCard appFocusFallback>
     <div hlmCardContent class="flex flex-col gap-6">
       <div class="flex flex-wrap items-center gap-2">
-        <label class="sr-only" [for]="searchId">Search policies</label>
+        <label for="policies-search" class="sr-only">Search policies</label>
         <input
           #search
           hlmInput
           size="toolbar"
           type="search"
-          [id]="searchId"
+          id="policies-search"
           placeholder="Search"
-          class="w-64"
-          [value]="table.state().text"
-          (input)="table.patch({ text: search.value })"
+          [value]="store.state().text"
+          (input)="store.patch({ text: search.value })"
         />
-        <app-filter-menu [table]="table" [sections]="table.filterMenu()" />
+        <app-filter-menu [table]="store" [sections]="store.filterMenu()" />
         <app-group-menu
-          [options]="table.groupMenu"
-          [value]="table.state().group"
-          (valueChange)="table.patch({ group: $event })"
+          [options]="store.groupMenu"
+          [value]="store.state().group"
+          (valueChange)="store.patch({ group: $event })"
         />
         <!-- The form is a child route: a viewer who follows the link lands on /forbidden. -->
         <a appPill active size="toolbar" routerLink="policies/new" scroll="manual" class="ms-auto">
@@ -27,9 +27,9 @@
         </a>
       </div>
       <app-block-state
-        [resource]="table.policies"
-        [empty]="table.filteredPolicies().length === 0"
-        [emptyText]="table.emptyText()"
+        [resource]="policyStore.policies"
+        [empty]="store.empty()"
+        [emptyText]="store.emptyText()"
       >
         <ng-template>
           <div hlmTableContainer>
@@ -42,7 +42,7 @@
                   <th hlmTh><span class="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              @for (group of table.rowGroups(); track group.value) {
+              @for (group of store.rowGroups(); track group.value) {
                 <tbody hlmTBody>
                   @if (group.label !== null) {
                     <tr hlmTr>
@@ -136,12 +136,10 @@
                   }
                 </tbody>
               }
-              @let total = table.totals();
+              @let total = store.totals();
               <tfoot hlmTFoot>
                 <tr hlmTr>
-                  <td hlmTd role="rowheader" colspan="4" class="text-end">
-                    TOTAL ({{ total.count }})
-                  </td>
+                  <td hlmTd role="rowheader" colspan="4" align="end">TOTAL ({{ total.count }})</td>
                   <td hlmTd>{{ total.expiringTech | usd }}</td>
                   <td hlmTd>{{ total.expiringPremium | usd }}</td>
                   <td hlmTd>{{ total.renewalToTech | usd }}</td>

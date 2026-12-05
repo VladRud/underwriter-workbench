@@ -10,7 +10,7 @@
 </button>
 
 <ng-template #filterMenu>
-  <hlm-dropdown-menu class="max-h-96 w-60 overflow-y-auto">
+  <hlm-dropdown-menu class="max-h-96 overflow-y-auto">
     @for (section of sections(); track section.key; let first = $first) {
       @if (!first) {
         <hlm-dropdown-menu-separator />

@@ -1,4 +1,4 @@
-import { Directive } from '@angular/core';
+import { booleanAttribute, Directive, input } from '@angular/core';
 import { classes } from '@spartan-ng/helm/utils';
 
 @Directive({
@@ -37,8 +37,11 @@ export class HlmTable {
   host: { 'data-slot': 'table-header' },
 })
 export class HlmTHead {
+  /** Theme: stays at the top while the table scrolls inside its container. */
+  public readonly sticky = input(false, { transform: booleanAttribute });
+
   constructor() {
-    classes(() => '[&_tr]:border-b');
+    classes(() => ['[&_tr]:border-b', this.sticky() && 'sticky top-0 z-10']);
   }
 }
 
@@ -82,12 +85,15 @@ export class HlmTFoot {
   host: { 'data-slot': 'table-row' },
 })
 export class HlmTr {
+  /** Theme: a row that opens something on click shows the pointer. */
+  public readonly interactive = input(false, { transform: booleanAttribute });
+
   constructor() {
-    classes(
-      () =>
-        // Theme: zebra rows, as on the mockups; a row being saved (aria-busy) is dimmed.
-        'even:bg-muted hover:bg-accent/60 focus-visible:bg-accent data-[state=selected]:bg-accent border-b transition-colors has-aria-expanded:bg-accent/60 aria-busy:opacity-60',
-    );
+    classes(() => [
+      // Theme: zebra rows, as on the mockups; a row being saved (aria-busy) is dimmed.
+      'even:bg-muted hover:bg-accent/60 focus-visible:bg-accent data-[state=selected]:bg-accent border-b transition-colors has-aria-expanded:bg-accent/60 aria-busy:opacity-60',
+      this.interactive() && 'cursor-pointer',
+    ]);
   }
 }
 
@@ -101,12 +107,15 @@ export class HlmTr {
   host: { 'data-slot': 'table-head' },
 })
 export class HlmTh {
+  /** Theme: `end` for money columns. */
+  public readonly align = input<'start' | 'end'>('start');
+
   constructor() {
-    classes(
-      () =>
-        // Theme: an opaque header band with small caps labels, as on the mockups (opaque so a sticky header hides the rows).
-        'bg-muted text-muted-foreground h-10 px-2 text-start align-middle text-xs font-medium uppercase whitespace-nowrap [&:has([role=checkbox])]:pe-0 [&_button]:uppercase',
-    );
+    classes(() => [
+      // Theme: an opaque header band with small caps labels, as on the mockups (opaque so a sticky header hides the rows).
+      'bg-muted text-muted-foreground h-10 px-2 align-middle text-xs font-medium uppercase whitespace-nowrap [&:has([role=checkbox])]:pe-0 [&_button]:uppercase',
+      this.align() === 'end' ? 'text-end' : 'text-start',
+    ]);
   }
 }
 
@@ -120,8 +129,14 @@ export class HlmTh {
   host: { 'data-slot': 'table-cell' },
 })
 export class HlmTd {
+  /** Theme: `end` for money columns. */
+  public readonly align = input<'start' | 'end'>('start');
+
   constructor() {
-    classes(() => 'p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0');
+    classes(() => [
+      'p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0',
+      this.align() === 'end' && 'text-end',
+    ]);
   }
 }
 

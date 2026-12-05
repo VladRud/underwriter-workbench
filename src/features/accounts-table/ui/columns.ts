@@ -1,4 +1,5 @@
 import { AccountSortField } from '@entities/account';
+import { SortOrder } from '@shared/api';
 
 /** Columns in mockup order; `field` makes a column sortable; `money` aligns it right. Shared by the headers and the Sort menu. */
 export const COLUMNS: { label: string; field?: AccountSortField; money?: boolean }[] = [
@@ -18,3 +19,9 @@ export const COLUMNS: { label: string; field?: AccountSortField; money?: boolean
 export const SORT_OPTIONS = COLUMNS.flatMap(({ label, field }) =>
   field ? [{ label, field }] : [],
 );
+
+/** The sort orders as the Sort menu shows them. */
+export const SORT_ORDERS = [
+  { order: SortOrder.Asc, label: 'Ascending' },
+  { order: SortOrder.Desc, label: 'Descending' },
+] as const;

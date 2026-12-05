@@ -36,7 +36,6 @@
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --success: #3bb979;
-  --success-foreground: #ffffff;
   --warning: #fdd261;
   --warning-foreground: #131824;
   --info: #5b9af8;
@@ -45,14 +44,6 @@
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
 }
 
 :root.dark {
@@ -81,7 +72,6 @@
   --accent-foreground: #e5e7eb;
   --destructive: #dc2626;
   --success: #3bb979;
-  --success-foreground: #ffffff;
   --warning: #fdd261;
   --warning-foreground: #131824;
   /* The mockup blue for outlined badges, lightened to keep 4.5:1 text contrast on every row colour. */
@@ -93,20 +83,11 @@
   --border: #313b54;
   --input: #313b54;
   --ring: #3b82f6;
-  --sidebar: #1e2233;
-  --sidebar-foreground: #e5e7eb;
-  --sidebar-primary: #3b82f6;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #252a3d;
-  --sidebar-accent-foreground: #e5e7eb;
-  --sidebar-border: #313b54;
-  --sidebar-ring: #3b82f6;
 }
 
 /* Status colours the preset does not map. */
 @theme inline {
   --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
   --color-info: var(--info);
@@ -134,8 +115,13 @@
 }
 
 /* Titles. */
+/* A scrolling row that hides its scrollbar (the main nav has arrows instead). */
+@utility scrollbar-none {
+  scrollbar-width: none;
+}
 @utility page-title {
-  @apply text-3xl font-normal;
+  /* A long name without spaces wraps instead of widening the page. */
+  @apply text-3xl font-normal wrap-anywhere;
 }
 @utility section-title {
   @apply text-3xl font-medium;
@@ -161,6 +147,10 @@
 /* Reading text in cards (messages, checklists, recommendations), plain or muted; muted explanatory text is light on the mockups. */
 @utility body-text {
   @apply text-lg;
+}
+/* A preview of long text: body text cut to four lines (a message card). */
+@utility body-excerpt {
+  @apply body-text line-clamp-4;
 }
 @utility body-muted {
   @apply text-lg font-light text-muted-foreground;

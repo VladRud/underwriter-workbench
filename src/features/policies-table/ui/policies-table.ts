@@ -13,7 +13,7 @@ import { LobIcon, PolicyStatusDot, PolicyStore, RateChange } from '@entities/pol
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideEllipsisVertical } from '@ng-icons/lucide';
 import { UsdPipe } from '@shared/lib';
-import { BlockState, Pill, Section } from '@shared/ui';
+import { BlockState, FocusFallback, Pill, Section } from '@shared/ui';
 import { FilterMenu } from '@shared/ui/filter-menu';
 import { GroupMenu } from '@shared/ui/group-menu';
 import { HlmCardImports } from '@spartan-ng/helm/card';
@@ -23,9 +23,6 @@ import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 
 import { PoliciesTableStore } from '../model/policies-table.store';
-
-/** The search box's id: the delete dialog moves focus there once the deleted row is gone. */
-export const POLICIES_SEARCH_ID = 'policies-search';
 
 const COLUMNS = [
   'Line',
@@ -58,6 +55,7 @@ const COLUMNS = [
     RouterLink,
     NgIcon,
     BlockState,
+    FocusFallback,
     FilterMenu,
     GroupMenu,
     Pill,
@@ -72,12 +70,11 @@ const COLUMNS = [
   templateUrl: './policies-table.html',
 })
 export class PoliciesTable {
-  protected readonly table = inject(PoliciesTableStore);
+  protected readonly store = inject(PoliciesTableStore);
   protected readonly policyStore = inject(PolicyStore);
   protected readonly account = inject(AccountStore).account;
   /** The columns, as on the mockup; the actions column comes after them. */
   protected readonly columns = COLUMNS;
-  protected readonly searchId = POLICIES_SEARCH_ID;
 
   private readonly rows = viewChildren<ElementRef<HTMLElement>>('row');
 

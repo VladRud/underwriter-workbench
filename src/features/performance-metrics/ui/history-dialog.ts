@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { type ChartPoint, LineChart, MoreLink } from '@shared/ui';
+import { LineChart, MoreLink, type MonthlyChart } from '@shared/ui';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 
 /** A "View …" link and the dialog it opens: one measure of the account's history, month by month. */
@@ -14,5 +14,5 @@ export class HistoryDialog {
   readonly heading = input.required<string>();
   /** The account's name, for the dialog's description. */
   readonly account = input.required<string>();
-  readonly chart = input.required<{ points: ChartPoint[]; label: string }>();
+  readonly chart = input.required<MonthlyChart>();
 }

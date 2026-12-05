@@ -13,7 +13,7 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmBreadcrumbPage {
   constructor() {
-    // Theme: the current page is blue on the mockup.
-    classes(() => 'text-info font-normal');
+    // Theme: the current page is blue on the mockup; a long name wraps instead of widening the page.
+    classes(() => 'text-info font-normal wrap-anywhere');
   }
 }

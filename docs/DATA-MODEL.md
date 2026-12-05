@@ -93,7 +93,7 @@ Fix the mockup typos ("Prorerty", "Meduim", `&#39;`).
 | `GET /api/policies/check-unique?policyNo&excludeId` | async validator | Custom route → `{ unique: boolean }` |
 | `POST /api/policies` | policy form (Add) | Optimistic; 409 if `policyNo` is taken |
 | `PATCH /api/policies/:id` | policy form (Edit) | Optimistic; 409 if `policyNo` is taken |
-| `DELETE /api/policies/:id` | policies table ⋮ | Optimistic; first thing to cut |
+| `DELETE /api/policies/:id` | delete dialog (policies table ⋮) | Waits for the server, the row shows a loader meanwhile; first thing to cut |
 | `GET /api/accounts/:id/messages?_sort=sentAt&_order=desc` | communication | Search, filter and group happen on the client |
 | `PATCH /api/messages/:id` | reply | `{ replies, status: 'responded' }`, optimistic |
 | `GET /api/accounts/:id/recommendations` | decision-support | — |

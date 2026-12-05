@@ -18,10 +18,10 @@ export const SWATCH_TEXT: Record<Swatch, string> = {
   [Swatch.Neutral]: 'text-muted-foreground',
 };
 
-/** The colour as a fill, with a foreground that keeps contrast on it (dark on yellow). */
+/** The colour as a fill, with a foreground that keeps contrast on it (dark on yellow and green). */
 export const SWATCH_FILL: Record<Swatch, string> = {
   [Swatch.Blue]: 'bg-chart-1 text-primary-foreground',
-  [Swatch.Green]: 'bg-chart-2 text-primary-foreground',
+  [Swatch.Green]: 'bg-chart-2 text-background',
   [Swatch.Yellow]: 'bg-chart-3 text-background',
   [Swatch.Red]: 'bg-chart-4 text-primary-foreground',
   [Swatch.Violet]: 'bg-chart-5 text-primary-foreground',

@@ -57,6 +57,8 @@ export const buttonVariants = cva(
       { variant: 'soft', class: 'rounded-full' },
       { variant: 'success', class: 'rounded-full' },
       { variant: 'destructive', class: 'rounded-full' },
+      // Next to an md pill (Cancel), a destructive button keeps the same width.
+      { variant: 'destructive', size: 'lg', class: 'min-w-30' },
     ],
     defaultVariants: {
       variant: 'default',

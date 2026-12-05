@@ -54,3 +54,4 @@ Thumbs.db
 
 # Mock API working copy (reset with npm run api:reset)
 /mock-api/db.json
+/mock-api/db.e2e.json

@@ -35,7 +35,7 @@ export class ReplyForm {
         value().trim() ? null : { kind: 'required', message: 'Write a reply first.' },
       );
       maxLength(path.body, REPLY_MAX_LENGTH, {
-        message: `Keep the reply under ${REPLY_MAX_LENGTH} characters.`,
+        message: `Keep the reply to at most ${REPLY_MAX_LENGTH} characters.`,
       });
     },
     {

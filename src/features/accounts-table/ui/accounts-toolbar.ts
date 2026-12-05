@@ -1,15 +1,6 @@
-import {
-  Component,
-  computed,
-  debounced,
-  effect,
-  inject,
-  linkedSignal,
-  untracked,
-} from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SortOrder } from '@shared/api';
-import { SORT_ORDERS } from '@shared/lib';
 import { Pill } from '@shared/ui';
 import { FilterMenu } from '@shared/ui/filter-menu';
 import { GroupMenu } from '@shared/ui/group-menu';
@@ -18,7 +9,7 @@ import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 
 import { AccountsTableStore } from '../model/accounts-table.store';
-import { SORT_OPTIONS } from './columns';
+import { SORT_OPTIONS, SORT_ORDERS } from './columns';
 
 /** The title row of My accounts: search, the Filter, Sort and Group menus and "+ New" (the New account dialog route). */
 @Component({
@@ -40,20 +31,4 @@ export class AccountsToolbar {
   protected readonly sortOptions = SORT_OPTIONS;
   protected readonly SortOrder = SortOrder;
   protected readonly orders = SORT_ORDERS;
-
-  // The box shows every keystroke; the table gets the text once typing stops for 300 ms.
-  // It follows the search back too (e.g. a link clears it), but only the search: another filter
-  // changing mid-typing must not wipe what is being typed.
-  private readonly search = computed(() => this.store.state().name_like);
-  protected readonly searchText = linkedSignal(this.search);
-  private readonly typed = debounced(this.searchText, 300);
-
-  constructor() {
-    effect(() => {
-      const text = this.typed.value();
-      untracked(() => {
-        if (text !== this.store.state().name_like) this.store.patch({ name_like: text });
-      });
-    });
-  }
 }

@@ -7,9 +7,10 @@ import {
   TemplateRef,
   type WritableResource,
 } from '@angular/core';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmEmptyImports } from '@spartan-ng/helm/empty';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+
+import { Pill } from '../pill/pill';
 
 /**
  * Loading, error (with Retry) and empty states around a block's content.
@@ -17,7 +18,7 @@ import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
  */
 @Component({
   selector: 'app-block-state',
-  imports: [NgTemplateOutlet, HlmButtonImports, HlmEmptyImports, HlmSkeletonImports],
+  imports: [NgTemplateOutlet, Pill, HlmEmptyImports, HlmSkeletonImports],
   templateUrl: './block-state.html',
 })
 export class BlockState {

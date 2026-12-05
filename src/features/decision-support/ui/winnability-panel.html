@@ -15,7 +15,7 @@
       <h4 hlmCardTitle>Historical trend</h4>
     </div>
     <div hlmCardContent>
-      <app-line-chart [points]="trend()" [label]="trendLabel()" />
+      <app-line-chart [points]="trend().points" [label]="trend().label" />
     </div>
   </div>
   <div hlmCard variant="panel">
@@ -33,7 +33,7 @@
     <div hlmCard variant="panel">
       <div hlmCardHeader>
         <h4 hlmCardTitle class="flex items-center gap-2">
-          <ng-icon [name]="group.icon" [class]="text[group.tone]" aria-hidden="true" />
+          <ng-icon [name]="group.icon" [appToneText]="group.tone" aria-hidden="true" />
           {{ group.title }}
         </h4>
       </div>

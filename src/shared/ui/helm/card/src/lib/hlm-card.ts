@@ -25,9 +25,10 @@ export class HlmCard {
   );
 
   constructor() {
+    // Theme: long words wrap inside a card instead of being cut off by its overflow-hidden.
     classes(
       () =>
-        'ring-border bg-card text-card-foreground gap-4 overflow-hidden rounded-[1.5rem] py-(--card-spacing) text-base shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] group/card flex flex-col data-[variant=warning]:ring-warning [&:is([data-variant=panel],[data-variant=highlight])]:bg-muted [&:is([data-variant=panel],[data-variant=highlight])]:rounded-[1.875rem] [&:is([data-variant=panel],[data-variant=highlight])]:shadow-none [&:is([data-variant=panel],[data-variant=highlight])]:gap-2 data-[variant=panel]:ring-0 data-[variant=inset]:bg-muted data-[variant=inset]:rounded-xl data-[variant=inset]:shadow-none data-[variant=inset]:ring-0 data-[variant=inset]:gap-2 data-[variant=highlight]:ring-2 data-[variant=highlight]:ring-ring',
+        'ring-border bg-card text-card-foreground wrap-anywhere gap-4 overflow-hidden rounded-[1.5rem] py-(--card-spacing) text-base shadow-xs ring-1 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] group/card flex flex-col data-[variant=warning]:ring-warning [&:is([data-variant=panel],[data-variant=highlight])]:bg-muted [&:is([data-variant=panel],[data-variant=highlight])]:rounded-[1.875rem] [&:is([data-variant=panel],[data-variant=highlight])]:shadow-none [&:is([data-variant=panel],[data-variant=highlight])]:gap-2 data-[variant=panel]:ring-0 data-[variant=inset]:bg-muted data-[variant=inset]:rounded-xl data-[variant=inset]:shadow-none data-[variant=inset]:ring-0 data-[variant=inset]:gap-2 data-[variant=highlight]:ring-2 data-[variant=highlight]:ring-ring',
     );
   }
 }

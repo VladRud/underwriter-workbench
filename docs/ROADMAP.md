@@ -28,16 +28,16 @@ Never cut: query params, the resolver, the guard, the interceptor, the policy fo
 
 ## Unit test plan
 
-1. `loss-ratio-level.pipe` (thresholds, null)
-2. `winnability-level.pipe`
-3. `compact-currency.pipe`
-4. `aggregate` (weightedAverage, groupBy, share)
+1. `levels` (loss ratio tone against the target, null; winnability levels)
+2. `optimistic.service` (show at once, take back only the refused change, delete waits)
+3. `compact-currency.pipe`, `usd.pipe`
+4. `policy-totals`, `exposure-bars`, `group-rows` (sums, weighted loss ratio, shares, groups)
 5. `table-state` / `url-sync` (page reset on patch; URL read at start, written on change, other params kept, own writes not read back)
 6. `policy.schema` (debounce, notUnique, network error → null, excludeId)
 7. `policy-form-dialog` (dateOrder; Save disabled while the number check is pending)
 8. `error.interceptor` (500 → toast + kind, SKIP_ERROR_TOAST, retry only for GET)
 9. `auth.interceptor` + `role.guard`
-10. `accounts-table.store` (cancellation, debounce, statuses, X-Total-Count)
+10. `accounts-table.store` (cancellation, search debounce, statuses, X-Total-Count, group, reload after create)
 11. `policy.store` (optimistic add → 500 → rollback; totals)
 12. `work-queue-table.store` (filter from the URL, counts per filter)
 

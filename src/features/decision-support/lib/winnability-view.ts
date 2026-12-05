@@ -1,15 +1,13 @@
 import type { WinnabilityInsights } from '@entities/account';
-import { shortMonth } from '@shared/lib';
-import type { Bar, ChartPoint } from '@shared/ui';
+import { type Bar, type MonthlyChart, monthlyChart } from '@shared/ui';
 
-/** The score trend as chart points labelled by month ("Mar"). */
-export function trendPoints(trend: WinnabilityInsights['trend']): ChartPoint[] {
-  return trend.map(({ month, score }) => ({ label: shortMonth(month), value: score }));
-}
-
-/** What a screen reader hears for the trend chart: "Winnability trend: Jan 71%, Feb 74%, …". */
-export function trendLabel(points: readonly ChartPoint[]): string {
-  return `Winnability trend: ${points.map((point) => `${point.label} ${point.value}%`).join(', ')}`;
+/** The score trend as a chart by month. */
+export function trendChart(trend: WinnabilityInsights['trend']): MonthlyChart {
+  return monthlyChart(
+    'Winnability trend',
+    trend.map(({ month, score }) => ({ month, value: score })),
+    (value) => `${value}%`,
+  );
 }
 
 /** The account's score against the market average and the top competitor. */

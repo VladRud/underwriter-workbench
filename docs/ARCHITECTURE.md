@@ -60,7 +60,7 @@ src/
     ├── api/     error/ (ApiError, error.interceptor, SKIP_ERROR_TOAST) · http/ (API_URL, http-params) · list/ (SortOrder, ListQuery, jsonServerParams)
     ├── ui/      helm/*, pill, pager, block-state, status-dot,
     │            line-chart, bar-list, ranked-bar-list, target-gauge, target-progress, stepper, dot-scale, color-icon,
-    │            section, metric, more-link, check-mark, filter-menu and group-menu (own entry points) · tone, swatch
+    │            section, metric, more-link, check-mark, tone-text, focus-fallback, filter-menu and group-menu (own entry points) · tone, swatch
     ├── lib/     url/ (url-param, url-sync) · table/ (table-state) · optimistic/ (optimistic.service) · router/ (route-dialog) · format/ (initials, compact-currency, usd, short-month) · text/ (matches-text) · toast.service
     └── config/  paths.ts (route path constants)
 ```
@@ -103,7 +103,7 @@ One theme for both screens, measured from `docs/mockups/*.svg`. Each layer only 
 
 1. **Tokens** (`styles.css`): colours (one text colour, one muted, the tones success / warning / danger / info, `brand` for avatars), radii, and the type scale — Tailwind's own steps 12 · 14 · 16 · 18 · 24 · 32 · 56 with weights 300–600.
 2. **Helm theming** (`shared/ui/helm`, marked `Theme:`): the defaults of every part follow the mockups (cards, card titles 24, descriptions 14 muted, tables 16 with 12-px caps headers, buttons and pills 16, badges, inputs as filled pills, tabs). Differences are inputs, not classes: card `variant` (`panel`, `inset`, `highlight`, `warning`), card title `tone`, badge `size` / `variant` (`counter`, `counter-active`), button `variant` (`tool`, `soft`, `ring`) and `size` (`inline`), and the `appPill` `variant` (`tab`, `tool`, `ring`) and `size` (`sm`, `md`, `lg`, `toolbar`, `icon`). Base element styles (e.g. `address`) are in `styles.css`.
-3. **Text roles** (`styles.css` utilities): `page-title`, `section-title`, `group-title`, `metric`, `metric-note`, `body-text`, `body-muted`, `meta-text`, `label-caps`, `caption-caps`, `figure-strong`, `figure-accent`, and the rules `divided-x`, `dashed-rule-e`.
+3. **Text roles** (`styles.css` utilities): `page-title`, `section-title`, `display-title`, `group-title`, `metric`, `metric-note`, `body-text`, `body-muted`, `meta-text`, `label-caps`, `caption-caps`, `figure-strong`, `figure-accent`, `body-excerpt`, and the rules `divided-x`, `dashed-rule-e`, `scrollbar-none`.
 4. **Our shared components** (`shared/ui`): own visuals that helm lacks (gauge, progress, bars, stepper, chart, status dot, pill) and the repeated page patterns (`app-section`, `app-metric`, `a[appMoreLink]`, `app-check-mark`). Tone colours come from the `Tone` maps (`TONE_TEXT`, `TONE_BG`, `TONE_GRADIENT`, `TONE_BADGE`).
 5. **Templates** (features, pages, entities): layout classes and roles only.
 
@@ -130,7 +130,7 @@ Stores are provided by the block or page component that owns them and are destro
 
 ## Optimistic mutation
 
-`OptimisticService` (`shared/lib/optimistic`) is the writes of one list: the store that owns the list creates it with `new OptimisticService(this.items)` (it injects nothing), so each list has its own and the pending ids of different lists never mix. Its methods take the item and the request:
+`OptimisticService` (`shared/lib/optimistic`) is the writes of one list: the store that owns the list creates it with `new OptimisticService(this.policies)` (it injects nothing), so each list has its own and the pending ids of different lists never mix. Its methods take the item and the request:
 
 - `patch(id, changes, request)` changes one item at once; a refusal puts that item back as it was.
 - `add(item, request)` adds the item at once under a temporary negative id; the server's item replaces it, a refusal takes only that row out.

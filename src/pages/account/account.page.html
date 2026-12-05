@@ -2,7 +2,9 @@
      (search, filters, the open tab) starts over. The page stores follow the account by themselves. -->
 @for (id of [accountId()]; track id) {
   <div class="flex flex-col gap-10">
-    <div class="grid items-end gap-6 2xl:grid-cols-[minmax(0,1fr)_minmax(0,44rem)]">
+    <div
+      class="grid grid-cols-[minmax(0,1fr)] items-end gap-6 2xl:grid-cols-[minmax(0,1fr)_minmax(0,44rem)]"
+    >
       <app-account-header />
       <app-needs-attention />
     </div>

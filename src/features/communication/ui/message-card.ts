@@ -55,15 +55,11 @@ export class MessageCard {
   protected readonly sending = computed(() => this.store.isPending(this.message().id));
   /** Whether the reply form is open. */
   protected readonly replying = signal(false);
-  /** The text of a reply the server refused, so the reopened form still has it. */
-  protected readonly draft = signal('');
+  /** A reply the server refused, for the reopened form. */
+  protected readonly unsent = computed(() => this.store.unsent(this.message().id));
 
   private readonly injector = inject(Injector);
   private readonly replyButton = viewChild<ElementRef<HTMLElement>>('replyButton');
-
-  protected openReply(): void {
-    if (this.canEdit() && !this.sending()) this.replying.set(true);
-  }
 
   /** The form goes, so focus goes back to Reply. */
   protected closeReply(): void {
@@ -73,9 +69,7 @@ export class MessageCard {
 
   /** The form closes at once and the message shows Responded; a refusal reopens the form with the text. */
   protected async send(body: string): Promise<void> {
-    this.draft.set(body);
     this.closeReply();
-    if (await this.store.reply(this.message().id, body)) this.draft.set('');
-    else this.replying.set(true);
+    if (!(await this.store.reply(this.message().id, body))) this.replying.set(true);
   }
 }

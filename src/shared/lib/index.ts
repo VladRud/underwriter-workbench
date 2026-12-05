@@ -1,4 +1,4 @@
-export { CompactCurrencyPipe } from './format/compact-currency.pipe';
+export { compactCurrency, CompactCurrencyPipe } from './format/compact-currency.pipe';
 export { initials } from './format/initials';
 export { shortMonth } from './format/short-month';
 export { UsdPipe } from './format/usd.pipe';
@@ -9,8 +9,6 @@ export {
   type FilterControls,
   type FilterSection,
   type ListKey,
-  SORT_ORDERS,
-  type TableQuery,
   TableState,
 } from './table/table-state';
 export { matchesText } from './text/matches-text';

@@ -5,10 +5,12 @@ const jsonServer = require('json-server');
 
 const PORT = Number(process.env.PORT ?? 3001);
 const API_DELAY = Number(process.env.API_DELAY ?? 400);
-const dbFile = path.join(__dirname, 'db.json');
+// DB_FILE lets e2e run on its own copy of the data, next to a dev API on db.json.
+const dbFile = path.join(__dirname, process.env.DB_FILE ?? 'db.json');
 const seedFile = path.join(__dirname, 'seed.json');
 
-if (!fs.existsSync(dbFile)) fs.copyFileSync(seedFile, dbFile);
+// DB_RESET=1 starts from the seed every time (e2e); otherwise the data of the last run is kept.
+if (process.env.DB_RESET === '1' || !fs.existsSync(dbFile)) fs.copyFileSync(seedFile, dbFile);
 
 const server = jsonServer.create();
 const router = jsonServer.router(dbFile);

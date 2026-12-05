@@ -2,7 +2,7 @@ import { signal, type WritableResource } from '@angular/core';
 import { firstValueFrom, type Observable } from 'rxjs';
 
 /**
- * Writes to one list resource, made by the store that owns the list (`new OptimisticService(this.items)`).
+ * Writes to one list resource, made by the store that owns the list (`new OptimisticService(this.policies)`).
  * A change shows at once and the item is pending (a loader in the UI) until the server answers; a refusal takes
  * back only that change. The error toast comes from the error interceptor. Each method resolves to whether it saved.
  */

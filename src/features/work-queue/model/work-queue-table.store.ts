@@ -23,12 +23,10 @@ const LABELS: Record<WorkQueueFilter, string> = {
 export class WorkQueueTableStore extends TableState<{ filter: WorkQueueFilter }, never> {
   private readonly taskStore = inject(TaskStore);
 
-  /** The tasks request, for the block's loading and error states. */
-  readonly tasks = this.taskStore.tasks;
-
   /** The tasks of each filter, picked once. */
   private readonly groups = computed((): Record<WorkQueueFilter, Task[]> => {
-    const tasks = this.tasks.hasValue() ? this.tasks.value() : [];
+    const { tasks: resource } = this.taskStore;
+    const tasks = resource.hasValue() ? resource.value() : [];
     return {
       [WorkQueueFilter.Assigned]: tasks,
       [WorkQueueFilter.PendingReview]: tasks.filter(

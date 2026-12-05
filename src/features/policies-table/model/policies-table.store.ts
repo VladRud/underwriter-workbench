@@ -29,7 +29,6 @@ enum PolicyGroupField {
 @Injectable()
 export class PoliciesTableStore extends TableState<PolicyFilters, never, PolicyGroupField> {
   private readonly policyStore = inject(PolicyStore);
-  readonly policies = this.policyStore.policies;
 
   /** The policies that match the search (policy number, line) and the filters: the table's rows (and its TOTAL). */
   readonly filteredPolicies = computed(() => {

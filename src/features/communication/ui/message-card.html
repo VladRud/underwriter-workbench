@@ -8,7 +8,7 @@
     <p class="body-muted">{{ m.from }} // {{ m.sentAt | date: 'MMM d' }}</p>
   </div>
   <div hlmCardContent class="flex flex-col items-start gap-2">
-    <p class="body-text line-clamp-4">{{ m.body }}</p>
+    <p class="body-excerpt">{{ m.body }}</p>
     @if (m.attachments.length) {
       <hlm-popover>
         <button hlmPopoverTrigger hlmBtn variant="soft" size="sm">
@@ -30,12 +30,14 @@
     @if (replying()) {
       <app-reply-form
         [messageId]="m.id"
-        [draft]="draft()"
+        [draft]="unsent()"
         (send)="send($event)"
         (closed)="closeReply()"
       />
     } @else {
-      <!-- aria-disabled, not disabled: the button keeps focus and its tooltip for a viewer and while it saves. -->
+      <!-- aria-disabled, not disabled: the button keeps focus and its tooltip for a viewer and while it saves;
+           the same `off` stops its click. -->
+      @let off = !canEdit() || sending();
       <button
         #replyButton
         appPill
@@ -43,10 +45,10 @@
         size="md"
         [hlmTooltip]="viewerHint"
         [tooltipDisabled]="canEdit()"
-        [attr.aria-disabled]="!canEdit() || sending() || null"
+        [attr.aria-disabled]="off || null"
         [attr.aria-busy]="sending() || null"
         [attr.aria-label]="(sending() ? 'Sending reply to ' : 'Reply to ') + m.subject"
-        (click)="openReply()"
+        (click)="off || replying.set(true)"
       >
         @if (sending()) {
           <hlm-spinner aria-hidden="true" />
