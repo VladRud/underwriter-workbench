@@ -14,7 +14,11 @@
           (input)="store.patch({ text: search.value })"
         />
         <app-filter-menu [table]="store" [sections]="store.filterMenu()" />
-        <app-group-menu [table]="store" [options]="store.groupMenu" />
+        <app-group-menu
+          [options]="store.groupMenu"
+          [value]="store.state().group"
+          (valueChange)="store.patch({ group: $event })"
+        />
       </div>
       <app-block-state
         [resource]="store.messages"
@@ -22,10 +26,10 @@
         [emptyText]="store.emptyText()"
       >
         <ng-template>
-          @for (group of store.rowGroups(); track group.name) {
-            <section class="flex flex-col gap-3" [attr.aria-label]="group.name">
-              @if (group.name !== null) {
-                <h3 class="label-caps">{{ store.groupLabel(group.name) }}</h3>
+          <div class="flex flex-col gap-3">
+            @for (group of store.rowGroups(); track group.value) {
+              @if (group.label !== null) {
+                <h3 class="label-caps">{{ group.label }}</h3>
               }
               <ul class="gap-4 md:columns-2">
                 @for (message of group.rows; track message.id) {
@@ -34,8 +38,8 @@
                   </li>
                 }
               </ul>
-            </section>
-          }
+            }
+          </div>
         </ng-template>
       </app-block-state>
     </div>

@@ -9,7 +9,10 @@ export enum SortOrder {
 export interface ListQuery<S extends string = string, G extends string = string> {
   sort?: S | null;
   order?: SortOrder;
-  /** A field the rows come sorted by first (ascending), so each group's rows come together. */
+  /**
+   * The grouped field: to the server only a sort that comes first (ascending, before `sort`),
+   * so each group's rows come together and in order across pages.
+   */
   group?: G | null;
   page?: number;
   pageSize?: number;

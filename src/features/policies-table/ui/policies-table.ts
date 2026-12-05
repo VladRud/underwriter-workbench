@@ -66,6 +66,8 @@ export class PoliciesTable {
   protected readonly policyStore = inject(PolicyStore);
   protected readonly account = inject(AccountStore).account;
   protected readonly canEdit = inject(AuthStore).canEdit;
+  /** The header's columns, actions included: a group heading spans them all. */
+  protected readonly columnCount = 12;
   /** The policy the confirmation asks about; kept while the dialog closes, so its title doesn't go blank. */
   protected readonly toDelete = signal<Policy | null>(null);
   protected readonly deleteOpen = signal(false);

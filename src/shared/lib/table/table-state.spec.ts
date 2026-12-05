@@ -11,9 +11,6 @@ class Table extends TableState<{ search: string; tags: string[] }, 'name', 'kind
   protected rowCount(): number | undefined {
     return this.rows();
   }
-  groups<T extends { kind: string }>(rows: T[]) {
-    return this.inGroups(rows);
-  }
 }
 
 describe('TableState', () => {
@@ -102,22 +99,10 @@ describe('TableState', () => {
     expect(table.emptyText()).toBe('No items match the filters.');
   });
 
-  it('groups the rows by the grouped field, groups by name and rows in order, back on page 1', () => {
+  it('goes back to page 1 when the grouping changes', () => {
     const table = new Table();
-    const rows = [
-      { id: 1, kind: 'b' },
-      { id: 2, kind: 'a' },
-      { id: 3, kind: 'b' },
-    ];
-    expect(table.groups(rows)).toEqual([{ name: null, rows }]);
-
     table.patch({ page: 2 });
-    table.groupBy('kind');
+    table.patch({ group: 'kind' });
     expect(table.state()).toMatchObject({ group: 'kind', page: 1 });
-    expect(table.isGroupedBy('kind')).toBe(true);
-    expect(table.groups(rows)).toEqual([
-      { name: 'a', rows: [rows[1]] },
-      { name: 'b', rows: [rows[0], rows[2]] },
-    ]);
   });
 });

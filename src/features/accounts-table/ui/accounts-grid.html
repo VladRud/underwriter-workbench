@@ -24,25 +24,24 @@
         <th hlmTh><span class="sr-only">Actions</span></th>
       </tr>
     </thead>
-    @for (group of store.rowGroups(); track group.name) {
+    @for (group of store.rowGroups(); track group.value) {
       <tbody hlmTBody>
-        @if (group.name !== null) {
+        @if (group.label !== null) {
           <tr hlmTr>
             <th hlmTh scope="rowgroup" [attr.colspan]="columns.length + 1">
-              {{ group.name }}
+              {{ group.label }}
             </th>
           </tr>
         }
         @for (account of group.rows; track account.id) {
-          @let i = rowIndex().get(account.id) ?? 0;
           <tr
             #row
             hlmTr
             class="cursor-pointer"
-            [tabIndex]="i === activeRow() ? 0 : -1"
-            (focus)="activeRow.set(i)"
+            [tabIndex]="account.id === activeId() ? 0 : -1"
+            (focus)="activeId.set(account.id)"
             (click)="open(account)"
-            (keydown)="onRowKeydown($event, i, account)"
+            (keydown)="onRowKeydown($event, account)"
           >
             <td hlmTd>
               <div>{{ account.name }}</div>
@@ -75,7 +74,7 @@
                 variant="ring"
                 size="icon"
                 align="end"
-                [tabIndex]="i === activeRow() ? 0 : -1"
+                [tabIndex]="account.id === activeId() ? 0 : -1"
                 [hlmDropdownMenuTrigger]="menu"
                 [attr.aria-label]="'Actions for ' + account.name"
                 (click)="$event.stopPropagation()"

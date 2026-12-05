@@ -1,5 +1,5 @@
-import { Component, input } from '@angular/core';
-import type { GroupControls, GroupOption } from '@shared/lib';
+import { Component, input, output } from '@angular/core';
+import type { GroupOption } from '@shared/lib';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 
 import { Pill } from '../pill/pill';
@@ -10,7 +10,9 @@ import { Pill } from '../pill/pill';
   imports: [Pill, HlmDropdownMenuImports],
   templateUrl: './group-menu.html',
 })
-export class GroupMenu {
-  readonly table = input.required<GroupControls>();
-  readonly options = input.required<readonly GroupOption[]>();
+export class GroupMenu<K extends string> {
+  readonly options = input.required<readonly GroupOption<K>[]>();
+  /** The field the rows are grouped by; `null` for none. */
+  readonly value = input.required<K | null>();
+  readonly valueChange = output<K | null>();
 }

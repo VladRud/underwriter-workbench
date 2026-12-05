@@ -101,7 +101,7 @@ describe('AccountsTableStore', () => {
     const { harness, store, http, urlBecomes } = await setup('/dashboard?acc-sort=name');
     http.expectOne((r) => r.url === '/api/accounts').flush([]);
 
-    store.groupBy(AccountGroupField.Status);
+    store.patch({ group: AccountGroupField.Status });
     TestBed.tick();
     const req = http.expectOne((r) => r.url === '/api/accounts');
     expect(req.request.urlWithParams).toBe(
@@ -112,7 +112,7 @@ describe('AccountsTableStore', () => {
       { id: 2, status: 'Pending' },
     ] as Account[]);
     await harness.fixture.whenStable();
-    expect(store.rowGroups().map((group) => group.name)).toEqual(['Active', 'Pending']);
+    expect(store.rowGroups().map((group) => group.label)).toEqual(['Active', 'Pending']);
     await urlBecomes('/dashboard?acc-sort=name&acc-group=status');
   });
 

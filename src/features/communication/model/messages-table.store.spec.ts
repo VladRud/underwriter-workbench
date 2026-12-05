@@ -64,10 +64,7 @@ describe('MessagesTableStore', () => {
 
   it('groups by status under the badge labels', async () => {
     const { store } = await setup();
-    store.groupBy(store.groupMenu[0].key); // Status
-    expect(store.rowGroups().map((group) => store.groupLabel(group.name ?? ''))).toEqual([
-      'NEW',
-      'Responded',
-    ]);
+    store.patch({ group: store.groupMenu[0].key }); // Status
+    expect(store.rowGroups().map((group) => group.label)).toEqual(['NEW', 'Responded']);
   });
 });

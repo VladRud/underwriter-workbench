@@ -12,6 +12,7 @@ import { SortOrder } from '@shared/api';
 import {
   type FilterSection,
   type GroupOption,
+  groupRows,
   type ListKey,
   listOf,
   oneOf,
@@ -57,7 +58,11 @@ export class AccountsTableStore extends TableState<
 
   /** The page's accounts in their groups (the server sends them sorted by the group first). */
   readonly rowGroups = computed(() =>
-    this.inGroups(this.accounts.hasValue() ? this.accounts.value() : []),
+    groupRows(
+      this.accounts.hasValue() ? this.accounts.value() : [],
+      this.state().group,
+      this.groupMenu,
+    ),
   );
 
   constructor() {

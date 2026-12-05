@@ -15,7 +15,11 @@
           (input)="table.patch({ text: search.value })"
         />
         <app-filter-menu [table]="table" [sections]="table.filterMenu()" />
-        <app-group-menu [table]="table" [options]="table.groupMenu" />
+        <app-group-menu
+          [options]="table.groupMenu"
+          [value]="table.state().group"
+          (valueChange)="table.patch({ group: $event })"
+        />
         <!-- The form is a child route: a viewer who follows the link lands on /forbidden. -->
         <a appPill active size="toolbar" routerLink="policies/new" scroll="manual" class="ms-auto">
           + Add policy
@@ -45,11 +49,11 @@
                   <th hlmTh><span class="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              @for (group of table.rowGroups(); track group.name) {
+              @for (group of table.rowGroups(); track group.value) {
                 <tbody hlmTBody>
-                  @if (group.name !== null) {
+                  @if (group.label !== null) {
                     <tr hlmTr>
-                      <th hlmTh scope="rowgroup" colspan="12">{{ group.name }}</th>
+                      <th hlmTh scope="rowgroup" [attr.colspan]="columnCount">{{ group.label }}</th>
                     </tr>
                   }
                   @for (policy of group.rows; track policy.id) {

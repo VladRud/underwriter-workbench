@@ -20,7 +20,11 @@
 >
   Sort
 </button>
-<app-group-menu [table]="store" [options]="store.groupMenu" />
+<app-group-menu
+  [options]="store.groupMenu"
+  [value]="store.state().group"
+  (valueChange)="store.patch({ group: $event })"
+/>
 <a
   appPill
   active

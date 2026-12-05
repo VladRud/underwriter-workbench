@@ -3,6 +3,7 @@ import { MESSAGE_STATUS_LABELS, MessageStatus } from '@entities/message';
 import {
   type FilterSection,
   type GroupOption,
+  groupRows,
   type ListKey,
   matchesText,
   TableState,
@@ -49,15 +50,15 @@ export class MessagesTableStore extends TableState<MessageFilters, never, Messag
     },
   ]);
 
-  readonly rowGroups = computed(() => this.inGroups(this.filteredMessages()));
+  /** The Group menu's options; a status heading reads as its badge does. */
   readonly groupMenu: GroupOption<MessageGroupField>[] = [
-    { key: MessageGroupField.Status, label: 'Status' },
+    { key: MessageGroupField.Status, label: 'Status', labels: MESSAGE_STATUS_LABELS },
     { key: MessageGroupField.Sender, label: 'Sender' },
   ];
-  /** A group's heading: a status as its badge shows it, a sender as it is. */
-  groupLabel(name: string): string {
-    return MESSAGE_STATUS_LABELS[name as MessageStatus] ?? name;
-  }
+  /** The messages shown, in groups when grouped (groups in the order their first messages come). */
+  readonly rowGroups = computed(() =>
+    groupRows(this.filteredMessages(), this.state().group, this.groupMenu),
+  );
 
   constructor() {
     super({ text: '', status: [] }, 'messages');

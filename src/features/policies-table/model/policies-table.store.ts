@@ -3,6 +3,7 @@ import { PolicyStatus, PolicyStore } from '@entities/policy';
 import {
   type FilterSection,
   type GroupOption,
+  groupRows,
   type ListKey,
   matchesText,
   TableState,
@@ -43,12 +44,14 @@ export class PoliciesTableStore extends TableState<PolicyFilters, never, PolicyG
       );
   });
   readonly totals = computed(() => policyTotals(this.filteredPolicies()));
-  readonly rowGroups = computed(() => this.inGroups(this.filteredPolicies()));
-
   readonly groupMenu: GroupOption<PolicyGroupField>[] = [
     { key: PolicyGroupField.Status, label: 'Status' },
     { key: PolicyGroupField.Line, label: 'Line' },
   ];
+  /** The rows shown, in groups when grouped (groups in the order their first rows come). */
+  readonly rowGroups = computed(() =>
+    groupRows(this.filteredPolicies(), this.state().group, this.groupMenu),
+  );
 
   /** The Filter menu's groups. Statuses are a closed set; lines are the ones this account has. */
   readonly filterMenu = computed((): FilterSection<ListKey<PolicyFilters>>[] => [
