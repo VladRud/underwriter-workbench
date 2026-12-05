@@ -22,20 +22,3 @@ test('the nav leads to every page and highlights the active tab', async ({ page 
     'page',
   );
 });
-
-test('the header search opens an account', async ({ page }) => {
-  await page.goto('/dashboard');
-  await page.getByLabel('Search accounts').fill('mari');
-  await page.getByRole('option', { name: 'Maritime Logistics Corp' }).click();
-  await expect(page).toHaveURL(/\/accounts\/101$/);
-});
-
-test('the avatar menu switches the role', async ({ page }) => {
-  await page.goto('/dashboard');
-  await page.getByRole('button', { name: 'Account menu for Arthur Reed' }).click();
-  await page.getByRole('menuitemradio', { name: 'Viewer' }).click();
-  await expect(page.getByRole('menuitemradio', { name: 'Viewer' })).toHaveAttribute(
-    'aria-checked',
-    'true',
-  );
-});

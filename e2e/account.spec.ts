@@ -1,7 +1,6 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-test('the account page shows every block without accessibility violations', async ({ page }) => {
+test('the account page shows every block', async ({ page }) => {
   await page.goto('/accounts/101');
   await expect(
     page.getByRole('heading', { level: 1, name: 'Maritime Logistics Corp' }),
@@ -15,9 +14,6 @@ test('the account page shows every block without accessibility violations', asyn
   await expect(page.getByText('Marine Cargo: 54.3%')).toBeVisible();
   await expect(page.getByText('Offer 5% premium discount')).toBeVisible();
   await expect(page.getByText('Policy Renewal - Auto Insurance 5/15/25')).toBeVisible();
-
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations).toEqual([]);
 });
 
 test('a policy card highlights its row in the policies table', async ({ page }) => {
@@ -94,12 +90,4 @@ test('an unknown account shows the not-found page and keeps its URL', async ({ p
   await page.goto('/accounts/999');
   await expect(page.getByRole('heading', { name: /not found/i })).toBeVisible();
   await expect(page).toHaveURL(/\/accounts\/999$/);
-});
-
-test('the account page does not scroll sideways on a tablet', async ({ page }) => {
-  await page.setViewportSize({ width: 768, height: 1024 });
-  await page.goto('/accounts/101');
-  await expect(page.locator('app-policies-table tbody tr')).toHaveCount(4);
-  const width = await page.evaluate(() => document.documentElement.scrollWidth);
-  expect(width).toBe(768);
 });

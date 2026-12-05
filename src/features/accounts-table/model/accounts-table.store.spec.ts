@@ -4,14 +4,8 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import {
-  type Account,
-  AccountGroupField,
-  AccountSortField,
-  NewAccountStore,
-} from '@entities/account';
+import { type Account, AccountGroupField, NewAccountStore } from '@entities/account';
 import { LookupsStore } from '@entities/lookups';
-import { SortOrder } from '@shared/api';
 
 import { AccountsTableStore } from './accounts-table.store';
 
@@ -19,6 +13,9 @@ import { AccountsTableStore } from './accounts-table.store';
 class Page {}
 
 describe('AccountsTableStore', () => {
+  // No request left unanswered or sent twice.
+  afterEach(() => TestBed.inject(HttpTestingController).verify());
+
   const setup = async (url: string) => {
     TestBed.configureTestingModule({
       providers: [
@@ -85,16 +82,36 @@ describe('AccountsTableStore', () => {
     expect(store.pageCount()).toBe(1);
   });
 
-  it("mirrors the table state in the URL next to the other blocks' params", async () => {
-    const { store, urlBecomes } = await setup('/dashboard?acc-page=2&wq-filter=pending');
+  it('cancels the request still out when a newer one starts', async () => {
+    const { store, http } = await setup('/dashboard');
+    const first = http.expectOne((r) => r.url === '/api/accounts');
 
-    store.patch({ name_like: 'mari' });
-    await urlBecomes('/dashboard?wq-filter=pending&acc-name_like=mari');
+    store.patch({ page: 2 });
+    TestBed.tick();
+    expect(first.cancelled).toBe(true);
+    http.expectOne((r) => r.url === '/api/accounts' && r.params.get('_page') === '2');
+  });
 
-    store.patch({ sort: AccountSortField.Triage, order: SortOrder.Desc });
-    await urlBecomes(
-      '/dashboard?wq-filter=pending&acc-name_like=mari&acc-sort=triage&acc-order=desc',
-    );
+  it('searches once typing stops, not on every keystroke', async () => {
+    vi.useFakeTimers();
+    try {
+      const { store, http } = await setup('/dashboard');
+      http.expectOne((r) => r.url === '/api/accounts').flush([]);
+
+      for (const text of ['m', 'ma', 'mar']) {
+        store.searchText.set(text);
+        await vi.advanceTimersByTimeAsync(100);
+      }
+      TestBed.tick();
+      http.expectNone((r) => r.url === '/api/accounts');
+
+      await vi.advanceTimersByTimeAsync(300);
+      TestBed.tick();
+      const req = http.expectOne((r) => r.url === '/api/accounts');
+      expect(req.request.params.get('name_like')).toBe('mar');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('groups through the server sort and keeps the group in the URL', async () => {

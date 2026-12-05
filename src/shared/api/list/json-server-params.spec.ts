@@ -10,6 +10,7 @@ describe('jsonServerParams', () => {
       _page: 2,
       _limit: 10,
     });
+    expect(jsonServerParams({ order: SortOrder.Desc })).toEqual({});
   });
 
   it('sorts by the group first, then by the sort field', () => {
