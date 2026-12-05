@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { LineChart, MoreLink, type MonthlyChart } from '@shared/ui';
+import { LineChart, type MonthlyChart,MoreLink } from '@shared/ui';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 
 /** A "View …" link and the dialog it opens: one measure of the account's history, month by month. */

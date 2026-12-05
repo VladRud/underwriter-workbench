@@ -20,7 +20,7 @@ import {
   lucideKeyRound,
   lucideUsers,
 } from '@ng-icons/lucide';
-import { Pill } from '@shared/ui';
+import { Pill } from '@shared/ui/pill';
 
 import { NAV_ITEMS } from '../model/nav-items';
 

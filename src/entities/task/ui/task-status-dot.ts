@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
-import { StatusDot, Tone } from '@shared/ui';
+import { StatusDot } from '@shared/ui/status-dot';
+import { Tone } from '@shared/ui/tone';
 
 import { TaskStatus } from '../model/task.model';
 
