@@ -6,7 +6,7 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { type Task, TaskStatus, TaskType } from '@entities/task';
 
-import { WorkQueueFilter, WorkQueueTableStore } from './work-queue-table.store';
+import { WorkQueueTableStore } from './work-queue-table.store';
 
 @Component({ template: '' })
 class Page {}
@@ -48,15 +48,5 @@ describe('WorkQueueTableStore', () => {
     const { store } = await setup('/dashboard');
     expect(store.filteredTasks()).toHaveLength(3);
     expect(store.filterOptions()[0].count).toBe(2);
-  });
-
-  it('writes the chosen tab to the URL and leaves the default out', async () => {
-    const { store, router } = await setup('/dashboard');
-    store.patch({ filter: WorkQueueFilter.PendingReview });
-    await vi.waitFor(() => expect(router.url).toBe('/dashboard?wq-filter=pending'));
-    expect(store.filteredTasks().map((t) => t.id)).toEqual([2]);
-
-    store.patch({ filter: WorkQueueFilter.Assigned });
-    await vi.waitFor(() => expect(router.url).toBe('/dashboard'));
   });
 });

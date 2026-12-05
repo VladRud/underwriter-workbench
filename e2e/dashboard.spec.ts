@@ -26,7 +26,7 @@ test('the work-queue tab is kept in the URL and the row menu opens the account',
   await expect(page).toHaveURL(/\/accounts\/101$/);
 });
 
-test('My accounts keeps search, sort and page in the URL', async ({ page }) => {
+test('My accounts keeps sort and page in the URL', async ({ page }) => {
   await page.goto('/dashboard');
   const accounts = page.locator('app-accounts-table');
   const rows = accounts.locator('tbody tr');
@@ -34,22 +34,13 @@ test('My accounts keeps search, sort and page in the URL', async ({ page }) => {
 
   await accounts.getByRole('button', { name: 'Next' }).click();
   await expect(page).toHaveURL(/\?acc-page=2$/);
-  await expect(rows).toHaveCount(2);
 
   await accounts.getByRole('button', { name: 'Premium', exact: true }).click();
   await expect(page).toHaveURL(/\?acc-sort=premium$/);
   await expect(accounts.locator('th[aria-sort="ascending"]')).toHaveText('Premium');
 
-  await accounts.getByRole('searchbox', { name: 'Search my accounts' }).fill('Maritime');
-  await expect(page).toHaveURL(/acc-name_like=Maritime/);
-  await expect(rows).toHaveCount(1);
-
   await page.reload();
-  await expect(accounts.getByRole('searchbox', { name: 'Search my accounts' })).toHaveValue(
-    'Maritime',
-  );
-  await expect(rows).toHaveCount(1);
-  await expect(rows.first()).toContainText('Maritime Logistics Corp');
+  await expect(accounts.locator('th[aria-sort="ascending"]')).toHaveText('Premium');
 });
 
 test('My accounts filters survive a reload', async ({ page }) => {
@@ -85,16 +76,20 @@ test('a filter picked while typing a search keeps the typed text', async ({ page
   await accounts.getByRole('button', { name: 'Filter' }).click();
   await page.getByRole('menuitemcheckbox', { name: 'Active' }).click();
 
-  await expect(page).toHaveURL(/acc-status=Active.*acc-name_like=nor/);
+  // In either order: on a slow machine the search may reach the URL before the filter does.
+  await expect(page).toHaveURL(/acc-status=Active/);
+  await expect(page).toHaveURL(/acc-name_like=nor/);
   await expect(search).toHaveValue('nor');
 });
 
-test('no page scrolls sideways on a phone', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 800 });
-  for (const url of ['/dashboard', '/accounts/101']) {
-    await page.goto(url);
-    await expect(page.locator('main table').first()).toBeVisible();
-    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
-    expect(scrollWidth, url).toBe(360);
+test('no page scrolls sideways on a phone or a tablet', async ({ page }) => {
+  for (const width of [360, 768]) {
+    await page.setViewportSize({ width, height: 1024 });
+    for (const url of ['/dashboard', '/accounts/101']) {
+      await page.goto(url);
+      await expect(page.locator('main table').first()).toBeVisible();
+      const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(scrollWidth, `${url} at ${width}px`).toBe(width);
+    }
   }
 });

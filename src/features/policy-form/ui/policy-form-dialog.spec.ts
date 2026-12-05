@@ -4,15 +4,31 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { LookupsStore } from '@entities/lookups';
-import { PolicyStore } from '@entities/policy';
+import { PolicyStatus, PolicyStore } from '@entities/policy';
 import { aPolicy } from '@entities/policy/testing';
 
 import { UNIQUE_CHECK_DEBOUNCE } from '../model/policy.schema';
 import { PolicyFormDialog } from './policy-form-dialog';
 
 describe('PolicyFormDialog', () => {
-  const setup = async (policyId: string) => {
-    const items = signal([aPolicy({ id: 1, policyNo: 'PL-2026-0001' })]);
+  // The number check's debounce runs on fake time.
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    TestBed.inject(HttpTestingController).verify();
+  });
+
+  const setup = (policyId: string) => {
+    const items = signal([
+      aPolicy({
+        id: 1,
+        policyNo: 'PL-2026-0001',
+        lob: 'Property',
+        effective: '2026-01-01',
+        expiration: '2027-01-01',
+        premium: 1000,
+      }),
+    ]);
     const store = {
       items,
       // Just what the dialog's loading state reads.
@@ -36,38 +52,54 @@ describe('PolicyFormDialog', () => {
     });
     const fixture = TestBed.createComponent(PolicyFormDialog);
     fixture.componentRef.setInput('policyId', policyId);
-    // Not whenStable: the pending number check keeps the app busy on purpose.
-    fixture.detectChanges();
-    await Promise.resolve();
     fixture.detectChanges();
     // The dialog renders in the overlay container, outside the fixture.
     const dialog = () => document.querySelector<HTMLElement>('[role=dialog]');
+    const save = () => dialog()?.querySelector<HTMLButtonElement>('button[type=submit]');
     const http = TestBed.inject(HttpTestingController);
-    return { fixture, dialog, http };
+    /** Lets the debounce pass; returns the number check that goes out. */
+    const checkGoesOut = async () => {
+      await vi.advanceTimersByTimeAsync(UNIQUE_CHECK_DEBOUNCE);
+      fixture.detectChanges();
+      return http.expectOne((request) => request.url === '/api/policies/check-unique');
+    };
+    const settle = async () => {
+      await vi.runAllTimersAsync();
+      fixture.detectChanges();
+    };
+    return { dialog, save, checkGoesOut, settle, store };
   };
-  const afterDebounce = () =>
-    new Promise((resolve) => setTimeout(resolve, UNIQUE_CHECK_DEBOUNCE + 50));
 
-  it("checks an edited policy's number without counting the policy itself", async () => {
-    const { fixture, http } = await setup('1');
-    await afterDebounce();
-    fixture.detectChanges();
-    const check = http.expectOne((request) => request.url === '/api/policies/check-unique');
+  it('keeps Save off while the edited number is checked, without counting the policy itself', async () => {
+    const { save, checkGoesOut, settle } = setup('1');
+    expect(save()?.disabled).toBe(true);
+
+    const check = await checkGoesOut();
+    expect(save()?.disabled).toBe(true);
     expect(check.request.params.get('policyNo')).toBe('PL-2026-0001');
     expect(check.request.params.get('excludeId')).toBe('1');
+
+    check.flush({ unique: true });
+    await settle();
+    expect(save()?.disabled).toBe(false);
   });
 
-  it('keeps Save off while the number is being checked', async () => {
-    const { fixture, dialog } = await setup('1');
-    const save = () => dialog()?.querySelector<HTMLButtonElement>('button[type=submit]');
-    expect(save()?.disabled).toBe(true);
-    await afterDebounce();
-    fixture.detectChanges();
-    expect(save()?.disabled).toBe(true);
+  it('saves an edit through the store as an update of that policy', async () => {
+    const { save, checkGoesOut, settle, store } = setup('1');
+    (await checkGoesOut()).flush({ unique: true });
+    await settle();
+
+    save()?.click();
+    await settle();
+    expect(store.add).not.toHaveBeenCalled();
+    expect(store.update).toHaveBeenCalledWith(
+      1,
+      expect.objectContaining({ policyNo: 'PL-2026-0001', status: PolicyStatus.Active }),
+    );
   });
 
-  it('says so when the account has no such policy', async () => {
-    const { dialog } = await setup('99');
+  it('says so when the account has no such policy', () => {
+    const { dialog } = setup('99');
     expect(dialog()?.textContent).toContain('This account has no such policy.');
   });
 });

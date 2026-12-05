@@ -34,8 +34,9 @@ describe('errorInterceptor', () => {
   });
 
   afterEach(() => {
-    backend.verify();
+    // Timers first: a failing verify must not leave fake timers to the next spec file.
     vi.useRealTimers();
+    backend.verify();
   });
 
   const fail = (status: number, body: object | null = null) =>

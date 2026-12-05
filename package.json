@@ -9,6 +9,7 @@
     "test": "ng test --watch=false",
     "lint": "ng lint",
     "e2e": "playwright test",
+    "e2e:serve": "ng serve --port 4300 --proxy-config proxy.e2e.conf.json",
     "start:api": "node mock-api/server.js",
     "start:all": "npm run start:api & ng serve",
     "api:reset": "node -e \"require('fs').copyFileSync('mock-api/seed.json','mock-api/db.json')\""

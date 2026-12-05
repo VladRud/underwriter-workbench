@@ -33,16 +33,17 @@ Never cut: query params, the resolver, the guard, the interceptor, the policy fo
 3. `compact-currency.pipe`, `usd.pipe`
 4. `policy-totals`, `exposure-bars`, `group-rows` (sums, weighted loss ratio, shares, groups)
 5. `table-state` / `url-sync` (page reset on patch; URL read at start, written on change, other params kept, own writes not read back)
-6. `policy.schema` (debounce, notUnique, network error → null, excludeId)
-7. `policy-form-dialog` (dateOrder; Save disabled while the number check is pending)
+6. `policy.schema` (debounce, notUnique, network error → null, dateOrder, dates optional while pending)
+7. `policy-form-dialog` (excludeId on edit; Save disabled while the number check is pending; a missing policy)
 8. `error.interceptor` (500 → toast + kind, SKIP_ERROR_TOAST, retry only for GET)
 9. `auth.interceptor` + `role.guard`
 10. `accounts-table.store` (cancellation, search debounce, statuses, X-Total-Count, group, reload after create)
 11. `policy.store` (optimistic add → 500 → rollback; totals)
 12. `work-queue-table.store` (filter from the URL, counts per filter)
+13. Dialog routes: `routeDialogCloser` (parent of a multi-segment path, query kept), `delete-policy-dialog`, `create-account-dialog` (toast and close; stays open on a refusal; no navigation after the user left)
 
-E2E happy path:
-- search "Maritime", then check that `acc-name_like=` is in the URL;
+E2E happy path (`e2e/happy-path.spec.ts`; the other specs cover edit, delete, rollback, reply, viewer, new account, groups):
+- search "Bright Path" (account 112, which no other spec counts), then check that `acc-name_like=` is in the URL;
 - reload and check that the filter is kept;
 - open the account and add a policy with a duplicate number, then check the inline error;
 - fix the number and save, then check the new row and the TOTAL;

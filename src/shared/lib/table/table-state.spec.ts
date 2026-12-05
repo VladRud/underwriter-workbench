@@ -38,6 +38,10 @@ describe('TableState', () => {
     table.patch({ page: 2 });
     table.patch({ sort: 'name', order: SortOrder.Desc });
     expect(table.state()).toMatchObject({ sort: 'name', order: SortOrder.Desc, page: 1 });
+
+    table.patch({ page: 2 });
+    table.patch({ group: 'kind' });
+    expect(table.state()).toMatchObject({ group: 'kind', page: 1 });
   });
 
   it('counts pages from the row count and keeps the last count while it is unknown', () => {
@@ -61,35 +65,24 @@ describe('TableState', () => {
     expect(table.state().tags).toEqual(['b']);
   });
 
-  it('knows when a filter is on, the search included, and clears the given filters or all of them', () => {
+  it('knows when the given filters or any are on, and clears the given ones or all', () => {
     const table = new Table();
     expect(table.filtersOn()).toBe(false);
 
     table.patch({ search: 'mari' });
-    expect(table.filtersOn()).toBe(true);
     table.toggle('tags', 'a');
     expect(table.isOn('tags', 'a')).toBe(true);
+    expect(table.filtersOn(['tags'])).toBe(true);
 
     table.patch({ sort: 'name' });
     table.clearFilters(['tags']);
     expect(table.state()).toMatchObject({ search: 'mari', tags: [] });
+    expect(table.filtersOn(['tags'])).toBe(false);
+    expect(table.filtersOn(['search'])).toBe(true);
 
     table.clearFilters();
     expect(table.state()).toMatchObject({ search: '', tags: [], sort: 'name', page: 1 });
     expect(table.filtersOn()).toBe(false);
-  });
-
-  it('tells whether the given filters are on, apart from the others', () => {
-    const table = new Table();
-    table.patch({ search: 'mari' });
-    expect(table.filtersOn()).toBe(true);
-    expect(table.filtersOn(['tags'])).toBe(false);
-
-    table.toggle('tags', 'a');
-    expect(table.filtersOn(['tags'])).toBe(true);
-    table.clearFilters(['tags']);
-    expect(table.filtersOn(['tags'])).toBe(false);
-    expect(table.filtersOn(['search'])).toBe(true);
   });
 
   it('says whether nothing matches the filters or there is nothing at all', () => {
@@ -97,12 +90,5 @@ describe('TableState', () => {
     expect(table.emptyText()).toBe('No items yet.');
     table.toggle('tags', 'a');
     expect(table.emptyText()).toBe('No items match the filters.');
-  });
-
-  it('goes back to page 1 when the grouping changes', () => {
-    const table = new Table();
-    table.patch({ page: 2 });
-    table.patch({ group: 'kind' });
-    expect(table.state()).toMatchObject({ group: 'kind', page: 1 });
   });
 });

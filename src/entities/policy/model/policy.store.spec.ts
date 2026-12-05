@@ -8,6 +8,9 @@ import { type PolicyDraft, PolicyStatus } from './policy.model';
 import { PolicyStore } from './policy.store';
 
 describe('PolicyStore', () => {
+  // No request left unanswered or sent twice.
+  afterEach(() => TestBed.inject(HttpTestingController).verify());
+
   const setup = () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],

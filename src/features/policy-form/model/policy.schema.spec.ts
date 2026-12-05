@@ -1,14 +1,22 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ApplicationRef, Injector, signal } from '@angular/core';
+import { Injector, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { form } from '@angular/forms/signals';
 import { PolicyStatus } from '@entities/policy';
 
-import { policyFormValue, policySchema, UNIQUE_CHECK_DEBOUNCE } from './policy.schema';
+import {
+  policyFormValue,
+  policySchema,
+  toPolicyDraft,
+  UNIQUE_CHECK_DEBOUNCE,
+} from './policy.schema';
 
 describe('policySchema', () => {
+  // The number check's debounce runs on fake time.
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
   const setup = (changes: Partial<ReturnType<typeof policyFormValue>> = {}) => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
@@ -32,11 +40,15 @@ describe('policySchema', () => {
     const http = TestBed.inject(HttpTestingController);
     /** Lets the debounce pass and the check request go out. */
     const checkGoesOut = async () => {
-      await new Promise((resolve) => setTimeout(resolve, UNIQUE_CHECK_DEBOUNCE + 50));
+      await vi.advanceTimersByTimeAsync(UNIQUE_CHECK_DEBOUNCE);
       TestBed.tick();
       return http.expectOne((request) => request.url === '/api/policies/check-unique');
     };
-    const settle = () => TestBed.inject(ApplicationRef).whenStable();
+    // Not whenStable: it waits on timers, and the timers here are fake.
+    const settle = async () => {
+      await vi.runAllTimersAsync();
+      TestBed.tick();
+    };
     return { value, policyForm, checkGoesOut, settle };
   };
 
@@ -57,7 +69,7 @@ describe('policySchema', () => {
 
   it('lets the number through when the check itself fails', async () => {
     const { policyForm, checkGoesOut, settle } = setup();
-    (await checkGoesOut()).flush(null, new HttpErrorResponse({ status: 0 }));
+    (await checkGoesOut()).error(new ProgressEvent('error'));
     await settle();
     expect(policyForm.policyNo().errors()).toEqual([]);
     expect(policyForm.policyNo().pending()).toBe(false);
@@ -81,5 +93,26 @@ describe('policySchema', () => {
 
     value.update((v) => ({ ...v, premium: null }));
     expect(kinds(policyForm.premium().errors())).toEqual(['required']);
+  });
+
+  it('saves the number trimmed, empty dates as null and empty money as 0', () => {
+    const draft = toPolicyDraft({
+      ...policyFormValue(),
+      policyNo: ' PL-2026-1234 ',
+      lob: 'Property',
+      status: PolicyStatus.Pending,
+      premium: 1000,
+      expiringPremium: null,
+      renewalTech: null,
+    });
+    expect(draft).toMatchObject({
+      policyNo: 'PL-2026-1234',
+      effective: null,
+      expiration: null,
+      premium: 1000,
+      expiringPremium: 0,
+      renewalTech: 0,
+      lossRatio: null,
+    });
   });
 });
