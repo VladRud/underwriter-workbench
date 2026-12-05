@@ -1,5 +1,22 @@
 <ng-icon
+  class="[grid-area:1/1]"
   [size]="size()"
   [name]="done() ? 'lucideCircleCheck' : 'lucideCircleDashed'"
   [class]="done() ? 'text-success' : 'text-muted-foreground'"
 />
+@if (!done()) {
+  <!-- Not done: the same check, grey, inside the dashed circle (as the last step on the mockup). -->
+  <svg
+    class="[grid-area:1/1] text-muted-foreground"
+    [style.width]="size()"
+    [style.height]="size()"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="m9 12 2 2 4-4" />
+  </svg>
+}

@@ -8,7 +8,7 @@ import {
   withInMemoryScrolling,
 } from '@angular/router';
 import { authInterceptor } from '@entities/session';
-import { errorInterceptor } from '@shared/api';
+import { cacheInterceptor, errorInterceptor } from '@shared/api';
 import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 
 import { routes } from './app.routes';
@@ -25,7 +25,8 @@ export const appConfig: ApplicationConfig = {
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' }),
     ),
     { provide: TitleStrategy, useClass: AppTitleStrategy },
-    provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
+    // The cache comes first: a reused answer skips the others, and a shared request shows its error toast once.
+    provideHttpClient(withInterceptors([cacheInterceptor, authInterceptor, errorInterceptor])),
     provideSpartanHlm(),
   ],
 };

@@ -1,5 +1,5 @@
 <div hlmTableContainer class="max-h-[36rem] overflow-y-auto">
-  <table hlmTable>
+  <table hlmTable appRovingRows>
     <thead hlmTHead sticky>
       <tr hlmTr>
         @for (column of columns; track column.label) {
@@ -35,13 +35,12 @@
         }
         @for (account of group.rows; track account.id) {
           <tr
-            #row
+            #row="appRovingRow"
             hlmTr
+            appRovingRow
             interactive
-            [tabIndex]="account.id === activeId() ? 0 : -1"
-            (focus)="activeId.set(account.id)"
             (click)="open(account)"
-            (keydown)="onRowKeydown($event, account)"
+            (rowEnter)="open(account)"
           >
             <td hlmTd>
               <div>{{ account.name }}</div>
@@ -74,7 +73,7 @@
                 variant="ring"
                 size="icon"
                 align="end"
-                [tabIndex]="account.id === activeId() ? 0 : -1"
+                [tabIndex]="row.active() ? 0 : -1"
                 [hlmDropdownMenuTrigger]="menu"
                 [attr.aria-label]="'Actions for ' + account.name"
                 (click)="$event.stopPropagation()"

@@ -91,3 +91,18 @@ test('an unknown account shows the not-found page and keeps its URL', async ({ p
   await expect(page.getByRole('heading', { name: /not found/i })).toBeVisible();
   await expect(page).toHaveURL(/\/accounts\/999$/);
 });
+
+test('the policies rows move with the arrow keys', async ({ page }) => {
+  await page.goto('/accounts/101');
+  const rows = page.locator('app-policies-table tbody tr');
+  await expect(rows).toHaveCount(4);
+
+  await rows.first().focus();
+  await page.keyboard.press('End');
+  await expect(rows.last()).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(rows.nth(2)).toBeFocused();
+  // The row's ⋮ is in the tab order only on the active row.
+  await page.keyboard.press('Tab');
+  await expect(rows.nth(2).getByRole('button', { name: /^Actions for policy/ })).toBeFocused();
+});

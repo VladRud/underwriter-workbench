@@ -21,9 +21,15 @@ export class HlmTableContainer {
   host: { 'data-slot': 'table' },
 })
 export class HlmTable {
+  /** Theme: `lg` body rows are 67px, as the policies table on the mockup (the dashboard tables' rows are 62px). */
+  public readonly size = input<'default' | 'lg'>('default');
+
   constructor() {
     // Theme: table text is 16px on the mockups.
-    classes(() => 'w-full caption-bottom text-base');
+    classes(() => [
+      'w-full caption-bottom text-base',
+      this.size() === 'lg' && '[&_tbody_td]:pt-2.25 [&_tbody_td]:pb-2.75',
+    ]);
   }
 }
 
@@ -70,9 +76,15 @@ export class HlmTBody {
   host: { 'data-slot': 'table-footer' },
 })
 export class HlmTFoot {
+  /** Theme: stays at the bottom while the table scrolls inside its container (filled with the card colour, so rows pass under it). */
+  public readonly sticky = input(false, { transform: booleanAttribute });
+
   constructor() {
     // Theme: the TOTAL row has no fill on the mockup.
-    classes(() => 'border-t font-medium [&>tr]:last:border-b-0');
+    classes(() => [
+      'border-t font-medium [&>tr]:last:border-b-0',
+      this.sticky() && 'bg-card sticky bottom-0 z-10',
+    ]);
   }
 }
 
@@ -91,8 +103,9 @@ export class HlmTr {
 
   constructor() {
     classes(() => [
-      // Theme: zebra rows with a 2px line between them, as measured on the mockups; a row being saved (aria-busy) is dimmed.
-      'even:bg-table-stripe hover:bg-accent/60 focus-visible:bg-accent data-[state=selected]:bg-accent border-b-2 border-table-divider transition-colors has-aria-expanded:bg-accent/60 aria-busy:opacity-60',
+      // Theme: zebra rows with a 2px line between them, as measured on the mockups; a row being saved (aria-busy) is dimmed;
+      // the row with keyboard focus is outlined, not only lighter.
+      'even:bg-table-stripe hover:bg-accent/60 focus-visible:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring data-[state=selected]:bg-accent border-b-2 border-table-divider transition-colors has-aria-expanded:bg-accent/60 aria-busy:opacity-60',
       this.interactive() && 'cursor-pointer',
     ]);
   }

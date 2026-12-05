@@ -33,7 +33,8 @@ const badgeVariants = cva(
         default: '',
         lg: 'h-7 px-3 text-base',
         // The Overall Score pill (39px).
-        xl: 'h-10 px-3 text-base',
+        // Theme: the Overall Score pill, 40 tall; 14px sides (the mockup's 16 would wrap it under the figure).
+        xl: 'h-10 px-3.5 text-base',
       },
     },
     defaultVariants: {

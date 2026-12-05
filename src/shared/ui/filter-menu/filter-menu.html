@@ -10,7 +10,8 @@
 </button>
 
 <ng-template #filterMenu>
-  <hlm-dropdown-menu class="max-h-96 overflow-y-auto">
+  <!-- scroll-pt: the first item gets focus on open; this keeps the section label above it in view. -->
+  <hlm-dropdown-menu class="max-h-96 scroll-pt-10 overflow-y-auto">
     @for (section of sections(); track section.key; let first = $first) {
       @if (!first) {
         <hlm-dropdown-menu-separator />

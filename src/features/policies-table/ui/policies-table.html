@@ -32,9 +32,10 @@
         [emptyText]="store.emptyText()"
       >
         <ng-template>
-          <div hlmTableContainer>
-            <table hlmTable>
-              <thead hlmTHead>
+          <!-- A long list scrolls inside the card between a header and a TOTAL that stay put. Enter on a row selects it, as its card does. -->
+          <div hlmTableContainer class="max-h-[36rem] overflow-y-auto">
+            <table hlmTable size="lg" appRovingRows>
+              <thead hlmTHead sticky>
                 <tr hlmTr>
                   @for (column of columns; track column) {
                     <th hlmTh>{{ column }}</th>
@@ -54,13 +55,14 @@
                   @for (policy of group.rows; track policy.id) {
                     @let pending = policyStore.isPending(policy.id);
                     <tr
-                      #row
+                      #row="appRovingRow"
                       hlmTr
-                      tabindex="-1"
+                      appRovingRow
                       [attr.aria-busy]="pending || null"
                       [attr.data-policy-id]="policy.id"
                       [attr.data-state]="policy.id === policyStore.selectedId() ? 'selected' : null"
                       [attr.aria-current]="policy.id === policyStore.selectedId() ? 'true' : null"
+                      (rowEnter)="policyStore.select(policy.id)"
                     >
                       <td hlmTd>
                         <div class="flex items-center gap-2">
@@ -104,6 +106,7 @@
                           variant="ring"
                           size="icon"
                           align="end"
+                          [tabIndex]="row.active() ? 0 : -1"
                           [hlmDropdownMenuTrigger]="menu"
                           [attr.aria-label]="'Actions for policy ' + policy.policyNo"
                         >
@@ -137,7 +140,7 @@
                 </tbody>
               }
               @let total = store.totals();
-              <tfoot hlmTFoot>
+              <tfoot hlmTFoot sticky>
                 <tr hlmTr>
                   <td hlmTd role="rowheader" colspan="4" align="end">TOTAL ({{ total.count }})</td>
                   <td hlmTd>{{ total.expiringTech | usd }}</td>

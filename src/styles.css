@@ -85,6 +85,8 @@
   /* Table rows, as measured on the mockups: the zebra stripe and the 2px line between rows. */
   --table-stripe: #232838;
   --table-divider: #293245;
+  /* The red zone of the Portfolio Goals gauges, brighter than the badge red on the mockup. */
+  --gauge-danger: #cc0101;
   --input: #313b54;
   --ring: #3b82f6;
 }
@@ -99,6 +101,7 @@
   --color-brand: var(--brand);
   --color-table-stripe: var(--table-stripe);
   --color-table-divider: var(--table-divider);
+  --color-gauge-danger: var(--gauge-danger);
 }
 
 /*
@@ -114,6 +117,9 @@
  * Raw scale classes appear only inside our own shared components (shared/ui).
  */
 @theme {
+  /* 10px: the gauge and progress captions in Portfolio Goals (used only inside those shared components). */
+  --text-2xs: 0.625rem;
+  --text-2xs--line-height: 0.875rem;
   --text-3xl: 2rem;
   --text-3xl--line-height: 2.5rem;
   --text-5xl: 3.5rem;
@@ -203,6 +209,15 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+  /* Tailwind v4 leaves buttons with the arrow cursor; here everything clickable shows the hand, and a button that is
+     off but still focusable (aria-disabled: viewer actions, with a tooltip saying why) shows "not allowed". */
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+  button[aria-disabled='true'] {
+    cursor: not-allowed;
   }
   body {
     @apply bg-background text-foreground;

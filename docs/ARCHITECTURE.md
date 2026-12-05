@@ -156,7 +156,7 @@ While a request is out the item is pending (`isPending(id)`), which the UI shows
 | Rubric item | Our solution |
 |---|---|
 | cancellation / `switchMap` | `httpResource` cancels the previous request when its params change |
-| caching / `shareReplay` | one resource in a store that every consumer reads (`LookupsStore`); route-scoped stores |
+| caching / `shareReplay` | `cacheInterceptor`: a GET in flight is shared (`shareReplay`, `refCount` keeps cancellation) and its answer reused for 60 s, so going back to a page needs no request; any write clears it, a failed answer is never kept. Plus one resource per store that every consumer reads (`LookupsStore`) |
 | debounce | `debounced()`, `validateHttp({ debounce })` |
 | error paths | `catchError` and `retry` in `error.interceptor` |
 | no memory leaks | no `.subscribe()` in feature code; resources are tied to injectors |

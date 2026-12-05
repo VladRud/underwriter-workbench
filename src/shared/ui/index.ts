@@ -11,6 +11,7 @@ export { MoreLink } from './more-link/more-link';
 export { Pager } from './pager/pager';
 export { Pill } from './pill/pill';
 export { RankedBarList } from './ranked-bar-list/ranked-bar-list';
+export { RovingRow, RovingRows } from './roving-rows/roving-rows';
 export { Section } from './section/section';
 export { StatusDot } from './status-dot/status-dot';
 export { Stepper } from './stepper/stepper';

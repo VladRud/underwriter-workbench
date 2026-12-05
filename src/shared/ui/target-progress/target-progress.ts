@@ -9,7 +9,7 @@ import { HlmProgressImports } from '@spartan-ng/helm/progress';
   selector: 'app-target-progress',
   imports: [HlmProgressImports],
   templateUrl: './target-progress.html',
-  host: { class: 'flex items-start gap-3' },
+  host: { class: 'flex items-start gap-1' },
 })
 export class TargetProgress {
   readonly value = input.required<number>();

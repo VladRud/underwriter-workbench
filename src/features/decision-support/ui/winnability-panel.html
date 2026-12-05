@@ -1,16 +1,24 @@
 <h3 class="display-title">Winnability</h3>
-<div class="grid gap-x-2 gap-y-6 md:grid-cols-[1fr_1fr_1.3fr]">
-  <div hlmCard variant="panel">
+<!-- The three top panels are 151px on the mockup: a little less padding than a default panel.
+     Side by side only when the panel itself is wide enough (a container query): beside the tab list at 1024 it is not. -->
+<div class="grid gap-x-2 gap-y-6 @3xl:grid-cols-[1fr_1fr_1.3fr]">
+  <div hlmCard variant="panel" class="pt-5.5 pb-2.5">
     <div hlmCardHeader>
       <h4 hlmCardTitle weight="light">Overall Score</h4>
     </div>
-    <div hlmCardContent>
+    <div hlmCardContent class="pt-1.5">
       <app-metric [value]="account().winnability + '%'">
-        <app-winnability-badge metricAside size="xl" [score]="account().winnability" />
+        <!-- 4px under the top of the figure's line, as on the mockup (not on its baseline). -->
+        <app-winnability-badge
+          metricAside
+          size="xl"
+          class="mt-1 self-start"
+          [score]="account().winnability"
+        />
       </app-metric>
     </div>
   </div>
-  <div hlmCard variant="panel">
+  <div hlmCard variant="panel" class="pt-5.5 pb-2.5">
     <div hlmCardHeader>
       <h4 hlmCardTitle weight="light">Historical trend</h4>
     </div>
@@ -18,7 +26,7 @@
       <app-line-chart [points]="trend().points" [label]="trend().label" />
     </div>
   </div>
-  <div hlmCard variant="panel">
+  <div hlmCard variant="panel" class="pt-5.5 pb-2.5">
     <div hlmCardHeader>
       <h4 hlmCardTitle weight="light">Position</h4>
     </div>

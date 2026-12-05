@@ -8,7 +8,11 @@ import { lucideCircleCheck, lucideCircleDashed } from '@ng-icons/lucide';
   imports: [NgIcon],
   providers: [provideIcons({ lucideCircleCheck, lucideCircleDashed })],
   templateUrl: './check-mark.html',
-  host: { class: 'inline-flex', 'aria-hidden': 'true' },
+  // The strokes stay 2px at any size, as on the mockup (lucide would scale them with the icon).
+  host: {
+    class: 'inline-grid [&_svg_*]:[vector-effect:non-scaling-stroke]',
+    'aria-hidden': 'true',
+  },
 })
 export class CheckMark {
   readonly done = input.required<boolean>();
