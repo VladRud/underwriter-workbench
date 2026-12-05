@@ -2,7 +2,7 @@
 
 The scope comes from two sources: what the assignment requires (marked **[req]**) and what the mockups show (marked **[mock]**). Anything in neither is out of scope. When a mockup element has no described behaviour, we pick the smallest sensible one. Links to screens the assignment doesn't include lead to the `coming-soon` page.
 
-The viewer role sees everything, but write actions are disabled: Apply and Reply with a tooltip that says why, the menu items Delete and Mark as completed with "(underwriters only)". The form routes are guarded, so a viewer who follows Add policy, Edit or "+ New" lands on `/forbidden`.
+The viewer role sees everything, but write actions are disabled: Apply and Reply with a tooltip that says why, the menu item Mark as completed with "(underwriters only)". The dialog routes are guarded, so a viewer who follows Add policy, Edit, Delete or "+ New" lands on `/forbidden`.
 
 ## Shell (every page)
 
@@ -24,7 +24,7 @@ The viewer role sees everything, but write actions are disabled: Apply and Reply
 - Filter pills Assigned to me / Pending Review / Referrals (one on at a time, `aria-pressed`), each with a count; the chosen one is kept in `?wq-filter=`. All tasks load at once and are filtered in memory.
   - Assigned shows all items, Pending Review filters by status, Referrals filters by type.
   - The Assigned count is the number of open items (not Completed), the same number as in the header.
-- The row ⋮ menu has Open account and Mark as completed (optimistic).
+- The row ⋮ menu has Open account and Mark as completed (optimistic; the row is dimmed with a spinner until it saves).
 
 ### portfolio-goals [req]
 
@@ -85,14 +85,14 @@ The viewer role sees everything, but write actions are disabled: Apply and Reply
 
 - The left menu: the open Decision Support group is a set of vertical tabs with keyboard support (Winnability and three more); Risk Assessment and Documents and Compliance are collapsed group titles. The counts are static. Only Winnability has content; the other tabs show a placeholder.
 - Winnability shows the overall score, a trend line chart, the position against market and competitor, and the factors that raise or lower it (strongest first; bar widths relative to the strongest factor).
-- AI Recommendations: Apply sets the status to applied and the button to "Applied". Optimistic with rollback.
+- AI Recommendations: Apply sets the status to applied and the button to "Applied". Optimistic with rollback; while it saves the button shows a spinner and "Applying…".
 
 ### communication [req + mock]
 
 - Message cards with NEW / Responded badges, sender, date and body.
 - Search (subject, sender, body) and a Filter menu (status) run on the client, through `TableState`; the empty state says when nothing matches. They are not in the URL. Group by status or sender puts a heading over each group.
 - "N attachments" opens a popover with the file list; there is no download.
-- Reply: an inline Signal Form (body required, 1–2000 characters, with a counter; Ctrl+Enter sends, Esc closes). It sends `PATCH replies + status responded`, optimistically: the form closes, the badge says Responded, and both go back if the server refuses.
+- Reply: an inline Signal Form (body required, 1–2000 characters, with a counter; Ctrl+Enter sends, Esc closes). It sends `PATCH replies + status responded`, optimistically: the form closes, the badge says Responded, Reply shows a spinner and "Sending…" until the server answers, and both go back if it refuses.
 
 ### policies-table [req + mock]
 
@@ -100,7 +100,7 @@ The viewer role sees everything, but write actions are disabled: Apply and Reply
 - The loss ratio badge is coloured against the account's target, as in My accounts.
 - Search (policy number, line) and a Filter menu (status, line) run on the client, through `TableState`; TOTAL counts only the rows shown. Selecting a card whose policy the filters hide clears them. They are not in the URL. Group by status or line puts a heading row over each group.
 - The "+ Add policy" button [req; no button on the mockup] links to `policies/new`.
-- ⋮ menu: Edit (links to `policies/:id/edit`) and Delete (a confirmation dialog, then optimistic). A row being saved is dimmed and shows a spinner instead of ⋮.
+- ⋮ menu: Edit (links to `policies/:id/edit`) and Delete (links to `policies/:id/delete`, a confirmation dialog that closes and leaves the row with its loader until the server confirms, then it goes). A row being saved (added, edited, deleted) is dimmed, shows a spinner next to its status, and its ⋮ menu says "Saving…".
 
 ### policy-form (child routes, `roleGuard('underwriter')`) [req]
 

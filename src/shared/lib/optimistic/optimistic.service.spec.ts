@@ -32,12 +32,16 @@ function listResource(items: Item[]) {
 }
 
 describe('OptimisticService', () => {
+  const service = () => {
+    TestBed.configureTestingModule({ providers: [OptimisticService] });
+    return TestBed.inject(OptimisticService);
+  };
   const rename = (items: Item[]) => items.map((item) => ({ ...item, name: 'B' }));
 
   it('shows the change at once and lets the server answer settle it', async () => {
     const list = listResource([{ id: -1, name: 'a' }]);
     const server = new Subject<Item>();
-    const saved = TestBed.inject(OptimisticService).update(list, rename, server, (items, item) =>
+    const saved = service().update(list, -1, rename, server, (items, item) =>
       items.map((current) => (current.id === -1 ? item : current)),
     );
     expect(list.value()).toEqual([{ id: -1, name: 'B' }]);
@@ -47,10 +51,23 @@ describe('OptimisticService', () => {
     expect(list.value()).toEqual([{ id: 7, name: 'B' }]);
   });
 
+  it('marks the item as being saved until the server answers', async () => {
+    const optimistic = service();
+    const list = listResource([{ id: 1, name: 'a' }]);
+    const server = new Subject<Item>();
+    const saved = optimistic.patch(list, 1, { name: 'B' }, server);
+    expect(optimistic.isPending(1)).toBe(true);
+    expect(optimistic.isPending(2)).toBe(false);
+
+    server.next({ id: 1, name: 'B' });
+    await saved;
+    expect(optimistic.isPending(1)).toBe(false);
+  });
+
   it('puts the list back when the server refuses', async () => {
     const list = listResource([{ id: 1, name: 'a' }]);
     const server = new Subject<Item>();
-    const saved = TestBed.inject(OptimisticService).update(list, rename, server);
+    const saved = service().update(list, 1, rename, server);
 
     server.error(new Error('500'));
     expect(await saved).toBe(false);
@@ -60,7 +77,7 @@ describe('OptimisticService', () => {
   it('leaves a list that loaded anew meanwhile alone (another account)', async () => {
     const list = listResource([{ id: 1, name: 'a' }]);
     const server = new Subject<Item>();
-    const saved = TestBed.inject(OptimisticService).update(list, rename, server);
+    const saved = service().update(list, 1, rename, server);
 
     list.load([{ id: 5, name: 'other' }]);
     server.error(new Error('500'));

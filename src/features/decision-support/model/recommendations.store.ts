@@ -11,6 +11,11 @@ export class RecommendationsStore {
   /** The request, for the block's loading and error states. */
   readonly recommendations = this.api.list(inject(AccountStore).id);
 
+  /** Whether the recommendation is being applied. */
+  isPending(id: number): boolean {
+    return this.optimistic.isPending(id);
+  }
+
   /** Shows it applied at once; takes it back if the server refuses. */
   apply(id: number): Promise<boolean> {
     const changes = { status: RecommendationStatus.Applied };

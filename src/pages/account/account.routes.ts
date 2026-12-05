@@ -9,7 +9,7 @@ const underwriterOnly = [roleGuard(Role.Underwriter)];
 
 /**
  * Lazy, so the resolver and the account blocks stay out of the initial bundle.
- * The policy form is a pair of child routes: the dialog opens over the page and shares its stores.
+ * The policy dialogs (add, edit, delete) are child routes: each opens over the page and shares its stores.
  */
 export const ACCOUNT_ROUTES: Routes = [
   {
@@ -22,6 +22,12 @@ export const ACCOUNT_ROUTES: Routes = [
         title: 'Add policy',
         canActivate: underwriterOnly,
         loadComponent: policyForm,
+      },
+      {
+        path: 'policies/:policyId/delete',
+        title: 'Delete policy',
+        canActivate: underwriterOnly,
+        loadComponent: () => import('@features/policies-table').then((m) => m.DeletePolicyDialog),
       },
       {
         path: 'policies/:policyId/edit',

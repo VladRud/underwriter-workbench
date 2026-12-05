@@ -14,6 +14,7 @@
         <ul class="flex flex-col gap-6">
           @for (item of store.recommendations.value(); track item.id) {
             @let applied = item.status === Status.Applied;
+            @let saving = store.isPending(item.id);
             <li class="flex flex-wrap items-center justify-between gap-4 pe-5">
               <div class="flex max-w-3xl flex-col gap-1">
                 <p class="body-text">{{ item.title }}</p>
@@ -27,10 +28,18 @@
                   class="min-w-44"
                   [disabled]="!canEdit()"
                   [attr.aria-disabled]="applied || null"
-                  [attr.aria-label]="(applied ? 'Applied: ' : 'Apply: ') + item.title"
+                  [attr.aria-busy]="saving || null"
+                  [attr.aria-label]="
+                    (saving ? 'Applying: ' : applied ? 'Applied: ' : 'Apply: ') + item.title
+                  "
                   (click)="applied || store.apply(item.id)"
                 >
-                  {{ applied ? 'Applied' : 'Apply' }}
+                  @if (saving) {
+                    <hlm-spinner aria-hidden="true" />
+                    Applying…
+                  } @else {
+                    {{ applied ? 'Applied' : 'Apply' }}
+                  }
                 </button>
               </app-viewer-lock>
             </li>

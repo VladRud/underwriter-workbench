@@ -9,6 +9,7 @@ import {
 } from '@angular/router';
 import { authInterceptor } from '@entities/session';
 import { errorInterceptor } from '@shared/api';
+import { OptimisticService } from '@shared/lib';
 import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 
 import { routes } from './app.routes';
@@ -27,5 +28,7 @@ export const appConfig: ApplicationConfig = {
     { provide: TitleStrategy, useClass: AppTitleStrategy },
     provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
     provideSpartanHlm(),
+    // The saving state of the root TaskStore; every block or page that writes provides its own instance.
+    OptimisticService,
   ],
 };

@@ -14,7 +14,7 @@
     </thead>
     <tbody hlmTBody>
       @for (task of store.filteredTasks(); track task.id) {
-        <tr hlmTr>
+        <tr hlmTr [attr.aria-busy]="taskStore.isPending(task.id) || null">
           <td hlmTd>
             <div class="flex items-center gap-2">
               <hlm-avatar>
@@ -31,7 +31,13 @@
           </td>
           <td hlmTd>{{ task.type }}</td>
           <td hlmTd>
-            <app-task-status-dot [status]="task.status" />
+            <div class="flex items-center gap-2">
+              <app-task-status-dot [status]="task.status" />
+              @if (taskStore.isPending(task.id)) {
+                <hlm-spinner aria-hidden="true" />
+                <span class="sr-only">Saving…</span>
+              }
+            </div>
           </td>
           <td hlmTd>{{ task.createdAt | date: 'MM/dd/yyyy' }}</td>
           <td hlmTd>
@@ -52,7 +58,9 @@
                 </a>
                 <button
                   hlmDropdownMenuItem
-                  [disabled]="task.status === Completed || !canEdit()"
+                  [disabled]="
+                    task.status === Completed || taskStore.isPending(task.id) || !canEdit()
+                  "
                   (triggered)="taskStore.complete(task.id)"
                 >
                   Mark as completed{{ canEdit() ? '' : ' (underwriters only)' }}

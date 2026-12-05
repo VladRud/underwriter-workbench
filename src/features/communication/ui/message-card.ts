@@ -9,6 +9,7 @@ import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 
 import { MessagesStore } from '../model/messages.store';
 import { ReplyForm } from './reply-form';
@@ -26,6 +27,7 @@ import { ReplyForm } from './reply-form';
     HlmButtonImports,
     HlmCardImports,
     HlmPopoverImports,
+    HlmSpinnerImports,
   ],
   providers: [provideIcons({ lucidePaperclip })],
   templateUrl: './message-card.html',
@@ -37,6 +39,8 @@ export class MessageCard {
 
   private readonly store = inject(MessagesStore);
   protected readonly canEdit = inject(AuthStore).canEdit;
+  /** Whether a reply to this message is being sent. */
+  protected readonly sending = computed(() => this.store.isPending(this.message().id));
   /** Whether the reply form is open. */
   protected readonly replying = signal(false);
 

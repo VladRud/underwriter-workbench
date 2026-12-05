@@ -37,9 +37,9 @@ export class PolicyStore {
     this.selected.set(id);
   }
 
-  /** A new policy until the server gives it an id: its row shows it is being saved, and its actions wait. */
+  /** Whether the policy is being saved (added, edited or deleted): its row shows a loader, and its actions wait. */
   isPending(id: number): boolean {
-    return id < 0;
+    return this.optimistic.isPending(id);
   }
 
   /** The new row shows at once under a temporary (negative) id and goes away if the server refuses it. */
@@ -48,6 +48,7 @@ export class PolicyStore {
     const tempId = -Date.now();
     return this.optimistic.update(
       this.policies,
+      tempId,
       (items) => [...items, { ...draft, accountId, id: tempId }],
       this.api.create(accountId, draft),
       (items, saved) => items.map((item) => (item.id === tempId ? saved : item)),
@@ -58,11 +59,14 @@ export class PolicyStore {
     return this.optimistic.patch(this.policies, id, draft, this.api.update(id, draft));
   }
 
+  /** The row stays, with its loader, until the server confirms; then it goes. A refusal leaves it as it was. */
   remove(id: number): Promise<boolean> {
     return this.optimistic.update(
       this.policies,
-      (items) => items.filter((item) => item.id !== id),
+      id,
+      (items) => items,
       this.api.remove(id),
+      (items) => items.filter((item) => item.id !== id),
     );
   }
 }

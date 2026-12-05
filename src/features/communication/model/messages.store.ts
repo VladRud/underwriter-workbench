@@ -13,6 +13,11 @@ export class MessagesStore {
   /** The loaded messages, newest first; empty while loading or after an error. */
   readonly items = computed(() => (this.messages.hasValue() ? this.messages.value() : []));
 
+  /** Whether a reply to the message is being sent. */
+  isPending(id: number): boolean {
+    return this.optimistic.isPending(id);
+  }
+
   /** Adds the reply and marks the message responded, at once; takes both back if the server refuses. */
   reply(id: number, body: string): Promise<boolean> {
     const message = this.items().find((item) => item.id === id);

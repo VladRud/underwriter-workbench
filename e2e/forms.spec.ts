@@ -53,6 +53,22 @@ test('adds a policy: a taken number is refused inline, a free one saves into the
   await expect(table.getByText(policyNo, { exact: true })).toBeVisible();
 });
 
+test('deletes a policy through its confirmation route', async ({ page }) => {
+  await page.goto('/accounts/109');
+  const table = page.locator('app-policies-table');
+  const row = table.locator('tbody tr[data-policy-id]').first();
+  const policyNo = (await row.locator('.meta-text').textContent())!.trim();
+  await row.getByRole('button', { name: /^Actions for policy/ }).click();
+  await page.getByRole('menuitem', { name: 'Delete' }).click();
+
+  await expect(page).toHaveURL(/\/accounts\/109\/policies\/\d+\/delete$/);
+  const dialog = page.getByRole('alertdialog', { name: `Delete policy ${policyNo}?` });
+  await dialog.getByRole('button', { name: 'Delete' }).click();
+
+  await expect(page).toHaveURL('/accounts/109');
+  await expect(table.getByText(policyNo, { exact: true })).toHaveCount(0);
+});
+
 test('a failed write rolls back and says so (X-Mock-Fail)', async ({ page }) => {
   await page.route('**/api/recommendations/*', (route) =>
     route.request().method() === 'PATCH'
@@ -62,7 +78,8 @@ test('a failed write rolls back and says so (X-Mock-Fail)', async ({ page }) => 
   await page.goto('/accounts/111');
   const apply = page.getByRole('button', { name: /^Apply: / }).first();
   await apply.click();
-  await expect(page.getByRole('button', { name: /^Applied: / }).first()).toBeVisible();
+  // The button shows the result at once, with a loader while it saves.
+  await expect(page.getByRole('button', { name: /^Applying: / })).toBeVisible();
 
   await expect(page.getByText('Something went wrong. Try again.')).toBeVisible();
   await expect(page.getByRole('button', { name: /^Applied: / })).toHaveCount(0);

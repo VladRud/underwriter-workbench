@@ -2,13 +2,14 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { OptimisticService } from '@shared/lib';
 
 import { PolicyStore } from './policy.store';
 
 describe('PolicyStore', () => {
   const setup = () => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), OptimisticService],
     });
     const accountId = signal(101);
     const store = TestBed.runInInjectionContext(() => new PolicyStore(accountId));

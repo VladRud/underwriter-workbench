@@ -10,6 +10,7 @@ import { NeedsAttention } from '@features/needs-attention';
 import { PerformanceMetrics } from '@features/performance-metrics';
 import { PoliciesTable } from '@features/policies-table';
 import { PolicyCards } from '@features/policy-cards';
+import { OptimisticService } from '@shared/lib';
 
 /**
  * `/accounts/:id`. Provides the account's stores to its blocks and to the policy form routes in its outlet.
@@ -30,6 +31,8 @@ import { PolicyCards } from '@features/policy-cards';
   ],
   providers: [
     AccountStore,
+    // The policies' saving state (PolicyStore); the blocks that write messages and recommendations have their own.
+    OptimisticService,
     { provide: PolicyStore, useFactory: () => new PolicyStore(inject(AccountStore).id) },
   ],
   templateUrl: './account.page.html',

@@ -5,6 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { type Task, TaskStatus, TaskType } from '@entities/task';
+import { OptimisticService } from '@shared/lib';
 
 import { WorkQueueFilter, WorkQueueTableStore } from './work-queue-table.store';
 
@@ -18,6 +19,7 @@ describe('WorkQueueTableStore', () => {
   const setup = async (url: string) => {
     TestBed.configureTestingModule({
       providers: [
+        OptimisticService,
         provideRouter([{ path: 'dashboard', component: Page }]),
         provideHttpClient(),
         provideHttpClientTesting(),

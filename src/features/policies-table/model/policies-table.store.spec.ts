@@ -5,6 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { AccountStore } from '@entities/account';
 import { type Policy, PolicyStatus, PolicyStore } from '@entities/policy';
 import { aPolicy } from '@entities/policy/testing';
+import { OptimisticService } from '@shared/lib';
 
 import { PoliciesTableStore } from './policies-table.store';
 
@@ -16,6 +17,7 @@ describe('PoliciesTableStore', () => {
     const id = signal(101);
     TestBed.configureTestingModule({
       providers: [
+        OptimisticService,
         provideHttpClient(),
         provideHttpClientTesting(),
         PoliciesTableStore,

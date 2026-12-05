@@ -10,6 +10,7 @@ import { initials } from '@shared/lib';
 import { Pill } from '@shared/ui';
 import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 
 import { WorkQueueTableStore } from '../model/work-queue-table.store';
@@ -25,6 +26,7 @@ import { WorkQueueTableStore } from '../model/work-queue-table.store';
     TaskStatusDot,
     HlmAvatarImports,
     HlmDropdownMenuImports,
+    HlmSpinnerImports,
     HlmTableImports,
   ],
   providers: [provideIcons({ lucideEllipsisVertical })],

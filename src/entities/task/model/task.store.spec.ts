@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { OptimisticService } from '@shared/lib';
 
 import { type Task, TaskStatus, TaskType } from './task.model';
 import { TaskStore } from './task.store';
@@ -20,7 +21,7 @@ const task = (id: number, status: TaskStatus): Task => ({
 describe('TaskStore', () => {
   const setup = async () => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), OptimisticService],
     });
     const store = TestBed.inject(TaskStore);
     const http = TestBed.inject(HttpTestingController);
@@ -36,6 +37,7 @@ describe('TaskStore', () => {
     const { store, http } = await setup();
     const done = store.complete(1);
     expect(store.openTasks()).toBe(1);
+    expect(store.isPending(1)).toBe(true);
 
     const request = http.expectOne({ method: 'PATCH', url: '/api/workQueue/1' });
     expect(request.request.body).toEqual({ status: TaskStatus.Completed });

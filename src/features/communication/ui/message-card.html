@@ -36,11 +36,17 @@
           active
           size="md"
           class="min-w-30"
-          [disabled]="!canEdit()"
-          [attr.aria-label]="'Reply to ' + m.subject"
+          [disabled]="!canEdit() || sending()"
+          [attr.aria-busy]="sending() || null"
+          [attr.aria-label]="(sending() ? 'Sending reply to ' : 'Reply to ') + m.subject"
           (click)="replying.set(true)"
         >
-          Reply
+          @if (sending()) {
+            <hlm-spinner aria-hidden="true" />
+            Sending…
+          } @else {
+            Reply
+          }
         </button>
       </app-viewer-lock>
     }

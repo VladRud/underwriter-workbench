@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { OptimisticService } from '@shared/lib';
 import { BlockState, Section } from '@shared/ui';
 import { FilterMenu } from '@shared/ui/filter-menu';
 import { GroupMenu } from '@shared/ui/group-menu';
@@ -21,7 +22,8 @@ import { MessageCard } from './message-card';
     HlmCardImports,
     HlmInputImports,
   ],
-  providers: [MessagesStore, MessagesTableStore],
+  // Its own OptimisticService: the replies' saving state, apart from other blocks' writes.
+  providers: [OptimisticService, MessagesStore, MessagesTableStore],
   templateUrl: './communication.html',
 })
 export class Communication {

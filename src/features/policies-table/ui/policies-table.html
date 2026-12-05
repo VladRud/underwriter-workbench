@@ -76,7 +76,15 @@
                       </td>
                       <td hlmTd>{{ (policy.effective | date: 'MM/dd/yyyy') ?? 'Pending' }}</td>
                       <td hlmTd>{{ (policy.expiration | date: 'MM/dd/yyyy') ?? 'Pending' }}</td>
-                      <td hlmTd><app-policy-status-dot [status]="policy.status" /></td>
+                      <td hlmTd>
+                        <div class="flex items-center gap-2">
+                          <app-policy-status-dot [status]="policy.status" />
+                          @if (pending) {
+                            <hlm-spinner aria-hidden="true" />
+                            <span class="sr-only">Saving…</span>
+                          }
+                        </div>
+                      </td>
                       <td hlmTd>{{ policy.expiringTech | usd }}</td>
                       <td hlmTd>
                         {{ policy.expiringPremium | usd }}
@@ -96,22 +104,21 @@
                         <app-loss-ratio-badge [lossRatio]="policy.lossRatio" [target]="target" />
                       </td>
                       <td hlmTd>
-                        @if (pending) {
-                          <hlm-spinner />
-                          <span class="sr-only">Saving {{ policy.policyNo }}…</span>
-                        } @else {
-                          <button
-                            appPill
-                            variant="ring"
-                            size="icon"
-                            align="end"
-                            [hlmDropdownMenuTrigger]="menu"
-                            [attr.aria-label]="'Actions for policy ' + policy.policyNo"
-                          >
-                            <ng-icon name="lucideEllipsisVertical" aria-hidden="true" />
-                          </button>
-                          <ng-template #menu>
-                            <hlm-dropdown-menu>
+                        <button
+                          appPill
+                          variant="ring"
+                          size="icon"
+                          align="end"
+                          [hlmDropdownMenuTrigger]="menu"
+                          [attr.aria-label]="'Actions for policy ' + policy.policyNo"
+                        >
+                          <ng-icon name="lucideEllipsisVertical" aria-hidden="true" />
+                        </button>
+                        <ng-template #menu>
+                          <hlm-dropdown-menu>
+                            @if (pending) {
+                              <button hlmDropdownMenuItem disabled>Saving…</button>
+                            } @else {
                               <a
                                 hlmDropdownMenuItem
                                 scroll="manual"
@@ -119,16 +126,16 @@
                               >
                                 Edit
                               </a>
-                              <button
+                              <a
                                 hlmDropdownMenuItem
-                                [disabled]="!canEdit()"
-                                (triggered)="askToDelete(policy)"
+                                scroll="manual"
+                                [routerLink]="['policies', policy.id, 'delete']"
                               >
-                                Delete{{ canEdit() ? '' : ' (underwriters only)' }}
-                              </button>
-                            </hlm-dropdown-menu>
-                          </ng-template>
-                        }
+                                Delete
+                              </a>
+                            }
+                          </hlm-dropdown-menu>
+                        </ng-template>
                       </td>
                     </tr>
                   }
@@ -164,23 +171,3 @@
     </div>
   </div>
 </app-section>
-
-<!-- One confirmation for the whole table: open while a policy waits to be deleted. -->
-<hlm-dialog
-  [role]="'alertdialog'"
-  [state]="deleteOpen() ? 'open' : 'closed'"
-  (closed)="onDeleteClosed()"
->
-  <hlm-dialog-content *hlmDialogPortal="let ctx" [showCloseButton]="false">
-    <hlm-dialog-header>
-      <h2 hlmDialogTitle>Delete policy {{ toDelete()?.policyNo }}?</h2>
-      <p hlmDialogDescription>
-        The policy leaves this account and its TOTAL. This can't be undone.
-      </p>
-    </hlm-dialog-header>
-    <hlm-dialog-footer>
-      <button appPill size="md" hlmDialogClose>Cancel</button>
-      <button hlmBtn variant="destructive" size="lg" (click)="confirmDelete()">Delete</button>
-    </hlm-dialog-footer>
-  </hlm-dialog-content>
-</hlm-dialog>

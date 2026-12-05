@@ -60,11 +60,11 @@ src/
   - Derived values use `computed`, plus `linkedSignal` where state must reset when its source changes.
   - Debounce with `debounced(signal, ms)`.
   - RxJS is allowed only in interceptors (`retry`, `catchError`) and for an occasional throttle that is turned into a signal with `toSignal`.
-- Writes go through store methods that call `OptimisticService.patch(list, id, changes, request)` or `.update(list, change, request)` (`shared/lib/optimistic`): the change shows at once, the request is awaited with `firstValueFrom`, and a failure puts the list back (the toast comes from the error interceptor).
+- Writes go through store methods that call `OptimisticService.patch(list, id, changes, request)` or `.update(list, id, change, request)` (`shared/lib/optimistic`): the change shows at once, the item is pending (`isPending(id)`, a loader in the UI) until the request answers, and a failure puts the list back (the toast comes from the error interceptor). It keeps state, so each owner of writes lists `OptimisticService` in its `providers`.
 - Forms use Signal Forms (`@angular/forms/signals`), not Reactive Forms. A field is spartan's `hlm-field` (label, control, `hlm-field-error` with the validator's message); when errors show is spartan's default (touched, and every field is touched on submit). That is a deliberate deviation from the assignment and is documented in the README. Check the exact API names (`form`, `schema`, `required`, `validate`, `validateHttp`, `submit`, …) with the Angular CLI MCP `search_documentation` tool before you write the form code.
 - Service scope:
   - Feature and entity stores use `@Injectable()` with no `providedIn`, and are listed in the `providers` of the block or page that owns them, so they die with it. `PolicyStore` is a plain class the account page creates with the account id.
-  - Only these live in root: `AuthStore`, `TaskStore`, `LookupsStore`, the stateless `ToastService` and `OptimisticService`, and the stateless `XxxApi` services in `entities/*/api`.
+  - Only these live in root: `AuthStore`, `TaskStore`, `LookupsStore`, the stateless `ToastService`, one `OptimisticService` for `TaskStore` (app config), and the stateless `XxxApi` services in `entities/*/api`.
   - An `XxxApi` holds no state. Its resource methods are called from an injection context (a store field or a component field), so the resource lives and dies with the caller, not with root.
   - Beware that `@Service()` provides in root by default.
 - The router uses `withComponentInputBinding()`, so route params arrive as page `input()`s, and `withAutoCleanupInjectors()`, so route stores are destroyed when you leave the route.

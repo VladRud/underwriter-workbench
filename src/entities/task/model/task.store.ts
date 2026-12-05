@@ -21,6 +21,11 @@ export class TaskStore {
       : this.tasks.value().filter((task) => task.status !== TaskStatus.Completed).length,
   );
 
+  /** Whether the task is being saved: its row shows a loader. */
+  isPending(id: number): boolean {
+    return this.optimistic.isPending(id);
+  }
+
   /** Shows it completed at once (the open count drops with it); takes it back if the server refuses. */
   complete(id: number): Promise<boolean> {
     const changes = { status: TaskStatus.Completed };

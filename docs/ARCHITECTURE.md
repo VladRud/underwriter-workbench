@@ -45,7 +45,7 @@ src/
 │   ├── performance-metrics/ ui/ performance-metrics, history-dialog · lib/ exposure-bars, history-view
 │   ├── decision-support/  ui/ decision-support, winnability-panel, recommendations · model/recommendations.store · lib/winnability-view
 │   ├── communication/     ui/ communication, message-card, reply-form · model/ messages.store, messages-table.store
-│   ├── policies-table/    ui/policies-table (with its delete confirmation) · model/policies-table.store
+│   ├── policies-table/    ui/ policies-table, delete-policy-dialog · model/policies-table.store
 │   └── policy-form/       ui/policy-form-dialog · model/policy.schema
 ├── entities/
 │   ├── session/      api/auth.interceptor · model/auth.store (root) · lib/role.guard · ui/viewer-lock
@@ -93,8 +93,8 @@ At the repo root: `mock-api/` (server.js, seed.json, db.json in .gitignore), `e2
 
 ### Dialogs
 
-- A form dialog is a child route (`/dashboard/new-account`, `/accounts/:id/policies/new`, `…/policies/:policyId/edit`) guarded by `roleGuard(Role.Underwriter)`, rendered in the page's `<router-outlet>`, so it shares the page's stores. Its component holds an `hlm-dialog` with `state="open"`; closing it (Esc, ×, Cancel, Save) navigates back to the parent.
-- Dialogs that only show something (View history, View trend) and the delete confirmation are plain `hlm-dialog`s inside their block.
+- A dialog that writes is a child route (`/dashboard/new-account`, `/accounts/:id/policies/new`, `…/policies/:policyId/edit`, `…/policies/:policyId/delete`) guarded by `roleGuard(Role.Underwriter)`, rendered in the page's `<router-outlet>`, so it shares the page's stores. It gets the id from the route, calls the store itself and closes; the block that opened it keeps no state and redraws from the store. Its component holds an `hlm-dialog` with `state="open"`; closing it (Esc, ×, Cancel, Save) navigates back to the parent.
+- Dialogs that only show something (View history, View trend) are plain `hlm-dialog`s inside their block.
 - The page builds its blocks anew for each account (`@for` over the account id), so a block's own state (search, filters, tab) starts over; the page stores follow the id.
 
 ## Theme
@@ -130,15 +130,16 @@ Stores are provided by the block or page component that owns them and are destro
 
 ## Optimistic mutation
 
-`OptimisticService` (`shared/lib/optimistic`, root, stateless). A store passes its list resource and the request: `patch(list, id, changes, request)` changes one item, `update(list, change, request, settle?)` any change of the list (add, remove):
+`OptimisticService` (`shared/lib/optimistic`) remembers which items are being saved, so it is not in root: each owner of writes provides its own instance (the account page for `PolicyStore`, the Communication and Recommendations blocks, the app config for the root `TaskStore`), and ids of different lists never mix. A store passes its list resource, the item's id and the request: `patch(list, id, changes, request)` changes one item, `update(list, id, change, request, settle?)` any change of the list (add, remove):
 
-1. The list remembers its value and shows `change` at once.
+1. The list remembers its value, shows `change` at once and marks the item as being saved (`isPending(id)`).
 2. The request is awaited with `firstValueFrom`.
 3. On success `settle` may put the server's answer in: a new policy gets its real id in place of the temporary negative one.
 4. On error the list goes back to the remembered value. The promise resolves to `false`; the error toast comes from the interceptor.
-5. If the resource loaded anew meanwhile (the page moved to another account), a late answer leaves the new list alone: a value written here is `local` until the next load.
+5. Either way the item stops being saved.
+6. If the resource loaded anew meanwhile (the page moved to another account), a late answer leaves the new list alone: a value written here is `local` until the next load.
 
-Known limit (a `shortcut:` in the code): a failed write puts back the whole list, so a write that succeeded meanwhile disappears from the screen until the next load. One user clicks one thing at a time, so it is accepted. A new policy is "being saved" while its id is negative: its row is dimmed (`aria-busy`) with a spinner instead of ⋮. The other writes show their result at once (Applied, Responded, Completed), and that result already disables the action. The policy form closes on Save and leaves the rest to the store, as FEATURES describes.
+Known limit (a `shortcut:` in the code): a failed write puts back the whole list, so a write that succeeded meanwhile disappears from the screen until the next load. One user clicks one thing at a time, so it is accepted. Every write shows a loader while it is saved: a policy or task row is dimmed (`aria-busy`) with a spinner next to its status, and its ⋮ menu says "Saving…"; Apply and Reply show a spinner and "Applying…" / "Sending…". Delete is the one write that waits: the row stays, with its loader, until the server confirms (`change` leaves the list as it is, `settle` takes the row out). The policy form closes on Save and leaves the rest to the store, as FEATURES describes.
 
 ## Errors
 
