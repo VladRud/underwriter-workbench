@@ -1,10 +1,10 @@
 <div hlmTableContainer class="max-h-[36rem] overflow-y-auto">
   <table hlmTable>
-    <thead hlmTHead class="sticky top-0 z-10">
+    <thead hlmTHead sticky>
       <tr hlmTr>
         @for (column of columns; track column.label) {
           @if (column.field; as field) {
-            <th hlmTh [class.text-end]="column.money" [attr.aria-sort]="ariaSort(field)">
+            <th hlmTh [align]="column.money ? 'end' : 'start'" [attr.aria-sort]="ariaSort(field)">
               <button type="button" class="inline-flex items-center gap-1" (click)="sortBy(field)">
                 {{ column.label }}
                 @switch (ariaSort(field)) {
@@ -24,65 +24,74 @@
         <th hlmTh><span class="sr-only">Actions</span></th>
       </tr>
     </thead>
-    <tbody hlmTBody>
-      @for (account of store.accounts.value(); track account.id; let i = $index) {
-        <tr
-          #row
-          hlmTr
-          class="cursor-pointer"
-          [tabIndex]="i === activeRow() ? 0 : -1"
-          (focus)="activeRow.set(i)"
-          (click)="open(account)"
-          (keydown)="onRowKeydown($event, i, account)"
-        >
-          <td hlmTd>
-            <div>{{ account.name }}</div>
-            <div class="meta-text">{{ account.segment }}</div>
-          </td>
-          <td hlmTd>{{ account.primaryLob }}</td>
-          <td hlmTd>{{ account.broker }}</td>
-          <td hlmTd>{{ account.renewalDate | date: 'MM/dd/yyyy' }}</td>
-          <td hlmTd class="figure-accent text-end">{{ account.premium | compactCurrency }}</td>
-          <td hlmTd class="text-end">{{ account.ratedPremium | compactCurrency }}</td>
-          <td hlmTd>
-            <app-loss-ratio-badge
-              [lossRatio]="account.lossRatio"
-              [target]="account.lossRatioTarget"
-            />
-          </td>
-          <td hlmTd>
-            <span hlmBadge variant="accent" class="min-w-20">{{ account.appetite }}</span>
-          </td>
-          <td hlmTd>
-            <app-account-status-dot [status]="account.status" />
-          </td>
-          <td hlmTd>
-            <span hlmBadge variant="info" class="min-w-11">{{ account.triage }}</span>
-          </td>
-          <td hlmTd><app-winnability-badge [score]="account.winnability" /></td>
-          <td hlmTd>
-            <button
-              appPill
-              variant="ring"
-              size="icon"
-              align="end"
-              [tabIndex]="i === activeRow() ? 0 : -1"
-              [hlmDropdownMenuTrigger]="menu"
-              [attr.aria-label]="'Actions for ' + account.name"
-              (click)="$event.stopPropagation()"
-            >
-              <ng-icon name="lucideEllipsisVertical" aria-hidden="true" />
-            </button>
-            <ng-template #menu>
-              <hlm-dropdown-menu>
-                <a hlmDropdownMenuItem [routerLink]="['/', accountsPath, account.id]">
-                  Open account
-                </a>
-              </hlm-dropdown-menu>
-            </ng-template>
-          </td>
-        </tr>
-      }
-    </tbody>
+    @for (group of store.rowGroups(); track group.value) {
+      <tbody hlmTBody>
+        @if (group.label !== null) {
+          <tr hlmTr>
+            <th hlmTh scope="rowgroup" [attr.colspan]="columns.length + 1">
+              {{ group.label }}
+            </th>
+          </tr>
+        }
+        @for (account of group.rows; track account.id) {
+          <tr
+            #row
+            hlmTr
+            interactive
+            [tabIndex]="account.id === activeId() ? 0 : -1"
+            (focus)="activeId.set(account.id)"
+            (click)="open(account)"
+            (keydown)="onRowKeydown($event, account)"
+          >
+            <td hlmTd>
+              <div>{{ account.name }}</div>
+              <div class="meta-text">{{ account.segment }}</div>
+            </td>
+            <td hlmTd>{{ account.primaryLob }}</td>
+            <td hlmTd>{{ account.broker }}</td>
+            <td hlmTd>{{ account.renewalDate | date: 'MM/dd/yyyy' }}</td>
+            <td hlmTd align="end" class="figure-accent">{{ account.premium | compactCurrency }}</td>
+            <td hlmTd align="end">{{ account.ratedPremium | compactCurrency }}</td>
+            <td hlmTd>
+              <app-loss-ratio-badge
+                [lossRatio]="account.lossRatio"
+                [target]="account.lossRatioTarget"
+              />
+            </td>
+            <td hlmTd>
+              <span hlmBadge variant="accent" class="min-w-20">{{ account.appetite }}</span>
+            </td>
+            <td hlmTd>
+              <app-account-status-dot [status]="account.status" />
+            </td>
+            <td hlmTd>
+              <span hlmBadge variant="info" class="min-w-11">{{ account.triage }}</span>
+            </td>
+            <td hlmTd><app-winnability-badge [score]="account.winnability" /></td>
+            <td hlmTd>
+              <button
+                appPill
+                variant="ring"
+                size="icon"
+                align="end"
+                [tabIndex]="account.id === activeId() ? 0 : -1"
+                [hlmDropdownMenuTrigger]="menu"
+                [attr.aria-label]="'Actions for ' + account.name"
+                (click)="$event.stopPropagation()"
+              >
+                <ng-icon name="lucideEllipsisVertical" aria-hidden="true" />
+              </button>
+              <ng-template #menu>
+                <hlm-dropdown-menu>
+                  <a hlmDropdownMenuItem [routerLink]="['/', accountsPath, account.id]">
+                    Open account
+                  </a>
+                </hlm-dropdown-menu>
+              </ng-template>
+            </td>
+          </tr>
+        }
+      </tbody>
+    }
   </table>
 </div>

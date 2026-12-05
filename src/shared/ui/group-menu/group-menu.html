@@ -1,0 +1,38 @@
+<button
+  appPill
+  variant="tool"
+  size="toolbar"
+  [active]="value() !== null"
+  [hlmDropdownMenuTrigger]="groupMenu"
+>
+  Group
+</button>
+
+<ng-template #groupMenu>
+  <hlm-dropdown-menu>
+    <hlm-dropdown-menu-group>
+      <hlm-dropdown-menu-label>Group by</hlm-dropdown-menu-label>
+      <!-- One choice: the menu closes on it (spartan keeps radio items open by default). -->
+      <button
+        hlmDropdownMenuRadio
+        [keepOpen]="false"
+        [checked]="value() === null"
+        (triggered)="valueChange.emit(null)"
+      >
+        <hlm-dropdown-menu-radio-indicator />
+        None
+      </button>
+      @for (option of options(); track option.key) {
+        <button
+          hlmDropdownMenuRadio
+          [keepOpen]="false"
+          [checked]="value() === option.key"
+          (triggered)="valueChange.emit(option.key)"
+        >
+          <hlm-dropdown-menu-radio-indicator />
+          {{ option.label }}
+        </button>
+      }
+    </hlm-dropdown-menu-group>
+  </hlm-dropdown-menu>
+</ng-template>

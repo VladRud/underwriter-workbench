@@ -6,7 +6,10 @@
   >
     {{ targetLabel() }}
     @if (targetMarker()) {
-      <span class="text-primary">▼</span>
+      <!-- The target marker: a 19 × 11 triangle, as on the mockup. -->
+      <svg class="text-info" width="19" height="11" viewBox="0 0 19 11">
+        <path d="M0 0h19L9.5 11z" fill="currentColor" />
+      </svg>
     }
   </span>
 </div>
@@ -15,7 +18,7 @@
     <span [class]="bg[zone.tone]" [style.width.%]="at(zone.to) - at(zone.from)"></span>
   }
   <span
-    class="absolute inset-y-0 flex -translate-x-1/2 items-center text-sm font-semibold"
+    class="absolute inset-y-0 flex -translate-x-1/2 items-center text-xs font-semibold"
     [class]="valueText()"
     [style.left.%]="at(value())"
     aria-hidden="true"
@@ -25,7 +28,7 @@
 </div>
 <div class="relative h-10" aria-hidden="true">
   <span
-    class="absolute top-0 flex -translate-x-1/2 flex-col items-center text-xs whitespace-nowrap uppercase"
+    class="absolute top-0 flex -translate-x-1/2 flex-col items-center text-xs font-medium whitespace-nowrap uppercase"
     [class]="text[valueTone()]"
     [style.left.%]="at(value())"
   >

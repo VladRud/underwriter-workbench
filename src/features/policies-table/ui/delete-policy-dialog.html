@@ -1,0 +1,27 @@
+<!-- [role] is bound, not set as an attribute: as an attribute it would also land on the hlm-dialog host. -->
+<hlm-dialog state="open" [role]="'alertdialog'" (closed)="close()">
+  <hlm-dialog-content *hlmDialogPortal="let ctx" [showCloseButton]="false">
+    <app-block-state [resource]="policies" [empty]="false">
+      <ng-template>
+        @if (policy(); as policy) {
+          <hlm-dialog-header>
+            <h2 hlmDialogTitle>Delete policy {{ policy.policyNo }}?</h2>
+            <p hlmDialogDescription>
+              The policy leaves this account and its TOTAL. This can't be undone.
+            </p>
+          </hlm-dialog-header>
+          <hlm-dialog-footer>
+            <button appPill size="md" (click)="close()">Cancel</button>
+            <button hlmBtn variant="destructive" size="lg" (click)="delete()">Delete</button>
+          </hlm-dialog-footer>
+        } @else {
+          <h2 hlmDialogTitle>Delete policy</h2>
+          <p class="body-text">This account has no such policy.</p>
+          <hlm-dialog-footer>
+            <button appPill size="md" (click)="close()">Close</button>
+          </hlm-dialog-footer>
+        }
+      </ng-template>
+    </app-block-state>
+  </hlm-dialog-content>
+</hlm-dialog>

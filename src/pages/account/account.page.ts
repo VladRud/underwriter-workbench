@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 import { AccountStore } from '@entities/account';
 import { PolicyStore } from '@entities/policy';
 import { AccountHeader } from '@features/account-header';
@@ -11,12 +12,13 @@ import { PoliciesTable } from '@features/policies-table';
 import { PolicyCards } from '@features/policy-cards';
 
 /**
- * `/accounts/:id`. Provides the account's stores to its blocks (and, later, to the policy form routes inside it).
+ * `/accounts/:id`. Provides the account's stores to its blocks and to the policy form routes in its outlet.
  * The router reuses the page from one account to the next; the stores follow the account id.
  */
 @Component({
   selector: 'app-account-page',
   imports: [
+    RouterOutlet,
     AccountHeader,
     NeedsAttention,
     PerformanceMetrics,

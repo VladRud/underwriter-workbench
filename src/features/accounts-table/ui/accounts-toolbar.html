@@ -1,16 +1,16 @@
-<h2 hlmCardTitle id="accounts-title" class="me-3">My accounts</h2>
+<h2 hlmCardTitle weight="medium" id="accounts-title" class="me-3">My accounts</h2>
 <label for="accounts-search" class="sr-only">Search my accounts</label>
 <input
   #searchInput
   hlmInput
+  size="toolbar"
   id="accounts-search"
   type="search"
   placeholder="Search"
-  class="w-64"
-  [value]="searchText()"
-  (input)="searchText.set(searchInput.value)"
+  [value]="store.searchText()"
+  (input)="store.searchText.set(searchInput.value)"
 />
-<app-filter-menu [table]="store" [groups]="store.filterMenu()" />
+<app-filter-menu [table]="store" [sections]="store.filterMenu()" />
 <button
   appPill
   variant="tool"
@@ -20,10 +20,24 @@
 >
   Sort
 </button>
-<a appPill active size="toolbar" [routerLink]="comingSoon">+ New</a>
+<app-group-menu
+  [options]="store.groupMenu"
+  [value]="store.state().group"
+  (valueChange)="store.patch({ group: $event })"
+/>
+<a
+  appPill
+  active
+  size="toolbar"
+  routerLink="new-account"
+  queryParamsHandling="preserve"
+  scroll="manual"
+>
+  + New
+</a>
 
 <ng-template #sortMenu>
-  <hlm-dropdown-menu class="w-52">
+  <hlm-dropdown-menu>
     <hlm-dropdown-menu-group>
       <hlm-dropdown-menu-label>Sort by</hlm-dropdown-menu-label>
       <button

@@ -1,4 +1,4 @@
-<ol class="flex flex-col gap-4 text-lg">
+<ol class="flex flex-col gap-2 text-lg">
   @for (bar of bars(); track bar.label; let i = $index) {
     <li class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
       <span
@@ -10,12 +10,12 @@
       </span>
       <div class="flex flex-col gap-1">
         <span>{{ bar.label }}</span>
-        <!-- The value sits right after the end of the bar, as on the mockup; the bar takes at most 80% of the row to leave it room. -->
+        <!-- The value sits right after the end of the bar, as on the mockup; the longest bar takes 56% of the row, as measured. -->
         <div class="flex items-center gap-3">
           <span
             class="h-5 rounded-full"
             [class]="fill[tone()]"
-            [style.width.%]="bar.value * 0.8"
+            [style.width.%]="bar.value * 0.56"
             aria-hidden="true"
           ></span>
           <span class="text-muted-foreground">{{ bar.valueLabel }}</span>

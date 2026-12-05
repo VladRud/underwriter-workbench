@@ -21,7 +21,7 @@ import { HlmTableImports } from '@spartan-ng/helm/table';
 import { AccountsTableStore } from '../model/accounts-table.store';
 import { COLUMNS } from './columns';
 
-/** The accounts table: sortable headers, one row per account, arrow keys between rows. */
+/** The accounts table: sortable headers, one row per account (under group headings when grouped), arrow keys between rows. */
 @Component({
   selector: 'app-accounts-grid',
   imports: [
@@ -49,7 +49,7 @@ export class AccountsGrid {
   // Roving focus: only the active row is in the tab order; arrows move it, Enter opens it.
   // New rows (search, sort, page) make the first row active again.
   private readonly rows = viewChildren<ElementRef<HTMLElement>>('row');
-  protected readonly activeRow = linkedSignal({ source: this.rows, computation: () => 0 });
+  protected readonly activeId = linkedSignal(() => this.store.rowGroups()[0]?.rows[0]?.id ?? null);
 
   protected ariaSort(field: AccountSortField): 'ascending' | 'descending' | 'none' {
     const { sort, order } = this.store.state();
@@ -68,10 +68,13 @@ export class AccountsGrid {
     void this.router.navigate(['/', PATHS.accounts, account.id]);
   }
 
-  protected onRowKeydown(event: KeyboardEvent, index: number, account: Account): void {
+  protected onRowKeydown(event: KeyboardEvent, account: Account): void {
     // Keys pressed on the row's own buttons (the ⋮ menu) are theirs.
     if (event.target !== event.currentTarget) return;
-    const last = this.rows().length - 1;
+    // Rows in page order, across the group headings; focusing one makes it the active row.
+    const rows = this.rows().map(({ nativeElement }) => nativeElement);
+    const index = rows.indexOf(event.currentTarget as HTMLElement);
+    const last = rows.length - 1;
     const next = {
       ArrowDown: Math.min(index + 1, last),
       ArrowUp: Math.max(index - 1, 0),
@@ -81,8 +84,7 @@ export class AccountsGrid {
     if (event.key === 'Enter') {
       this.open(account);
     } else if (next !== undefined) {
-      this.activeRow.set(next);
-      this.rows()[next]?.nativeElement.focus();
+      rows[next]?.focus();
     } else {
       return;
     }

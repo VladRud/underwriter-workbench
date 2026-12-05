@@ -7,20 +7,41 @@ import {
   untracked,
   viewChildren,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { AccountStore, LossRatioBadge } from '@entities/account';
 import { LobIcon, PolicyStatusDot, PolicyStore, RateChange } from '@entities/policy';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideEllipsisVertical } from '@ng-icons/lucide';
 import { UsdPipe } from '@shared/lib';
-import { BlockState, Section } from '@shared/ui';
+import { BlockState, FocusFallback, Pill, Section } from '@shared/ui';
 import { FilterMenu } from '@shared/ui/filter-menu';
+import { GroupMenu } from '@shared/ui/group-menu';
 import { HlmCardImports } from '@spartan-ng/helm/card';
+import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 
 import { PoliciesTableStore } from '../model/policies-table.store';
 
+const COLUMNS = [
+  'Line',
+  'Eff. date',
+  'Exp. date',
+  'Status',
+  'Expiring tech',
+  'Expiring premium',
+  'Renewal to tech',
+  'Renewal tech',
+  'Renewal premium',
+  'Rate change',
+  'Loss ratio',
+];
+
 /**
- * The account's policies with search and filters, the computed rate change and a TOTAL of the rows shown.
- * A policy selected on a card is scrolled to and highlighted.
+ * The account's policies with search, filters and groups, the computed rate change and a TOTAL of the rows shown.
+ * A policy selected on a card is scrolled to and highlighted. Add, Edit and Delete link to their dialog routes;
+ * the table only shows `PolicyStore`, so a change shows here by itself.
  */
 @Component({
   selector: 'app-policies-table',
@@ -31,20 +52,29 @@ import { PoliciesTableStore } from '../model/policies-table.store';
     PolicyStatusDot,
     RateChange,
     LossRatioBadge,
+    RouterLink,
+    NgIcon,
     BlockState,
+    FocusFallback,
     FilterMenu,
+    GroupMenu,
+    Pill,
     Section,
-    HlmInputImports,
     HlmCardImports,
+    HlmDropdownMenuImports,
+    HlmInputImports,
+    HlmSpinnerImports,
     HlmTableImports,
   ],
-  providers: [PoliciesTableStore],
+  providers: [PoliciesTableStore, provideIcons({ lucideEllipsisVertical })],
   templateUrl: './policies-table.html',
 })
 export class PoliciesTable {
-  protected readonly table = inject(PoliciesTableStore);
+  protected readonly store = inject(PoliciesTableStore);
   protected readonly policyStore = inject(PolicyStore);
   protected readonly account = inject(AccountStore).account;
+  /** The columns, as on the mockup; the actions column comes after them. */
+  protected readonly columns = COLUMNS;
 
   private readonly rows = viewChildren<ElementRef<HTMLElement>>('row');
 

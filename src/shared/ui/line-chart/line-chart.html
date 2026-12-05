@@ -1,5 +1,6 @@
 <svg
-  class="h-12 w-full overflow-visible text-chart-1"
+  class="w-full overflow-visible text-chart-1"
+  [class]="size() === 'lg' ? 'h-48' : 'h-12'"
   [attr.viewBox]="'0 0 100 ' + height"
   preserveAspectRatio="none"
   aria-hidden="true"

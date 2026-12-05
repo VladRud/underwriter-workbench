@@ -19,5 +19,7 @@ export interface Bar {
 })
 export class BarList {
   readonly bars = input.required<readonly Bar[]>();
+  /** `md`: 22px bars 34px apart (exposure); `sm`: 16px bars 25px apart (position), as measured on the mockup. */
+  readonly size = input<'sm' | 'md'>('md');
   protected readonly fill = TONE_GRADIENT[Tone.Info];
 }

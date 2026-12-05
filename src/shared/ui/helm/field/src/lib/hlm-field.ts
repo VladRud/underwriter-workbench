@@ -3,8 +3,9 @@ import { BrnField } from '@spartan-ng/brain/field';
 import { classes } from '@spartan-ng/helm/utils';
 import { cva, VariantProps } from 'class-variance-authority';
 
+// Theme: label, control and error sit close (6px); an invalid field's label (not the value in its control) takes the readable danger red.
 const fieldVariants = cva(
-  'data-[matches-spartan-invalid=true]:text-destructive gap-3 group/field flex w-full',
+  'data-[matches-spartan-invalid=true]:*:data-[slot=field-label]:text-danger gap-1.5 group/field flex w-full',
   {
     variants: {
       orientation: {

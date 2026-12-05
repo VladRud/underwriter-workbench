@@ -1,0 +1,77 @@
+<!-- A click outside must not throw away what was typed. -->
+<hlm-dialog state="open" [closeOnOutsidePointerEvents]="false" (closed)="close()">
+  <hlm-dialog-content *hlmDialogPortal="let ctx">
+    <hlm-dialog-header>
+      <h2 hlmDialogTitle>New account</h2>
+      <p hlmDialogDescription>The account starts under review. All fields are required.</p>
+    </hlm-dialog-header>
+
+    <form [formRoot]="form" class="flex flex-col gap-6">
+      <div class="grid gap-4">
+        <hlm-field>
+          <label hlmFieldLabel for="account-name">Name</label>
+          <input hlmInput id="account-name" autocomplete="organization" [formField]="form.name" />
+          <hlm-field-error>{{ form.name().errors()[0]?.message }}</hlm-field-error>
+        </hlm-field>
+
+        <hlm-field>
+          <label hlmFieldLabel for="account-segment">Segment</label>
+          <select hlmInput id="account-segment" [formField]="form.segment">
+            <option value="" disabled>Choose…</option>
+            @for (segment of lookups.segments(); track segment) {
+              <option [value]="segment">{{ segment }}</option>
+            }
+          </select>
+          <hlm-field-error>{{ form.segment().errors()[0]?.message }}</hlm-field-error>
+        </hlm-field>
+
+        <hlm-field>
+          <label hlmFieldLabel for="account-lob">Line</label>
+          <select hlmInput id="account-lob" [formField]="form.primaryLob">
+            <option value="" disabled>Choose…</option>
+            @for (lob of lookups.lobs(); track lob) {
+              <option [value]="lob">{{ lob }}</option>
+            }
+          </select>
+          <hlm-field-error>{{ form.primaryLob().errors()[0]?.message }}</hlm-field-error>
+        </hlm-field>
+
+        <hlm-field>
+          <label hlmFieldLabel for="account-broker">Broker</label>
+          <select hlmInput id="account-broker" [formField]="form.broker">
+            <option value="" disabled>Choose…</option>
+            @for (broker of lookups.brokers(); track broker) {
+              <option [value]="broker">{{ broker }}</option>
+            }
+          </select>
+          <hlm-field-error>{{ form.broker().errors()[0]?.message }}</hlm-field-error>
+        </hlm-field>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <hlm-field>
+            <label hlmFieldLabel for="account-renewal">Renewal date</label>
+            <input hlmInput id="account-renewal" type="date" [formField]="form.renewalDate" />
+            <hlm-field-error>{{ form.renewalDate().errors()[0]?.message }}</hlm-field-error>
+          </hlm-field>
+          <hlm-field>
+            <label hlmFieldLabel for="account-premium">Premium, $</label>
+            <input hlmInput id="account-premium" type="number" [formField]="form.premium" />
+            <hlm-field-error>{{ form.premium().errors()[0]?.message }}</hlm-field-error>
+          </hlm-field>
+        </div>
+      </div>
+
+      <hlm-dialog-footer>
+        <button appPill size="md" type="button" (click)="close()">Cancel</button>
+        <button appPill active size="md" type="submit" [disabled]="form().submitting()">
+          @if (form().submitting()) {
+            <hlm-spinner aria-hidden="true" />
+            Saving…
+          } @else {
+            Create
+          }
+        </button>
+      </hlm-dialog-footer>
+    </form>
+  </hlm-dialog-content>
+</hlm-dialog>

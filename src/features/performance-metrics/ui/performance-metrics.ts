@@ -7,8 +7,13 @@ import { BarList, BlockState, Metric, MoreLink, Section } from '@shared/ui';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 
 import { exposureBars } from '../lib/exposure-bars';
+import { historyCharts } from '../lib/history-view';
+import { HistoryDialog } from './history-dialog';
 
-/** Winnability, loss ratio and premium growth from the account; the exposure split from its policies. */
+/**
+ * Winnability, loss ratio and premium growth from the account; the exposure split from its policies.
+ * View history and View trend open the account's monthly loss ratio and premium in a dialog.
+ */
 @Component({
   selector: 'app-performance-metrics',
   imports: [
@@ -17,6 +22,7 @@ import { exposureBars } from '../lib/exposure-bars';
     CompactCurrencyPipe,
     BarList,
     BlockState,
+    HistoryDialog,
     Metric,
     MoreLink,
     Section,
@@ -29,4 +35,7 @@ export class PerformanceMetrics {
   protected readonly policyStore = inject(PolicyStore);
   protected readonly level = computed(() => winnability(this.account().winnability).level);
   protected readonly exposure = computed(() => exposureBars(this.policyStore.items()));
+
+  /** The charts of the View history and View trend dialogs. */
+  protected readonly history = computed(() => historyCharts(this.account().history));
 }

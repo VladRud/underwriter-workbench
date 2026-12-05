@@ -21,6 +21,8 @@ const MARGIN = 2;
 export class LineChart {
   readonly points = input.required<readonly ChartPoint[]>();
   readonly label = input.required<string>();
+  /** `sm` fits a card (the winnability trend); `lg` fills a dialog. */
+  readonly size = input<'sm' | 'lg'>('sm');
 
   protected readonly height = HEIGHT;
   /** The polyline in a 100 × 40 box. */

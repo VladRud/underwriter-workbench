@@ -1,8 +1,8 @@
 <!-- The queue scrolls inside the card, so the row keeps the height of the goals column. -->
-<!-- Six whole rows (40px header + 6 × 61px), then the queue scrolls. -->
-<div hlmTableContainer class="max-h-[25.5rem] overflow-y-auto">
+<!-- Six whole rows (32px header + 6 × 62px), then the queue scrolls. -->
+<div hlmTableContainer class="max-h-[25.25rem] overflow-y-auto">
   <table hlmTable>
-    <thead hlmTHead class="sticky top-0 z-10">
+    <thead hlmTHead sticky>
       <tr hlmTr>
         <th hlmTh>Originator</th>
         <th hlmTh>Client / Line</th>
@@ -14,7 +14,7 @@
     </thead>
     <tbody hlmTBody>
       @for (task of store.filteredTasks(); track task.id) {
-        <tr hlmTr>
+        <tr hlmTr [attr.aria-busy]="taskStore.isPending(task.id) || null">
           <td hlmTd>
             <div class="flex items-center gap-2">
               <hlm-avatar>
@@ -31,7 +31,13 @@
           </td>
           <td hlmTd>{{ task.type }}</td>
           <td hlmTd>
-            <app-task-status-dot [status]="task.status" />
+            <div class="flex items-center gap-2">
+              <app-task-status-dot [status]="task.status" />
+              @if (taskStore.isPending(task.id)) {
+                <hlm-spinner aria-hidden="true" />
+                <span class="sr-only">Saving…</span>
+              }
+            </div>
           </td>
           <td hlmTd>{{ task.createdAt | date: 'MM/dd/yyyy' }}</td>
           <td hlmTd>
@@ -50,6 +56,15 @@
                 <a hlmDropdownMenuItem [routerLink]="['/', accountsPath, task.accountId]">
                   Open account
                 </a>
+                <button
+                  hlmDropdownMenuItem
+                  [disabled]="
+                    task.status === Completed || taskStore.isPending(task.id) || !canEdit()
+                  "
+                  (triggered)="taskStore.complete(task.id)"
+                >
+                  Mark as completed{{ canEdit() ? '' : ' (underwriters only)' }}
+                </button>
               </hlm-dropdown-menu>
             </ng-template>
           </td>

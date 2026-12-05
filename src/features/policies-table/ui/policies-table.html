@@ -1,91 +1,145 @@
 @let target = account().lossRatioTarget;
 <app-section heading="Policies" label="Policies table">
-  <div hlmCard>
+  <!-- A deleted row takes its ⋮ with it: focus stays in the block. -->
+  <div hlmCard appFocusFallback>
     <div hlmCardContent class="flex flex-col gap-6">
-      <div class="flex flex-wrap items-center gap-3">
+      <div class="flex flex-wrap items-center gap-2">
         <label for="policies-search" class="sr-only">Search policies</label>
         <input
           #search
           hlmInput
-          id="policies-search"
+          size="toolbar"
           type="search"
+          id="policies-search"
           placeholder="Search"
-          class="w-64"
-          [value]="table.state().text"
-          (input)="table.patch({ text: search.value })"
+          [value]="store.state().text"
+          (input)="store.patch({ text: search.value })"
         />
-        <app-filter-menu [table]="table" [groups]="table.filterMenu()" />
+        <app-filter-menu [table]="store" [sections]="store.filterMenu()" />
+        <app-group-menu
+          [options]="store.groupMenu"
+          [value]="store.state().group"
+          (valueChange)="store.patch({ group: $event })"
+        />
+        <!-- The form is a child route: a viewer who follows the link lands on /forbidden. -->
+        <a appPill active size="toolbar" routerLink="policies/new" scroll="manual" class="ms-auto">
+          + Add policy
+        </a>
       </div>
       <app-block-state
-        [resource]="table.policies"
-        [empty]="table.filteredPolicies().length === 0"
-        [emptyText]="table.emptyText()"
+        [resource]="policyStore.policies"
+        [empty]="store.empty()"
+        [emptyText]="store.emptyText()"
       >
         <ng-template>
           <div hlmTableContainer>
             <table hlmTable>
               <thead hlmTHead>
                 <tr hlmTr>
-                  <th hlmTh>Line</th>
-                  <th hlmTh>Eff. date</th>
-                  <th hlmTh>Exp. date</th>
-                  <th hlmTh>Status</th>
-                  <th hlmTh>Expiring tech</th>
-                  <th hlmTh>Expiring premium</th>
-                  <th hlmTh>Renewal to tech</th>
-                  <th hlmTh>Renewal tech</th>
-                  <th hlmTh>Renewal premium</th>
-                  <th hlmTh>Rate change</th>
-                  <th hlmTh>Loss ratio</th>
+                  @for (column of columns; track column) {
+                    <th hlmTh>{{ column }}</th>
+                  }
+                  <th hlmTh><span class="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody hlmTBody>
-                @for (policy of table.filteredPolicies(); track policy.id) {
-                  <tr
-                    #row
-                    hlmTr
-                    tabindex="-1"
-                    [attr.data-policy-id]="policy.id"
-                    [attr.data-state]="policy.id === policyStore.selectedId() ? 'selected' : null"
-                    [attr.aria-current]="policy.id === policyStore.selectedId() ? 'true' : null"
-                  >
-                    <td hlmTd>
-                      <div class="flex items-center gap-2">
-                        <app-lob-icon filled [lob]="policy.lob" />
-                        {{ policy.lob }}
-                      </div>
-                      <div class="meta-text">{{ policy.policyNo }}</div>
-                    </td>
-                    <td hlmTd>{{ (policy.effective | date: 'MM/dd/yyyy') ?? 'Pending' }}</td>
-                    <td hlmTd>{{ (policy.expiration | date: 'MM/dd/yyyy') ?? 'Pending' }}</td>
-                    <td hlmTd><app-policy-status-dot [status]="policy.status" /></td>
-                    <td hlmTd>{{ policy.expiringTech | usd }}</td>
-                    <td hlmTd>
-                      {{ policy.expiringPremium | usd }}
-                    </td>
-                    <td hlmTd>{{ policy.renewalToTech | usd }}</td>
-                    <td hlmTd>{{ policy.renewalTech | usd }}</td>
-                    <td hlmTd>
-                      <span class="figure-strong">{{ policy.premium | usd }}</span>
-                    </td>
-                    <td hlmTd>
-                      <app-rate-change
-                        [premium]="policy.premium"
-                        [expiringPremium]="policy.expiringPremium"
-                      />
-                    </td>
-                    <td hlmTd>
-                      <app-loss-ratio-badge [lossRatio]="policy.lossRatio" [target]="target" />
-                    </td>
-                  </tr>
-                }
-              </tbody>
-              @let total = table.totals();
+              @for (group of store.rowGroups(); track group.value) {
+                <tbody hlmTBody>
+                  @if (group.label !== null) {
+                    <tr hlmTr>
+                      <th hlmTh scope="rowgroup" [attr.colspan]="columns.length + 1">
+                        {{ group.label }}
+                      </th>
+                    </tr>
+                  }
+                  @for (policy of group.rows; track policy.id) {
+                    @let pending = policyStore.isPending(policy.id);
+                    <tr
+                      #row
+                      hlmTr
+                      tabindex="-1"
+                      [attr.aria-busy]="pending || null"
+                      [attr.data-policy-id]="policy.id"
+                      [attr.data-state]="policy.id === policyStore.selectedId() ? 'selected' : null"
+                      [attr.aria-current]="policy.id === policyStore.selectedId() ? 'true' : null"
+                    >
+                      <td hlmTd>
+                        <div class="flex items-center gap-2">
+                          <app-lob-icon filled [lob]="policy.lob" />
+                          <span class="figure-strong">{{ policy.lob }}</span>
+                        </div>
+                        <div class="meta-text">{{ policy.policyNo }}</div>
+                      </td>
+                      <td hlmTd>{{ (policy.effective | date: 'MM/dd/yyyy') ?? 'Pending' }}</td>
+                      <td hlmTd>{{ (policy.expiration | date: 'MM/dd/yyyy') ?? 'Pending' }}</td>
+                      <td hlmTd>
+                        <div class="flex items-center gap-2">
+                          <app-policy-status-dot [status]="policy.status" />
+                          @if (pending) {
+                            <hlm-spinner aria-hidden="true" />
+                            <span class="sr-only">Saving…</span>
+                          }
+                        </div>
+                      </td>
+                      <td hlmTd>{{ policy.expiringTech | usd }}</td>
+                      <td hlmTd>
+                        {{ policy.expiringPremium | usd }}
+                      </td>
+                      <td hlmTd>{{ policy.renewalToTech | usd }}</td>
+                      <td hlmTd>{{ policy.renewalTech | usd }}</td>
+                      <td hlmTd>
+                        <span class="figure-strong">{{ policy.premium | usd }}</span>
+                      </td>
+                      <td hlmTd>
+                        <app-rate-change
+                          [premium]="policy.premium"
+                          [expiringPremium]="policy.expiringPremium"
+                        />
+                      </td>
+                      <td hlmTd>
+                        <app-loss-ratio-badge [lossRatio]="policy.lossRatio" [target]="target" />
+                      </td>
+                      <td hlmTd>
+                        <button
+                          appPill
+                          variant="ring"
+                          size="icon"
+                          align="end"
+                          [hlmDropdownMenuTrigger]="menu"
+                          [attr.aria-label]="'Actions for policy ' + policy.policyNo"
+                        >
+                          <ng-icon name="lucideEllipsisVertical" aria-hidden="true" />
+                        </button>
+                        <ng-template #menu>
+                          <hlm-dropdown-menu>
+                            @if (pending) {
+                              <button hlmDropdownMenuItem disabled>Saving…</button>
+                            } @else {
+                              <a
+                                hlmDropdownMenuItem
+                                scroll="manual"
+                                [routerLink]="['policies', policy.id, 'edit']"
+                              >
+                                Edit
+                              </a>
+                              <a
+                                hlmDropdownMenuItem
+                                scroll="manual"
+                                [routerLink]="['policies', policy.id, 'delete']"
+                              >
+                                Delete
+                              </a>
+                            }
+                          </hlm-dropdown-menu>
+                        </ng-template>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              }
+              @let total = store.totals();
               <tfoot hlmTFoot>
                 <tr hlmTr>
-                  <td hlmTd role="rowheader" colspan="4" class="text-end">
-                    TOTAL ({{ total.count }})
-                  </td>
+                  <td hlmTd role="rowheader" colspan="4" align="end">TOTAL ({{ total.count }})</td>
                   <td hlmTd>{{ total.expiringTech | usd }}</td>
                   <td hlmTd>{{ total.expiringPremium | usd }}</td>
                   <td hlmTd>{{ total.renewalToTech | usd }}</td>
@@ -100,6 +154,7 @@
                   <td hlmTd>
                     <app-loss-ratio-badge [lossRatio]="total.lossRatio" [target]="target" />
                   </td>
+                  <td hlmTd></td>
                 </tr>
               </tfoot>
             </table>

@@ -7,7 +7,8 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground [a]:hover:bg-primary/80',
+        // Theme: the message status badges are navy on the mockup.
+        default: 'bg-brand text-primary-foreground [a]:hover:bg-brand/80',
         secondary: 'bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80',
         destructive:
           'bg-destructive/10 [a]:hover:bg-destructive/20 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 text-destructive dark:bg-destructive/20',
@@ -20,7 +21,7 @@ const badgeVariants = cva(
         warning: 'bg-warning text-warning-foreground font-semibold',
         danger: 'bg-destructive text-primary-foreground font-semibold',
         // A filled navy badge (appetite) and a blue outlined one (triage, winnability).
-        accent: 'bg-accent text-accent-foreground',
+        accent: 'bg-accent text-accent-foreground font-semibold',
         info: 'border-info text-info',
         // Theme: a count next to a menu group, a rounded square as on the mockup; the open group's is outlined.
         counter: 'h-10 min-w-9 rounded-lg bg-muted text-2xl font-normal text-foreground',
@@ -31,6 +32,8 @@ const badgeVariants = cva(
       size: {
         default: '',
         lg: 'h-7 px-3 text-base',
+        // The Overall Score pill (39px).
+        xl: 'h-10 px-3 text-base',
       },
     },
     defaultVariants: {

@@ -1,10 +1,11 @@
 import { Component, input, output } from '@angular/core';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
+
+import { Pill } from '../pill/pill';
 
 /** "Previous · Page 2 of 5 · Next". Knows nothing about the list; hidden on the only page there is. */
 @Component({
   selector: 'app-pager',
-  imports: [HlmButtonImports],
+  imports: [Pill],
   templateUrl: './pager.html',
 })
 export class Pager {

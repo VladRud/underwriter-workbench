@@ -63,6 +63,9 @@ export class HlmDialogContent {
   );
   public readonly closeLabel = input<string>(this._dialogContext?.$closeLabel ?? 'Close');
 
+  /** Theme: `md` for a short dialog, `lg` for a two-column form or a chart. */
+  public readonly size = input<'md' | 'lg'>('md');
+
   public readonly state = computed(() => this._dialogRef?.state() ?? 'closed');
 
   public readonly component = this._dialogContext?.$component;
@@ -70,7 +73,8 @@ export class HlmDialogContent {
 
   constructor() {
     classes(() => [
-      'bg-popover text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 ring-foreground/10 grid max-w-[calc(100%-2rem)] gap-6 rounded-xl p-6 text-sm ring-1 duration-100 sm:max-w-md relative mx-auto w-[calc(100vw-2rem)] outline-none sm:mx-0',
+      'bg-popover text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 ring-foreground/10 grid max-w-[calc(100%-2rem)] gap-6 rounded-xl p-6 text-sm ring-1 duration-100 relative mx-auto w-[calc(100vw-2rem)] outline-none sm:mx-0',
+      this.size() === 'lg' ? 'sm:max-w-2xl' : 'sm:max-w-md',
       this._dynamicComponentClass,
     ]);
   }

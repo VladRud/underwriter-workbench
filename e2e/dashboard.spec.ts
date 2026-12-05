@@ -88,3 +88,13 @@ test('a filter picked while typing a search keeps the typed text', async ({ page
   await expect(page).toHaveURL(/acc-status=Active.*acc-name_like=nor/);
   await expect(search).toHaveValue('nor');
 });
+
+test('no page scrolls sideways on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const url of ['/dashboard', '/accounts/101']) {
+    await page.goto(url);
+    await expect(page.locator('main table').first()).toBeVisible();
+    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scrollWidth, url).toBe(360);
+  }
+});

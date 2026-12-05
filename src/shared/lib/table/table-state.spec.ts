@@ -3,7 +3,7 @@ import { SortOrder } from '@shared/api';
 
 import { TableState } from './table-state';
 
-class Table extends TableState<{ search: string; tags: string[] }, 'name'> {
+class Table extends TableState<{ search: string; tags: string[] }, 'name', 'kind'> {
   readonly rows = signal<number | undefined>(25);
   constructor() {
     super({ search: '', tags: [] }, 'items');
@@ -21,6 +21,7 @@ describe('TableState', () => {
       tags: [],
       sort: null,
       order: SortOrder.Asc,
+      group: null,
       page: 1,
     });
     expect(table.pageSize).toBe(10);
@@ -96,5 +97,12 @@ describe('TableState', () => {
     expect(table.emptyText()).toBe('No items yet.');
     table.toggle('tags', 'a');
     expect(table.emptyText()).toBe('No items match the filters.');
+  });
+
+  it('goes back to page 1 when the grouping changes', () => {
+    const table = new Table();
+    table.patch({ page: 2 });
+    table.patch({ group: 'kind' });
+    expect(table.state()).toMatchObject({ group: 'kind', page: 1 });
   });
 });

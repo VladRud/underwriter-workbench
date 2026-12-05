@@ -1,19 +1,21 @@
 import { computed, linkedSignal, type Signal, signal, type WritableSignal } from '@angular/core';
 import { SortOrder } from '@shared/api';
 
-/** A table's whole state as one object: its filters (named as the server names them, e.g. `name_like`), sort and page. */
-export type TableQuery<F extends object, S extends string> = F & {
+/** A table's whole state as one object: its filters (named as the server names them, e.g. `name_like`), sort, group and page. */
+export type TableQuery<F extends object, S extends string, G extends string = never> = F & {
   /** `null` keeps the source's own order. */
   sort: S | null;
   order: SortOrder;
+  /** The row field the rows are grouped by (`groupRows`); `null` for no groups. Like a sort, it goes back to page 1. */
+  group: G | null;
   page: number;
 };
 
 /** The filters that hold a list of values (checkbox filters). */
 export type ListKey<F> = { [K in keyof F]: F[K] extends readonly unknown[] ? K : never }[keyof F];
 
-/** A checkbox filter as a Filter menu shows it: the filter, its heading and its values (with labels where they differ). */
-export interface FilterGroup<K extends string = string> {
+/** A checkbox filter as a section of the Filter menu: the filter, its heading and its values (with labels where they differ). */
+export interface FilterSection<K extends string = string> {
   /** A checkbox filter of the table: `ListKey<Filters>`. */
   key: K;
   label: string;
@@ -29,21 +31,16 @@ export interface FilterControls {
   clearFilters(keys?: readonly string[]): void;
 }
 
-/** The sort orders as a menu shows them. */
-export const SORT_ORDERS = [
-  { order: SortOrder.Asc, label: 'Ascending' },
-  { order: SortOrder.Desc, label: 'Descending' },
-] as const;
-
 /**
  * The state of a table, the ways to change it, and its paging. Knows nothing about where the rows come from
  * or about the URL: the store that extends it says how many rows there are and may mirror the state with `syncWithUrl`.
- * The filters are the fields of the defaults given to the constructor; sort, order and page are added here.
+ * The filters are the fields of the defaults given to the constructor; sort, order, group and page are added here.
  */
-export abstract class TableState<F extends object, S extends string> {
+export abstract class TableState<F extends object, S extends string, G extends string = never> {
   readonly pageSize: number = 10;
+  private readonly query: WritableSignal<TableQuery<F, S, G>>;
   /** The table's one state. Read-only from outside: change it with `patch`, `toggle` or `clearFilters`. */
-  readonly state: Signal<TableQuery<F, S>>;
+  readonly state: Signal<TableQuery<F, S, G>>;
 
   /** Rows in the whole result, across pages; `undefined` while not known yet (e.g. the next page is loading). */
   protected abstract rowCount(): number | undefined;
@@ -54,6 +51,8 @@ export abstract class TableState<F extends object, S extends string> {
     computation: (count, previous) => count ?? previous?.value ?? 0,
   });
   readonly pageCount = computed(() => Math.max(1, Math.ceil(this.total() / this.pageSize)));
+  /** No rows to show: the block shows `emptyText` instead of the table. */
+  readonly empty = computed(() => this.total() === 0);
 
   /** The block's empty-state text: no rows under the filters, or none at all. */
   readonly emptyText = computed(() =>
@@ -68,18 +67,19 @@ export abstract class TableState<F extends object, S extends string> {
     private readonly filterDefaults: F,
     private readonly itemsName: string,
   ) {
-    this.state = signal<TableQuery<F, S>>({
+    this.query = signal<TableQuery<F, S, G>>({
       ...filterDefaults,
       sort: null,
       order: SortOrder.Asc,
+      group: null,
       page: 1,
     });
+    this.state = this.query.asReadonly();
   }
 
   /** Changes part of the state. Any change but the page itself goes back to page 1: the old page may not exist any more. */
-  patch(changes: Partial<TableQuery<F, S>>): void {
-    // The one write: `state` is created writable and only typed read-only for everyone else.
-    (this.state as WritableSignal<TableQuery<F, S>>).update((query) => ({
+  patch(changes: Partial<TableQuery<F, S, G>>): void {
+    this.query.update((query) => ({
       ...query,
       page: 1,
       ...changes,
@@ -98,7 +98,7 @@ export abstract class TableState<F extends object, S extends string> {
   /** The given filters back to their defaults; all of them when none are given. */
   clearFilters(keys: readonly (keyof F)[] = this.filterKeys()): void {
     const defaults = Object.fromEntries(keys.map((key) => [key, this.filterDefaults[key]]));
-    this.patch(defaults as Partial<TableQuery<F, S>>);
+    this.patch(defaults as Partial<TableQuery<F, S, G>>);
   }
 
   /** Whether a checkbox filter has `value` on. */
@@ -110,7 +110,7 @@ export abstract class TableState<F extends object, S extends string> {
   toggle(key: ListKey<F>, value: string): void {
     const list = this.list(key);
     const next = list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
-    this.patch({ [key]: next } as Partial<TableQuery<F, S>>);
+    this.patch({ [key]: next } as Partial<TableQuery<F, S, G>>);
   }
 
   private filterKeys(): (keyof F)[] {

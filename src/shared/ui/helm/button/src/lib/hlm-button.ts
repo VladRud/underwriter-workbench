@@ -5,9 +5,11 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import type { ClassValue } from 'cn';
 import { injectBrnButtonConfig } from './hlm-button.token';
 
-// Theme: buttons are 16px on the mockups (base class below: text-base).
+// Theme: buttons are 16px on the mockups (base class below: text-base). An aria-disabled button looks disabled
+// but keeps focus and hover (an action that just finished keeps keyboard focus; a viewer still gets the tooltip).
+// Its click is checked by the caller.
 export const buttonVariants = cva(
-  "focus-visible:border-ring focus-visible:ring-ring/50 data-[matches-spartan-invalid=true]:ring-destructive/20 dark:data-[matches-spartan-invalid=true]:ring-destructive/40 data-[matches-spartan-invalid=true]:border-destructive dark:data-[matches-spartan-invalid=true]:border-destructive/50 rounded-md border border-transparent bg-clip-padding text-base font-medium focus-visible:ring-3 active:not-aria-[haspopup]:translate-y-px data-[matches-spartan-invalid=true]:ring-3 [&_ng-icon:not([class*='text-'])]:text-[length:--spacing(4)] group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0",
+  "focus-visible:border-ring focus-visible:ring-ring/50 data-[matches-spartan-invalid=true]:ring-destructive/20 dark:data-[matches-spartan-invalid=true]:ring-destructive/40 data-[matches-spartan-invalid=true]:border-destructive dark:data-[matches-spartan-invalid=true]:border-destructive/50 rounded-md border border-transparent bg-clip-padding text-base font-medium focus-visible:ring-3 active:not-aria-[haspopup]:translate-y-px data-[matches-spartan-invalid=true]:ring-3 [&_ng-icon:not([class*='text-'])]:text-[length:--spacing(4)] group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0",
   {
     variants: {
       variant: {
@@ -18,16 +20,19 @@ export const buttonVariants = cva(
           'bg-secondary text-secondary-foreground aria-expanded:bg-secondary aria-expanded:text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]',
         ghost:
           'hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 aria-expanded:bg-muted aria-expanded:text-foreground',
+        // Theme: red text in the lighter danger tone, readable on the dark tint.
         destructive:
-          'bg-destructive/10 hover:bg-destructive/20 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/20 text-destructive focus-visible:border-destructive/40 dark:hover:bg-destructive/30',
+          'bg-destructive/10 hover:bg-destructive/20 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/20 text-danger focus-visible:border-destructive/40 dark:hover:bg-destructive/20',
         // Theme: the lighter blue keeps 4.5:1 on the dark background.
         link: 'text-info underline-offset-4 hover:underline',
         // Theme: a blue-outlined toolbar button (Filter, Sort on the mockup).
         tool: 'border-info bg-transparent text-info hover:bg-info/10',
         // Theme: a light ring on the dark rows (the row ⋮ on the mockups).
-        ring: 'border-foreground bg-transparent hover:bg-muted',
+        ring: 'border-[1.5px] border-foreground bg-transparent hover:bg-muted',
         // Theme: a green-tinted pill (the attachments chip on the mockup).
         soft: 'bg-success/40 font-normal text-foreground hover:bg-success/50',
+        // Theme: a green filled pill with dark text (Apply on the mockup); white on this green fails contrast.
+        success: 'bg-success text-background hover:bg-success/80',
       },
       size: {
         default:
@@ -41,12 +46,21 @@ export const buttonVariants = cva(
         'icon-sm':
           'size-8 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-md',
         'icon-lg': 'size-10',
+        // Theme: the big action pill on the mockup (Apply: 56 tall, 18px text).
+        xl: 'h-14 min-w-44 gap-2 px-6 text-lg font-light',
         // Theme: a link that lines up with the text around it ("Review details →").
         inline: 'h-auto gap-1 p-0 text-base font-normal',
       },
     },
-    // The soft chip is a pill whatever its size (the size sets its own radius).
-    compoundVariants: [{ variant: 'soft', class: 'rounded-full' }],
+    // The soft chip and the success and destructive buttons are pills whatever their size (the size sets its own radius).
+    compoundVariants: [
+      // The attachments chip is 28px tall with roomier sides, as measured.
+      { variant: 'soft', class: 'h-7 rounded-full px-5' },
+      { variant: 'success', class: 'rounded-full' },
+      { variant: 'destructive', class: 'rounded-full' },
+      // Next to an md pill (Cancel), a destructive button keeps the same width.
+      { variant: 'destructive', size: 'lg', class: 'min-w-30' },
+    ],
     defaultVariants: {
       variant: 'default',
       size: 'default',

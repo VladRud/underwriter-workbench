@@ -1,0 +1,17 @@
+@let id = 'reply-' + messageId();
+<form [formRoot]="form" class="flex flex-col gap-2" (keydown)="onKeydown($event)">
+  <hlm-field>
+    <label hlmFieldLabel [for]="id">Your reply</label>
+    <textarea hlmTextarea rows="4" [id]="id" [formField]="form.body"></textarea>
+    <hlm-field-error>{{ form.body().errors()[0]?.message }}</hlm-field-error>
+  </hlm-field>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <span class="meta-text">
+      {{ form.body().value().length }} / {{ maxLength }} · Ctrl+Enter sends, Esc closes
+    </span>
+    <div class="flex gap-2">
+      <button appPill size="md" type="button" (click)="closed.emit()">Cancel</button>
+      <button appPill active size="md" type="submit">Send</button>
+    </div>
+  </div>
+</form>

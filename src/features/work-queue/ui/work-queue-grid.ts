@@ -1,7 +1,8 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TaskStatusDot } from '@entities/task';
+import { AuthStore } from '@entities/session';
+import { TaskStatus, TaskStatusDot, TaskStore } from '@entities/task';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideEllipsisVertical } from '@ng-icons/lucide';
 import { PATHS } from '@shared/config';
@@ -9,11 +10,12 @@ import { initials } from '@shared/lib';
 import { Pill } from '@shared/ui';
 import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 
 import { WorkQueueTableStore } from '../model/work-queue-table.store';
 
-/** The queue's rows: originator, client and line, type, status, date and the row menu. */
+/** The queue's rows: originator, client and line, type, status, date and the row menu (Open account, Mark as completed). */
 @Component({
   selector: 'app-work-queue-grid',
   imports: [
@@ -24,6 +26,7 @@ import { WorkQueueTableStore } from '../model/work-queue-table.store';
     TaskStatusDot,
     HlmAvatarImports,
     HlmDropdownMenuImports,
+    HlmSpinnerImports,
     HlmTableImports,
   ],
   providers: [provideIcons({ lucideEllipsisVertical })],
@@ -31,6 +34,9 @@ import { WorkQueueTableStore } from '../model/work-queue-table.store';
 })
 export class WorkQueueGrid {
   protected readonly store = inject(WorkQueueTableStore);
+  protected readonly taskStore = inject(TaskStore);
+  protected readonly canEdit = inject(AuthStore).canEdit;
+  protected readonly Completed = TaskStatus.Completed;
   protected readonly accountsPath = PATHS.accounts;
   protected readonly initials = initials;
 }

@@ -3,4 +3,7 @@
 <main class="page-container pb-10">
   <router-outlet />
 </main>
-<hlm-toaster theme="dark" />
+<!-- Loaded once the page is idle: it is not needed to show the page, and toasts made before it wait in sonner's store. -->
+@defer (on idle) {
+  <hlm-toaster theme="dark" />
+}

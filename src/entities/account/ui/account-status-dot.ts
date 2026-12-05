@@ -5,7 +5,7 @@ import { AccountStatus } from '../model/account.model';
 
 const TONE: Record<AccountStatus, Tone> = {
   [AccountStatus.Active]: Tone.Success,
-  [AccountStatus.UnderReview]: Tone.Info,
+  [AccountStatus.UnderReview]: Tone.Brand,
   [AccountStatus.Pending]: Tone.Warning,
 };
 

@@ -15,6 +15,6 @@ export class MarketIntelligence {
   protected readonly tone: Record<NewsSeverity, Tone> = {
     [NewsSeverity.High]: Tone.Danger,
     [NewsSeverity.Medium]: Tone.Warning,
-    [NewsSeverity.Info]: Tone.Info,
+    [NewsSeverity.Info]: Tone.Brand,
   };
 }

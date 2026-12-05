@@ -1,23 +1,54 @@
 <section hlmCard variant="panel" aria-labelledby="recommendations-title">
   <div hlmCardHeader>
-    <h4 hlmCardTitle tone="success" id="recommendations-title" class="flex items-center gap-2">
+    <h4
+      hlmCardTitle
+      weight="medium"
+      tone="success"
+      id="recommendations-title"
+      class="flex items-center gap-2"
+    >
       <ng-icon name="lucideRocket" aria-hidden="true" />
       AI-Powered Recommendations
     </h4>
   </div>
   <div hlmCardContent class="pt-4">
-    <app-block-state [resource]="recommendations" emptyText="No recommendations for this account.">
+    <app-block-state
+      [resource]="store.recommendations"
+      emptyText="No recommendations for this account."
+    >
       <ng-template>
         <ul class="flex flex-col gap-6">
-          @for (item of recommendations.value(); track item.id) {
-            <li class="flex flex-col gap-1">
-              <div class="body-text flex flex-wrap items-center gap-2">
-                {{ item.title }}
-                @if (item.status === Status.Applied) {
-                  <span hlmBadge variant="success">Applied</span>
-                }
+          @for (item of store.recommendations.value(); track item.id) {
+            @let applied = item.status === Status.Applied;
+            @let saving = store.isPending(item.id);
+            @let off = applied || saving || !canEdit();
+            <li class="flex flex-wrap items-center justify-between gap-4 pe-5">
+              <div class="flex max-w-210 flex-col gap-1">
+                <p class="body-text">{{ item.title }}</p>
+                <p class="body-muted">{{ item.rationale }}</p>
               </div>
-              <p class="body-muted">{{ item.rationale }}</p>
+              <!-- aria-disabled, not disabled: the button keeps focus once Applied and its tooltip for a viewer;
+                   the same `off` stops its click. -->
+              <button
+                hlmBtn
+                variant="success"
+                size="xl"
+                [hlmTooltip]="viewerHint"
+                [tooltipDisabled]="canEdit()"
+                [attr.aria-disabled]="off || null"
+                [attr.aria-busy]="saving || null"
+                [attr.aria-label]="
+                  (saving ? 'Applying: ' : applied ? 'Applied: ' : 'Apply: ') + item.title
+                "
+                (click)="off || store.apply(item.id)"
+              >
+                @if (saving) {
+                  <hlm-spinner aria-hidden="true" />
+                  Applying…
+                } @else {
+                  {{ applied ? 'Applied' : 'Apply' }}
+                }
+              </button>
             </li>
           }
         </ul>

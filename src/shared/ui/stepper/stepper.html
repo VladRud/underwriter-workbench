@@ -8,12 +8,12 @@
       @if (i > 0) {
         <!-- The dashed line from the previous step; green up to the last step done. -->
         <span
-          class="absolute top-[1.125rem] right-[calc(50%+1.75rem)] left-[calc(-50%+1.75rem)] border-t border-dashed"
+          class="absolute top-[1.25rem] right-[calc(50%+1.875rem)] left-[calc(-50%+1.875rem)] border-t border-dashed"
           [class]="done ? 'border-success' : 'border-muted-foreground'"
           aria-hidden="true"
         ></span>
       }
-      <app-check-mark size="2.25rem" [done]="done" />
+      <app-check-mark size="2.5rem" [done]="done" />
       <span>
         {{ step }}
         @if (done) {

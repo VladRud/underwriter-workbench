@@ -14,18 +14,19 @@
                   class="relative w-full text-start"
                   (click)="policyStore.select(policy.id)"
                 >
+                  <!-- One header holds the title and its lines: they sit as close as on the mockup. -->
                   <span hlmCardHeader>
                     <span hlmCardTitle class="flex items-center gap-2">
                       <app-lob-icon [lob]="policy.lob" />
                       {{ policy.lob }}
                     </span>
-                  </span>
-                  <span hlmCardContent class="flex flex-col">
-                    <span class="body-muted"> Premium: {{ policy.premium | usd }} </span>
-                    <span class="body-muted">
-                      Eff. date: {{ (policy.effective | date: 'MM/dd/yyyy') ?? '---' }}
+                    <span class="flex flex-col">
+                      <span class="body-muted">Premium: {{ policy.premium | usd }}</span>
+                      <span class="body-muted">
+                        Eff. date: {{ (policy.effective | date: 'MM/dd/yyyy') ?? '---' }}
+                      </span>
+                      <span class="sr-only">Show in the policies table</span>
                     </span>
-                    <span class="sr-only">Show in the policies table</span>
                   </span>
                 </button>
               </li>

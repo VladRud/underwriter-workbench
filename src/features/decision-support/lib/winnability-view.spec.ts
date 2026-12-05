@@ -1,16 +1,16 @@
-import { factorBars, positionBars, trendLabel, trendPoints } from './winnability-view';
+import { factorBars, positionBars, trendChart } from './winnability-view';
 
 describe('winnability view', () => {
   it('labels the trend by month and reads it out', () => {
-    const points = trendPoints([
+    const chart = trendChart([
       { month: '2025-01', score: 71 },
       { month: '2025-02', score: 74 },
     ]);
-    expect(points).toEqual([
+    expect(chart.points).toEqual([
       { label: 'Jan', value: 71 },
       { label: 'Feb', value: 74 },
     ]);
-    expect(trendLabel(points)).toBe('Winnability trend: Jan 71%, Feb 74%');
+    expect(chart.label).toBe('Winnability trend: Jan 71%, Feb 74%');
   });
 
   it('puts the score next to the market and the top competitor', () => {

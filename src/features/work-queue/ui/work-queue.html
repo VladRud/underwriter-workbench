@@ -1,15 +1,12 @@
-<section hlmCard class="h-full" aria-labelledby="work-queue-title">
+<!-- A completed task can leave the list under its filter, ⋮ and all: focus stays in the block. -->
+<section hlmCard appFocusFallback class="h-full" aria-labelledby="work-queue-title">
   <div hlmCardHeader>
     <h2 hlmCardTitle id="work-queue-title">Work Queue</h2>
   </div>
   <!-- The gap matches the card spacing, so title, filters and table sit at equal distances. -->
   <div hlmCardContent class="flex flex-col gap-6">
     <app-work-queue-filters />
-    <app-block-state
-      [resource]="store.tasks"
-      [empty]="store.filteredTasks().length === 0"
-      [emptyText]="store.emptyText()"
-    >
+    <app-block-state [resource]="tasks" [empty]="store.empty()" [emptyText]="store.emptyText()">
       <ng-template>
         <app-work-queue-grid />
       </ng-template>

@@ -1,8 +1,19 @@
 <section hlmCard class="h-full" aria-labelledby="quick-actions-title">
   <div hlmCardHeader>
-    <h2 hlmCardTitle id="quick-actions-title">Quick actions</h2>
+    <h2 hlmCardTitle weight="medium" id="quick-actions-title">Quick actions</h2>
   </div>
   <div hlmCardContent class="flex flex-col gap-1">
+    <!-- The dialog opens over the dashboard: its filters stay in the URL and the page stays where it is. -->
+    <a
+      appPill
+      active
+      size="md"
+      routerLink="new-account"
+      queryParamsHandling="preserve"
+      scroll="manual"
+    >
+      New Submission
+    </a>
     @for (action of actions; track action) {
       <a appPill active size="md" [routerLink]="comingSoon">{{ action }}</a>
     }

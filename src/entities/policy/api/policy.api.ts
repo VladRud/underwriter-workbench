@@ -1,6 +1,6 @@
-import { HttpClient, httpResource, HttpResourceRequest } from '@angular/common/http';
+import { HttpClient, HttpContext, httpResource, HttpResourceRequest } from '@angular/common/http';
 import { inject, Injectable, Signal } from '@angular/core';
-import { API_URL, toHttpParams } from '@shared/api';
+import { API_URL, SKIP_ERROR_TOAST, toHttpParams } from '@shared/api';
 
 import { Policy, PolicyDraft } from '../model/policy.model';
 
@@ -18,9 +18,13 @@ export class PolicyApi {
     });
   }
 
-  /** Request for the async validator; the response is a `PolicyNoCheck`. */
+  /** Request for the async validator; the response is a `PolicyNoCheck`. A failed check shows no toast: the form only skips it. */
   checkUniqueRequest(policyNo: string, excludeId?: number): HttpResourceRequest {
-    return { url: `${this.url}/check-unique`, params: toHttpParams({ policyNo, excludeId }) };
+    return {
+      url: `${this.url}/check-unique`,
+      params: toHttpParams({ policyNo, excludeId }),
+      context: new HttpContext().set(SKIP_ERROR_TOAST, true),
+    };
   }
 
   create(accountId: number, draft: PolicyDraft) {
