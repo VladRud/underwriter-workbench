@@ -1,4 +1,5 @@
-<hlm-dialog state="open" (closed)="close()">
+<!-- A click outside must not throw away what was typed. -->
+<hlm-dialog state="open" [closeOnOutsidePointerEvents]="false" (closed)="close()">
   <hlm-dialog-content *hlmDialogPortal="let ctx">
     <hlm-dialog-header>
       <h2 hlmDialogTitle>New account</h2>

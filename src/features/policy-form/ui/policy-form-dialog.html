@@ -1,5 +1,6 @@
-<hlm-dialog state="open" (closed)="close()">
-  <hlm-dialog-content *hlmDialogPortal="let ctx" class="sm:max-w-2xl">
+<!-- A click outside must not throw away what was typed. -->
+<hlm-dialog state="open" [closeOnOutsidePointerEvents]="false" (closed)="close()">
+  <hlm-dialog-content *hlmDialogPortal="let ctx" size="lg">
     <hlm-dialog-header>
       <h2 hlmDialogTitle>{{ editing() ? 'Edit policy' : 'Add policy' }}</h2>
       <p hlmDialogDescription>Fields marked * are required.</p>
@@ -22,9 +23,13 @@
                   autocomplete="off"
                   [formField]="form.policyNo"
                 />
-                @if (form.policyNo().pending()) {
-                  <p class="meta-text" aria-live="polite">Checking the number…</p>
-                }
+                <!-- Always in the page, so screen readers hear the text when it appears. The check also counts
+                     as pending while a number that fails the format waits out the debounce: no text then. -->
+                <p class="meta-text" aria-live="polite">
+                  @if (form.policyNo().pending() && form.policyNo().errors().length === 0) {
+                    Checking the number…
+                  }
+                </p>
                 <hlm-field-error>{{ form.policyNo().errors()[0]?.message }}</hlm-field-error>
               </hlm-field>
 
@@ -90,19 +95,8 @@
 
             <hlm-dialog-footer>
               <button appPill size="md" type="button" (click)="close()">Cancel</button>
-              <button
-                appPill
-                active
-                size="md"
-                type="submit"
-                [disabled]="form().pending() || form().submitting()"
-              >
-                @if (form().submitting()) {
-                  <hlm-spinner aria-hidden="true" />
-                  Saving…
-                } @else {
-                  Save
-                }
+              <button appPill active size="md" type="submit" [disabled]="form().pending()">
+                Save
               </button>
             </hlm-dialog-footer>
           </form>

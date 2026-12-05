@@ -1,10 +1,10 @@
-import { afterNextRender, Component, input, output, signal } from '@angular/core';
+import { afterNextRender, Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, FormRoot, maxLength, validate } from '@angular/forms/signals';
 import { Pill } from '@shared/ui';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 
-export const REPLY_MAX_LENGTH = 2000;
+const REPLY_MAX_LENGTH = 2000;
 
 /**
  * The inline reply under a message: required, up to 2000 characters with a counter.
@@ -24,7 +24,9 @@ export class ReplyForm {
   readonly closed = output();
 
   protected readonly maxLength = REPLY_MAX_LENGTH;
-  private readonly value = signal({ body: '' });
+  /** Text to start from (a reply the server refused). */
+  readonly draft = input('');
+  private readonly value = linkedSignal(() => ({ body: this.draft() }));
   protected readonly form = form(
     this.value,
     (path) => {

@@ -2,7 +2,7 @@
 
 The scope comes from two sources: what the assignment requires (marked **[req]**) and what the mockups show (marked **[mock]**). Anything in neither is out of scope. When a mockup element has no described behaviour, we pick the smallest sensible one. Links to screens the assignment doesn't include lead to the `coming-soon` page.
 
-The viewer role sees everything, but write actions are disabled: Apply and Reply with a tooltip that says why, the menu item Mark as completed with "(underwriters only)". The dialog routes are guarded, so a viewer who follows Add policy, Edit, Delete or "+ New" lands on `/forbidden`.
+The viewer role sees everything, but write actions are disabled: Apply and Reply stay focusable (`aria-disabled`) with a tooltip that says why, the menu item Mark as completed with "(underwriters only)". The dialog routes are guarded, so a viewer who follows Add policy, Edit, Delete or "+ New" lands on `/forbidden`.
 
 ## Shell (every page)
 
@@ -40,7 +40,7 @@ The viewer role sees everything, but write actions are disabled: Apply and Reply
 
 ### accounts-table — My accounts [req + mock]
 
-- Search (`name_like`), Filter (status, appetite, line), Sort (a menu or a click on a column header) and pagination: all on the server and all in the URL (`acc-name_like`, `acc-status`, `acc-appetite`, `acc-primaryLob`, `acc-sort`, `acc-order`, `acc-page`).
+- Search (`name_like`), Filter (status, appetite, line), Sort (a menu or a click on a column header) and pagination: all on the server and all in the URL (`acc-name_like`, `acc-status`, `acc-appetite`, `acc-primaryLob`, `acc-sort`, `acc-order`, `acc-group`, `acc-page`).
 - The search box shows every keystroke; the table gets the text once typing stops for 300 ms.
 - Filter is one pill with a menu of checkbox groups (status and appetite from their enums, lines from the lookups) and Clear filters, which leaves the search alone. The pill is filled while a menu filter is on. Several values of one filter mean "any of them".
 - A click on a column header sorts by it; a second click on the same column flips the order. The Sort menu keeps the order when the field changes.
@@ -92,7 +92,7 @@ The viewer role sees everything, but write actions are disabled: Apply and Reply
 - Message cards with NEW / Responded badges, sender, date and body.
 - Search (subject, sender, body) and a Filter menu (status) run on the client, through `TableState`; the empty state says when nothing matches. They are not in the URL. Group by status or sender puts a heading over each group.
 - "N attachments" opens a popover with the file list; there is no download.
-- Reply: an inline Signal Form (body required, 1–2000 characters, with a counter; Ctrl+Enter sends, Esc closes). It sends `PATCH replies + status responded`, optimistically: the form closes, the badge says Responded, Reply shows a spinner and "Sending…" until the server answers, and both go back if it refuses.
+- Reply: an inline Signal Form (body required, 1–2000 characters, with a counter; Ctrl+Enter sends, Esc closes). It sends `PATCH replies + status responded`, optimistically: the form closes, the badge says Responded, Reply shows a spinner and "Sending…" until the server answers, and if it refuses both go back and the form reopens with the text.
 
 ### policies-table [req + mock]
 
@@ -110,11 +110,11 @@ The viewer role sees everything, but write actions are disabled: Apply and Reply
 | lob, status                              | required                                                                                     |
 | effective, expiration                    | required unless the status is Pending; expiration must be after effective                    |
 | premium, expiringPremium                 | required; between 0 and 100M                                                                 |
-| expiringTech, renewalToTech, renewalTech | 0 or more                                                                                    |
+| expiringTech, renewalToTech, renewalTech | required; 0 or more                                                                          |
 | lossRatio                                | optional, 0–200                                                                              |
 
 - Errors appear inline once a field was touched (focus left it) or after a submit attempt, which touches every field. Fields are spartan's `hlm-field` with `hlm-field-error`, which wire `aria-describedby` and `aria-invalid` themselves, with spartan's default rule for when an error shows.
-- Save is disabled while the number check is pending or the form is submitting, and then shows a spinner and "Saving…".
+- Save is disabled while the number check is pending. The save's loader is on the policy's row (the dialog closes at once). A click outside the dialog doesn't close it, so typed values aren't lost.
 - On an invalid form Save stays enabled: a click shows every error (a disabled Save would leave untouched fields silent).
 - On submit the dialog closes immediately and the row appears as pending. If the server fails, the row rolls back and a toast appears.
 

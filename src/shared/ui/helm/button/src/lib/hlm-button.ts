@@ -6,9 +6,10 @@ import type { ClassValue } from 'cn';
 import { injectBrnButtonConfig } from './hlm-button.token';
 
 // Theme: buttons are 16px on the mockups (base class below: text-base). An aria-disabled button looks disabled
-// but keeps focus (an action that just finished, like Applied, must not drop keyboard focus to the page).
+// but keeps focus and hover (an action that just finished keeps keyboard focus; a viewer still gets the tooltip).
+// Its click is checked by the caller.
 export const buttonVariants = cva(
-  "focus-visible:border-ring focus-visible:ring-ring/50 data-[matches-spartan-invalid=true]:ring-destructive/20 dark:data-[matches-spartan-invalid=true]:ring-destructive/40 data-[matches-spartan-invalid=true]:border-destructive dark:data-[matches-spartan-invalid=true]:border-destructive/50 rounded-md border border-transparent bg-clip-padding text-base font-medium focus-visible:ring-3 active:not-aria-[haspopup]:translate-y-px data-[matches-spartan-invalid=true]:ring-3 [&_ng-icon:not([class*='text-'])]:text-[length:--spacing(4)] group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0",
+  "focus-visible:border-ring focus-visible:ring-ring/50 data-[matches-spartan-invalid=true]:ring-destructive/20 dark:data-[matches-spartan-invalid=true]:ring-destructive/40 data-[matches-spartan-invalid=true]:border-destructive dark:data-[matches-spartan-invalid=true]:border-destructive/50 rounded-md border border-transparent bg-clip-padding text-base font-medium focus-visible:ring-3 active:not-aria-[haspopup]:translate-y-px data-[matches-spartan-invalid=true]:ring-3 [&_ng-icon:not([class*='text-'])]:text-[length:--spacing(4)] group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0",
   {
     variants: {
       variant: {
@@ -21,7 +22,7 @@ export const buttonVariants = cva(
           'hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 aria-expanded:bg-muted aria-expanded:text-foreground',
         // Theme: red text in the lighter danger tone, readable on the dark tint.
         destructive:
-          'bg-destructive/10 hover:bg-destructive/20 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/20 text-danger focus-visible:border-destructive/40 dark:hover:bg-destructive/30',
+          'bg-destructive/10 hover:bg-destructive/20 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/20 text-danger focus-visible:border-destructive/40 dark:hover:bg-destructive/20',
         // Theme: the lighter blue keeps 4.5:1 on the dark background.
         link: 'text-info underline-offset-4 hover:underline',
         // Theme: a blue-outlined toolbar button (Filter, Sort on the mockup).
@@ -46,7 +47,7 @@ export const buttonVariants = cva(
           'size-8 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-md',
         'icon-lg': 'size-10',
         // Theme: the big action pill on the mockup (Apply: 56 tall, 18px text).
-        xl: 'h-14 gap-2 px-6 text-lg',
+        xl: 'h-14 min-w-44 gap-2 px-6 text-lg',
         // Theme: a link that lines up with the text around it ("Review details →").
         inline: 'h-auto gap-1 p-0 text-base font-normal',
       },

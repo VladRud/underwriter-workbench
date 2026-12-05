@@ -38,11 +38,8 @@ export function jsonServerParams({
   return toHttpParams({
     ...Object.fromEntries(trimmed),
     _sort: group ? [group, sort].filter(Boolean).join(',') : sort,
-    _order: group
-      ? [SortOrder.Asc, sort && order].filter(Boolean).join(',')
-      : sort
-        ? order
-        : undefined,
+    // A group sorts ascending, then the sort field in its own order; no order without a sort.
+    _order: [group && SortOrder.Asc, sort && order].filter(Boolean).join(',') || undefined,
     _page: page,
     _limit: pageSize,
   });

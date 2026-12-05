@@ -4,7 +4,6 @@ import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AccountStore } from '@entities/account';
 import { type Message, MessageStatus } from '@entities/message';
-import { OptimisticService } from '@shared/lib';
 
 import { MessagesStore } from './messages.store';
 import { MessagesTableStore } from './messages-table.store';
@@ -27,7 +26,6 @@ describe('MessagesTableStore', () => {
     const id = signal(101);
     TestBed.configureTestingModule({
       providers: [
-        OptimisticService,
         provideHttpClient(),
         provideHttpClientTesting(),
         MessagesTableStore,

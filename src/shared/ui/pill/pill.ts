@@ -4,12 +4,12 @@ import { buttonVariants } from '@spartan-ng/helm/button';
 import { classes } from '@spartan-ng/helm/utils';
 
 /**
- * Sizes from the mockups: filter tabs 32 tall, quick actions 40, nav 48 (24px icons), toolbar buttons 28 tall and
+ * Sizes from the mockups: filter tabs 32 tall, quick actions and Reply 40 (at least 120 wide), nav 48 (24px icons), toolbar buttons 28 tall and
  * at least 100 wide; `icon` is a 24px round icon button with a 14px icon (row ⋮).
  */
 const SIZES = {
   sm: { button: 'sm', extra: '' },
-  md: { button: 'lg', extra: '' },
+  md: { button: 'lg', extra: 'min-w-30' },
   toolbar: { button: 'sm', extra: 'h-7 min-w-25' },
   lg: { button: 'lg', extra: "h-12 gap-2.5 px-4 [&_ng-icon:not([class*='text-'])]:text-2xl" },
   icon: {

@@ -26,7 +26,7 @@ export interface PolicyFormValue {
 }
 
 /** Spaces around the number are allowed: it is checked and saved trimmed. */
-export const POLICY_NO_PATTERN = /^\s*PL-\d{4}-\d{4,8}\s*$/;
+const POLICY_NO_PATTERN = /^\s*PL-\d{4}-\d{4,8}\s*$/;
 const MAX_MONEY = 100_000_000;
 /** How long typing must stop before the policy number is checked on the server. */
 export const UNIQUE_CHECK_DEBOUNCE = 400;

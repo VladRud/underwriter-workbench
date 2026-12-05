@@ -7,15 +7,15 @@ import { OptimisticService } from '@shared/lib';
 @Injectable()
 export class MessagesStore {
   private readonly api = inject(MessageApi);
-  private readonly optimistic = inject(OptimisticService);
   /** The request, for the block's loading and error states. */
   readonly messages = this.api.list(inject(AccountStore).id);
   /** The loaded messages, newest first; empty while loading or after an error. */
+  private readonly writes = new OptimisticService(this.messages);
   readonly items = computed(() => (this.messages.hasValue() ? this.messages.value() : []));
 
   /** Whether a reply to the message is being sent. */
   isPending(id: number): boolean {
-    return this.optimistic.isPending(id);
+    return this.writes.isPending(id);
   }
 
   /** Adds the reply and marks the message responded, at once; takes both back if the server refuses. */
@@ -26,6 +26,6 @@ export class MessagesStore {
       replies: [...message.replies, { body, sentAt: new Date().toISOString() }],
       status: MessageStatus.Responded,
     };
-    return this.optimistic.patch(this.messages, id, changes, this.api.update(id, changes));
+    return this.writes.patch(id, changes, this.api.update(id, changes));
   }
 }

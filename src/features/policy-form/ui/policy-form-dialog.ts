@@ -4,11 +4,9 @@ import { LookupsStore } from '@entities/lookups';
 import { PolicyApi, PolicyStatus, PolicyStore } from '@entities/policy';
 import { routeDialogCloser } from '@shared/lib';
 import { BlockState, Pill } from '@shared/ui';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 
 import { policyFormValue, policySchema, toPolicyDraft } from '../model/policy.schema';
 
@@ -24,7 +22,8 @@ const MONEY_FIELDS = [
 /**
  * Add or edit a policy: the dialog of the child routes `policies/new` and `policies/:policyId/edit`.
  * Save closes it at once; the row shows as pending and rolls back if the server refuses (`PolicyStore`).
- * Save stays enabled on an invalid form: a click marks every field touched, so every error shows.
+ * Save stays enabled on an invalid form (a click touches every field, so every error shows) and is off while
+ * the number is checked. The loader of the save is on the row, not here: the dialog closes at once.
  */
 @Component({
   selector: 'app-policy-form-dialog',
@@ -33,11 +32,9 @@ const MONEY_FIELDS = [
     FormRoot,
     BlockState,
     Pill,
-    HlmButtonImports,
     HlmDialogImports,
     HlmInputImports,
     HlmFieldImports,
-    HlmSpinnerImports,
   ],
   templateUrl: './policy-form-dialog.html',
 })
@@ -70,7 +67,7 @@ export class PolicyFormDialog {
     policySchema((policyNo) => this.api.checkUniqueRequest(policyNo, this.policyId())),
     {
       submission: {
-        // The pending uniqueness check must finish first.
+        // A number whose check is still running counts as invalid; Save is disabled meanwhile anyway.
         ignoreValidators: 'none',
         action: async () => {
           const draft = toPolicyDraft(this.value());

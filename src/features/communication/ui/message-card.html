@@ -28,27 +28,33 @@
       </hlm-popover>
     }
     @if (replying()) {
-      <app-reply-form [messageId]="m.id" (send)="send($event)" (closed)="replying.set(false)" />
+      <app-reply-form
+        [messageId]="m.id"
+        [draft]="draft()"
+        (send)="send($event)"
+        (closed)="closeReply()"
+      />
     } @else {
-      <app-viewer-lock>
-        <button
-          appPill
-          active
-          size="md"
-          class="min-w-30"
-          [disabled]="!canEdit() || sending()"
-          [attr.aria-busy]="sending() || null"
-          [attr.aria-label]="(sending() ? 'Sending reply to ' : 'Reply to ') + m.subject"
-          (click)="replying.set(true)"
-        >
-          @if (sending()) {
-            <hlm-spinner aria-hidden="true" />
-            Sending…
-          } @else {
-            Reply
-          }
-        </button>
-      </app-viewer-lock>
+      <!-- aria-disabled, not disabled: the button keeps focus and its tooltip for a viewer and while it saves. -->
+      <button
+        #replyButton
+        appPill
+        active
+        size="md"
+        [hlmTooltip]="viewerHint"
+        [tooltipDisabled]="canEdit()"
+        [attr.aria-disabled]="!canEdit() || sending() || null"
+        [attr.aria-busy]="sending() || null"
+        [attr.aria-label]="(sending() ? 'Sending reply to ' : 'Reply to ') + m.subject"
+        (click)="openReply()"
+      >
+        @if (sending()) {
+          <hlm-spinner aria-hidden="true" />
+          Sending…
+        } @else {
+          Reply
+        }
+      </button>
     }
   </div>
 </article>

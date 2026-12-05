@@ -1,6 +1,6 @@
 <hlm-dialog>
   <button appMoreLink hlmDialogTrigger>{{ trigger() }}</button>
-  <hlm-dialog-content *hlmDialogPortal="let ctx" class="sm:max-w-2xl">
+  <hlm-dialog-content *hlmDialogPortal="let ctx" size="lg">
     <hlm-dialog-header>
       <h2 hlmDialogTitle>{{ heading() }}</h2>
       <p hlmDialogDescription>{{ account() }}, the last {{ chart().points.length }} months.</p>

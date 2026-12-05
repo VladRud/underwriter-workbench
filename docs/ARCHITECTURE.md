@@ -31,7 +31,7 @@ src/
 │   ├── dashboard/   dashboard.routes.ts (lazy; child new-account + roleGuard)
 │   │                dashboard.page.ts (provides NewAccountStore)
 │   ├── account/     account.routes.ts (lazy; resolves the account; children
-│   │                policies/new, policies/:policyId/edit + roleGuard)
+│   │                policies/new, policies/:policyId/edit, policies/:policyId/delete + roleGuard)
 │   │                account.page.ts (provides AccountStore and PolicyStore)
 │   └── not-found/  forbidden/  coming-soon/
 ├── features/
@@ -48,7 +48,7 @@ src/
 │   ├── policies-table/    ui/ policies-table, delete-policy-dialog · model/policies-table.store
 │   └── policy-form/       ui/policy-form-dialog · model/policy.schema
 ├── entities/
-│   ├── session/      api/auth.interceptor · model/auth.store (root) · lib/role.guard · ui/viewer-lock
+│   ├── session/      api/auth.interceptor · model/auth.store (root) · lib/role.guard
 │   ├── task/         api/task.api · model/task.store (root) · ui/task-status-dot
 │   ├── lookups/      model/lookups.store (root)
 │   ├── account/      api/account.api · lib/ levels, account.resolver · model/ account.store, new-account.store · ui/ account-status-dot, loss-ratio-badge, winnability-badge, winnability-dots
@@ -72,7 +72,7 @@ At the repo root: `mock-api/` (server.js, seed.json, db.json in .gitignore), `e2
 1. A component never calls `HttpClient`. It reads signals from a store, or holds a read-only resource that comes from an entity API.
 2. Each `api/` file is an `XxxApi` class with `@Injectable({ providedIn: 'root' })`, so any layer above can inject it. It only builds `httpResource`s and returns mutation Observables. It holds no state and shows no toasts. Its resource methods are called from the caller's injection context (a store or component field), so each resource is destroyed with its caller.
    - Account-scoped reads take the account id as a required parameter: `PolicyApi.list(accountId: Signal<number>)` reads `/accounts/:id/policies`. Writes go by the entity's own id; `PolicyApi.create(accountId, draft)` also takes it.
-3. Stores keep the resources and expose `computed` values. Mutations go through `OptimisticService` with the store's resource (see Optimistic mutation).
+3. Stores keep the resources and expose `computed` values. Mutations go through the store's own `OptimisticService` (see Optimistic mutation).
 4. Interceptors hold the cross-cutting concerns (`auth.interceptor` in `entities/session`, `error.interceptor` in `shared/api`): the auth header, error → `ApiError` → toast, and one retry for GET requests on status 0 or 5xx. These are the only places that use RxJS operators.
 
 ### Tables and the URL
@@ -85,7 +85,7 @@ At the repo root: `mock-api/` (server.js, seed.json, db.json in .gitignore), `e2
 ### Account page
 
 - `accountResolver` (`entities/account`) loads only `GET /accounts/:id`. The header, attention, metrics, status, compliance and winnability are fields on the account, so they render at once. A 404 shows the not-found page with `RedirectCommand`, keeping the URL.
-- The page component provides the account's stores, so its blocks and the child routes inside its outlet share them. `AccountStore` reads the resolved account from the route data. An entity can't import another entity, so the page creates `PolicyStore` with `AccountStore.id`.
+- The page component provides the account's stores, so its blocks and the child routes inside its outlet share them. `AccountStore` reads the resolved account from the route data..
 - Policies load in `PolicyStore` (entities), which holds their writes too. Several blocks and the policy form share it, so it is an entity store; an entity can't import `AccountStore`, so it is a plain class the page creates with `AccountStore.id`. Messages and recommendations are used by one block each, so their stores live in that feature (`MessagesStore`, `RecommendationsStore`) and inject `AccountStore` themselves.
 - Each block has its own skeleton, empty state and error state with Retry, so a failure in one block doesn't break the others.
 - Moving from `/accounts/101` to `/accounts/102` reuses the same page and its stores, which is why every resource is driven by the `AccountStore.id` signal.
@@ -118,8 +118,8 @@ One theme for both screens, measured from `docs/mockups/*.svg`. Each layer only 
 | `AccountsTableStore` | features/accounts-table, the block's `providers` | `TableState`, in the URL; the page from the server | filter and group menus, row groups, total, pageCount | from `TableState`; reloads when `NewAccountStore` creates an account |
 | `NewAccountStore` | entities/account, the dashboard page's `providers` | the account created last | — | create (not optimistic) |
 | `AccountStore` | entities/account, the account page's `providers` | account from the resolver | id | — |
-| `PolicyStore` | entities/policy, the account page's `providers` | resource, selectedId | items (the loaded policies), isPending (a new policy not saved yet) | add, update, remove (optimistic) |
-| `MessagesTableStore` | features/communication, the block's `providers` | `TableState` (search, status) over the messages resource | filtered messages, filter menu | from `TableState` |
+| `PolicyStore` | entities/policy, the account page's `providers` | resource, selectedId | items (the loaded policies), isPending (a policy being added, edited or deleted) | add, update, remove (optimistic) |
+| `MessagesTableStore` | features/communication, the block's `providers` | `TableState` (search, status, group) over `MessagesStore` | filtered messages, row groups, filter and group menus | from `TableState` |
 | `PoliciesTableStore` | features/policies-table, the block's `providers` | `TableState` (search, status, line) over `PolicyStore` | filteredPolicies, totals of the rows shown, filter menu | from `TableState` |
 | `MessagesStore` | features/communication, the block's `providers` | resource | items | reply (optimistic) |
 | `RecommendationsStore` | features/decision-support, the Recommendations block's `providers` | resource | — | apply (optimistic) |
@@ -130,16 +130,13 @@ Stores are provided by the block or page component that owns them and are destro
 
 ## Optimistic mutation
 
-`OptimisticService` (`shared/lib/optimistic`) remembers which items are being saved, so it is not in root: each owner of writes provides its own instance (the account page for `PolicyStore`, the Communication and Recommendations blocks, the app config for the root `TaskStore`), and ids of different lists never mix. A store passes its list resource, the item's id and the request: `patch(list, id, changes, request)` changes one item, `update(list, id, change, request, settle?)` any change of the list (add, remove):
+`OptimisticService` (`shared/lib/optimistic`) is the writes of one list: the store that owns the list creates it with `new OptimisticService(this.items)` (it injects nothing), so each list has its own and the pending ids of different lists never mix. Its methods take the item and the request:
 
-1. The list remembers its value, shows `change` at once and marks the item as being saved (`isPending(id)`).
-2. The request is awaited with `firstValueFrom`.
-3. On success `settle` may put the server's answer in: a new policy gets its real id in place of the temporary negative one.
-4. On error the list goes back to the remembered value. The promise resolves to `false`; the error toast comes from the interceptor.
-5. Either way the item stops being saved.
-6. If the resource loaded anew meanwhile (the page moved to another account), a late answer leaves the new list alone: a value written here is `local` until the next load.
+- `patch(id, changes, request)` changes one item at once; a refusal puts that item back as it was.
+- `add(item, request)` adds the item at once under a temporary negative id; the server's item replaces it, a refusal takes only that row out.
+- `remove(id, request)` keeps the row until the server confirms, then takes it out; a refusal leaves it.
 
-Known limit (a `shortcut:` in the code): a failed write puts back the whole list, so a write that succeeded meanwhile disappears from the screen until the next load. One user clicks one thing at a time, so it is accepted. Every write shows a loader while it is saved: a policy or task row is dimmed (`aria-busy`) with a spinner next to its status, and its ⋮ menu says "Saving…"; Apply and Reply show a spinner and "Applying…" / "Sending…". Delete is the one write that waits: the row stays, with its loader, until the server confirms (`change` leaves the list as it is, `settle` takes the row out). The policy form closes on Save and leaves the rest to the store, as FEATURES describes.
+While a request is out the item is pending (`isPending(id)`), which the UI shows: a policy or task row is dimmed (`aria-busy`) with a spinner next to its status and its ⋮ menu says "Saving…"; Apply and Reply show a spinner and "Applying…" / "Sending…". A refusal takes back only its own change, so other writes made meanwhile stay, and the error toast comes from the interceptor. A late answer for an item that is no longer in the list (it loaded anew for another account) changes nothing, and a list that is loading is never written. Every method resolves to whether the write saved. The policy form closes on Save and leaves the rest to the store, as FEATURES describes.
 
 ## Errors
 

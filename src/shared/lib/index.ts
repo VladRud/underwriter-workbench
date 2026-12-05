@@ -4,7 +4,7 @@ export { shortMonth } from './format/short-month';
 export { UsdPipe } from './format/usd.pipe';
 export { OptimisticService } from './optimistic/optimistic.service';
 export { routeDialogCloser } from './router/route-dialog';
-export { type GroupOption, groupRows, type RowGroup } from './table/group-rows';
+export { type GroupOption, groupRows } from './table/group-rows';
 export {
   type FilterControls,
   type FilterSection,

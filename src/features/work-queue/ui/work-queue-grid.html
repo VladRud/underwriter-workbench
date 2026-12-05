@@ -42,6 +42,7 @@
           <td hlmTd>{{ task.createdAt | date: 'MM/dd/yyyy' }}</td>
           <td hlmTd>
             <button
+              #actions
               appPill
               variant="ring"
               size="icon"
@@ -61,7 +62,7 @@
                   [disabled]="
                     task.status === Completed || taskStore.isPending(task.id) || !canEdit()
                   "
-                  (triggered)="taskStore.complete(task.id)"
+                  (triggered)="complete(task.id)"
                 >
                   Mark as completed{{ canEdit() ? '' : ' (underwriters only)' }}
                 </button>

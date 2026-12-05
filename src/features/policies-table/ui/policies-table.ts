@@ -24,6 +24,23 @@ import { HlmTableImports } from '@spartan-ng/helm/table';
 
 import { PoliciesTableStore } from '../model/policies-table.store';
 
+/** The search box's id: the delete dialog moves focus there once the deleted row is gone. */
+export const POLICIES_SEARCH_ID = 'policies-search';
+
+const COLUMNS = [
+  'Line',
+  'Eff. date',
+  'Exp. date',
+  'Status',
+  'Expiring tech',
+  'Expiring premium',
+  'Renewal to tech',
+  'Renewal tech',
+  'Renewal premium',
+  'Rate change',
+  'Loss ratio',
+];
+
 /**
  * The account's policies with search, filters and groups, the computed rate change and a TOTAL of the rows shown.
  * A policy selected on a card is scrolled to and highlighted. Add, Edit and Delete link to their dialog routes;
@@ -58,8 +75,9 @@ export class PoliciesTable {
   protected readonly table = inject(PoliciesTableStore);
   protected readonly policyStore = inject(PolicyStore);
   protected readonly account = inject(AccountStore).account;
-  /** The header's columns, actions included: a group heading spans them all. */
-  protected readonly columnCount = 12;
+  /** The columns, as on the mockup; the actions column comes after them. */
+  protected readonly columns = COLUMNS;
+  protected readonly searchId = POLICIES_SEARCH_ID;
 
   private readonly rows = viewChildren<ElementRef<HTMLElement>>('row');
 

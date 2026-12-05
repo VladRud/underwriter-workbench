@@ -31,7 +31,7 @@
           trigger="View history"
           heading="Loss ratio history"
           [account]="account().name"
-          [chart]="lossRatioHistory()"
+          [chart]="history().lossRatio"
         />
       </div>
     </div>
@@ -55,7 +55,7 @@
           trigger="View trend"
           heading="Premium trend"
           [account]="account().name"
-          [chart]="premiumHistory()"
+          [chart]="history().premium"
         />
       </div>
     </div>

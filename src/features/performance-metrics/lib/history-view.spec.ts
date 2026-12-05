@@ -1,4 +1,4 @@
-import { historyLabel, historyPoints } from './history-view';
+import { historyCharts, historyLabel, historyPoints } from './history-view';
 
 describe('history view', () => {
   const history = [
@@ -18,5 +18,11 @@ describe('history view', () => {
     expect(historyLabel('Loss ratio', historyPoints(history, 'lossRatio'), (v) => `${v}%`)).toBe(
       'Loss ratio by month: Jan 30%, Feb 28%',
     );
+  });
+
+  it('builds both dialog charts, premium read out as compact dollars', () => {
+    const charts = historyCharts(history);
+    expect(charts.lossRatio.points.map((point) => point.value)).toEqual([30, 28]);
+    expect(charts.premium.label).toBe('Premium by month: Jan $100, Feb $120');
   });
 });

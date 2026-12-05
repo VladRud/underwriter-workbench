@@ -2,7 +2,6 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { OptimisticService } from '@shared/lib';
 
 import { type Task, TaskStatus, TaskType } from './task.model';
 import { TaskStore } from './task.store';
@@ -21,7 +20,7 @@ const task = (id: number, status: TaskStatus): Task => ({
 describe('TaskStore', () => {
   const setup = async () => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), OptimisticService],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     });
     const store = TestBed.inject(TaskStore);
     const http = TestBed.inject(HttpTestingController);

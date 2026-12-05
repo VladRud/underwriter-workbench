@@ -1,64 +1,104 @@
-import { Injectable, signal, type WritableResource } from '@angular/core';
+import { signal, type WritableResource } from '@angular/core';
 import { firstValueFrom, type Observable } from 'rxjs';
 
 /**
- * Writes to a list resource: the change shows at once, and a failed request puts the list back.
- * The error toast comes from the error interceptor.
- *
- * It remembers which items are being saved (`isPending`), so the UI can show a loader on them. Ids are only unique
- * within one list, so every block or page that writes provides its own instance (`providers: [OptimisticService]`).
+ * Writes to one list resource, made by the store that owns the list (`new OptimisticService(this.items)`).
+ * A change shows at once and the item is pending (a loader in the UI) until the server answers; a refusal takes
+ * back only that change. The error toast comes from the error interceptor. Each method resolves to whether it saved.
  */
-@Injectable()
-export class OptimisticService {
+export class OptimisticService<T extends { id: number }> {
   private readonly pendingIds = signal<ReadonlySet<number>>(new Set());
+  /** Ids for added items until the server gives theirs: negative, so they never clash with real ones. */
+  private nextTempId = -1;
 
-  /** Whether the item is being saved. */
+  constructor(private readonly list: WritableResource<T[]>) {}
+
   isPending(id: number): boolean {
     return this.pendingIds().has(id);
   }
 
-  /** Changes one item of the list (found by id) at once; see `update`. */
-  patch<T extends { id: number }>(
-    list: WritableResource<T[]>,
-    id: number,
-    changes: Partial<T>,
-    request: Observable<unknown>,
-  ): Promise<boolean> {
-    const change = (items: T[]) =>
-      items.map((item) => (item.id === id ? { ...item, ...changes } : item));
-    return this.update(list, id, change, request);
+  /** Changes one item at once; a refusal puts that item back as it was. */
+  patch(id: number, changes: Partial<T>, request: Observable<unknown>): Promise<boolean> {
+    const before = this.find(id);
+    if (!before) return Promise.resolve(false);
+    return this.write(
+      id,
+      () => this.replace(id, { ...before, ...changes }),
+      request,
+      () => undefined,
+      () => this.replace(id, before),
+    );
   }
 
-  /**
-   * Shows `change` at once and marks item `id` as being saved, then sends `request`. On success `settle` may put
-   * the server's answer in (a new item gets its real id, a deleted one goes); on failure the list goes back to what
-   * it was. Resolves to whether it was saved.
-   *
-   * A list that loaded anew meanwhile (the page moved to another account) is left alone: a value written here
-   * stays `local` until the next load.
-   */
-  async update<T, R>(
-    list: WritableResource<T[]>,
+  /** Adds the item at once under a temporary id; the server's item replaces it, a refusal takes it out. */
+  add(item: Omit<T, 'id'>, request: Observable<T>): Promise<boolean> {
+    const id = this.nextTempId--;
+    return this.write(
+      id,
+      () => this.set([...this.items(), { ...item, id } as T]),
+      request,
+      (saved) => this.replace(id, saved),
+      () => this.drop(id),
+    );
+  }
+
+  /** Keeps the item, pending, until the server confirms, then takes it out; a refusal leaves it. */
+  remove(id: number, request: Observable<unknown>): Promise<boolean> {
+    return this.write(
+      id,
+      () => undefined,
+      request,
+      () => this.drop(id),
+      () => undefined,
+    );
+  }
+
+  private async write<R>(
     id: number,
-    change: (items: T[]) => T[],
+    apply: () => void,
     request: Observable<R>,
-    settle?: (items: T[], saved: R) => T[],
+    settle: (saved: R) => void,
+    rollback: () => void,
   ): Promise<boolean> {
-    const before = list.value();
+    if (!this.list.hasValue()) return false;
     this.setPending(id, true);
-    list.value.update(change);
+    apply();
     try {
       const saved = await firstValueFrom(request);
-      if (settle && list.status() === 'local') list.value.update((items) => settle(items, saved));
+      settle(saved);
       return true;
     } catch {
-      // shortcut: puts back the whole list, so a write that succeeded meanwhile also goes back on screen
-      // (not on the server) until the next load; fine while one user clicks one thing at a time.
-      if (list.status() === 'local') list.value.set(before);
+      rollback();
       return false;
     } finally {
       this.setPending(id, false);
     }
+  }
+
+  private items(): T[] {
+    return this.list.hasValue() ? this.list.value() : [];
+  }
+
+  private find(id: number): T | undefined {
+    return this.items().find((item) => item.id === id);
+  }
+
+  /**
+   * Swaps the item with that id. Does nothing when it isn't in the list: the list loaded anew meanwhile (another
+   * account), and a late answer must not touch it. A list still loading is never written either (that would cancel it).
+   */
+  private replace(id: number, item: T): void {
+    if (this.find(id))
+      this.set(this.items().map((current) => (current.id === id ? item : current)));
+  }
+
+  /** Takes the item with that id out; like `replace`, does nothing when it isn't there. */
+  private drop(id: number): void {
+    if (this.find(id)) this.set(this.items().filter((current) => current.id !== id));
+  }
+
+  private set(items: T[]): void {
+    if (!this.list.isLoading()) this.list.value.set(items);
   }
 
   private setPending(id: number, on: boolean): void {

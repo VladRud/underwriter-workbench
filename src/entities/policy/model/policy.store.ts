@@ -10,12 +10,13 @@ import type { PolicyDraft } from './policy.model';
  */
 export class PolicyStore {
   private readonly api = inject(PolicyApi);
-  private readonly optimistic = inject(OptimisticService);
   /** The request, for a block's loading and error states. */
   readonly policies;
   /** The loaded policies; empty while loading or after an error. */
   readonly items = computed(() => (this.policies.hasValue() ? this.policies.value() : []));
 
+  /** The policies' writes and which policies are being saved. */
+  private readonly writes;
   private readonly selected;
   /** The selected policy (picked on a card); `null` for none, and again for each account. */
   readonly selectedId;
@@ -23,6 +24,7 @@ export class PolicyStore {
   // The fields that need the id are set here: field initializers can't see a constructor parameter.
   constructor(private readonly accountId: Signal<number>) {
     this.policies = this.api.list(accountId);
+    this.writes = new OptimisticService(this.policies);
     this.selected = linkedSignal<number, number | null>({
       source: accountId,
       computation: () => null,
@@ -39,34 +41,21 @@ export class PolicyStore {
 
   /** Whether the policy is being saved (added, edited or deleted): its row shows a loader, and its actions wait. */
   isPending(id: number): boolean {
-    return this.optimistic.isPending(id);
+    return this.writes.isPending(id);
   }
 
-  /** The new row shows at once under a temporary (negative) id and goes away if the server refuses it. */
+  /** The new row shows at once and goes away again if the server refuses it. */
   add(draft: PolicyDraft): Promise<boolean> {
     const accountId = this.accountId();
-    const tempId = -Date.now();
-    return this.optimistic.update(
-      this.policies,
-      tempId,
-      (items) => [...items, { ...draft, accountId, id: tempId }],
-      this.api.create(accountId, draft),
-      (items, saved) => items.map((item) => (item.id === tempId ? saved : item)),
-    );
+    return this.writes.add({ ...draft, accountId }, this.api.create(accountId, draft));
   }
 
   update(id: number, draft: PolicyDraft): Promise<boolean> {
-    return this.optimistic.patch(this.policies, id, draft, this.api.update(id, draft));
+    return this.writes.patch(id, draft, this.api.update(id, draft));
   }
 
   /** The row stays, with its loader, until the server confirms; then it goes. A refusal leaves it as it was. */
   remove(id: number): Promise<boolean> {
-    return this.optimistic.update(
-      this.policies,
-      id,
-      (items) => items,
-      this.api.remove(id),
-      (items) => items.filter((item) => item.id !== id),
-    );
+    return this.writes.remove(id, this.api.remove(id));
   }
 }

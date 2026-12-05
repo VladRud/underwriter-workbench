@@ -34,7 +34,7 @@ Never cut: query params, the resolver, the guard, the interceptor, the policy fo
 4. `aggregate` (weightedAverage, groupBy, share)
 5. `table-state` / `url-sync` (page reset on patch; URL read at start, written on change, other params kept, own writes not read back)
 6. `policy.schema` (debounce, notUnique, network error → null, excludeId)
-7. `policy-form-dialog` (dateOrder; Save disabled while invalid or pending)
+7. `policy-form-dialog` (dateOrder; Save disabled while the number check is pending)
 8. `error.interceptor` (500 → toast + kind, SKIP_ERROR_TOAST, retry only for GET)
 9. `auth.interceptor` + `role.guard`
 10. `accounts-table.store` (cancellation, debounce, statuses, X-Total-Count)

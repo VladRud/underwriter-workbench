@@ -12,7 +12,8 @@ import { TaskStatus } from './task.model';
 export class TaskStore {
   private readonly api = inject(TaskApi);
   readonly tasks = this.api.list();
-  private readonly optimistic = inject(OptimisticService);
+  /** This list's writes and which tasks are being saved. */
+  private readonly writes = new OptimisticService(this.tasks);
 
   /** `null` until the first load succeeds, so the header never shows a fake 0. */
   readonly openTasks = computed(() =>
@@ -23,12 +24,12 @@ export class TaskStore {
 
   /** Whether the task is being saved: its row shows a loader. */
   isPending(id: number): boolean {
-    return this.optimistic.isPending(id);
+    return this.writes.isPending(id);
   }
 
   /** Shows it completed at once (the open count drops with it); takes it back if the server refuses. */
   complete(id: number): Promise<boolean> {
     const changes = { status: TaskStatus.Completed };
-    return this.optimistic.patch(this.tasks, id, changes, this.api.update(id, changes));
+    return this.writes.patch(id, changes, this.api.update(id, changes));
   }
 }

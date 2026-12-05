@@ -20,28 +20,27 @@
                 <p class="body-text">{{ item.title }}</p>
                 <p class="body-muted">{{ item.rationale }}</p>
               </div>
-              <app-viewer-lock>
-                <button
-                  hlmBtn
-                  variant="success"
-                  size="xl"
-                  class="min-w-44"
-                  [disabled]="!canEdit()"
-                  [attr.aria-disabled]="applied || null"
-                  [attr.aria-busy]="saving || null"
-                  [attr.aria-label]="
-                    (saving ? 'Applying: ' : applied ? 'Applied: ' : 'Apply: ') + item.title
-                  "
-                  (click)="applied || store.apply(item.id)"
-                >
-                  @if (saving) {
-                    <hlm-spinner aria-hidden="true" />
-                    Applying…
-                  } @else {
-                    {{ applied ? 'Applied' : 'Apply' }}
-                  }
-                </button>
-              </app-viewer-lock>
+              <!-- aria-disabled, not disabled: the button keeps focus once Applied and its tooltip for a viewer. -->
+              <button
+                hlmBtn
+                variant="success"
+                size="xl"
+                [hlmTooltip]="viewerHint"
+                [tooltipDisabled]="canEdit()"
+                [attr.aria-disabled]="applied || saving || !canEdit() || null"
+                [attr.aria-busy]="saving || null"
+                [attr.aria-label]="
+                  (saving ? 'Applying: ' : applied ? 'Applied: ' : 'Apply: ') + item.title
+                "
+                (click)="apply(item)"
+              >
+                @if (saving) {
+                  <hlm-spinner aria-hidden="true" />
+                  Applying…
+                } @else {
+                  {{ applied ? 'Applied' : 'Apply' }}
+                }
+              </button>
             </li>
           }
         </ul>

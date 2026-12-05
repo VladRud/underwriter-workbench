@@ -3,12 +3,13 @@
   <div hlmCard>
     <div hlmCardContent class="flex flex-col gap-6">
       <div class="flex flex-wrap items-center gap-2">
-        <label for="policies-search" class="sr-only">Search policies</label>
+        <label class="sr-only" [for]="searchId">Search policies</label>
         <input
           #search
           hlmInput
-          id="policies-search"
+          size="toolbar"
           type="search"
+          [id]="searchId"
           placeholder="Search"
           class="w-64"
           [value]="table.state().text"
@@ -35,17 +36,9 @@
             <table hlmTable>
               <thead hlmTHead>
                 <tr hlmTr>
-                  <th hlmTh>Line</th>
-                  <th hlmTh>Eff. date</th>
-                  <th hlmTh>Exp. date</th>
-                  <th hlmTh>Status</th>
-                  <th hlmTh>Expiring tech</th>
-                  <th hlmTh>Expiring premium</th>
-                  <th hlmTh>Renewal to tech</th>
-                  <th hlmTh>Renewal tech</th>
-                  <th hlmTh>Renewal premium</th>
-                  <th hlmTh>Rate change</th>
-                  <th hlmTh>Loss ratio</th>
+                  @for (column of columns; track column) {
+                    <th hlmTh>{{ column }}</th>
+                  }
                   <th hlmTh><span class="sr-only">Actions</span></th>
                 </tr>
               </thead>
@@ -53,7 +46,9 @@
                 <tbody hlmTBody>
                   @if (group.label !== null) {
                     <tr hlmTr>
-                      <th hlmTh scope="rowgroup" [attr.colspan]="columnCount">{{ group.label }}</th>
+                      <th hlmTh scope="rowgroup" [attr.colspan]="columns.length + 1">
+                        {{ group.label }}
+                      </th>
                     </tr>
                   }
                   @for (policy of group.rows; track policy.id) {

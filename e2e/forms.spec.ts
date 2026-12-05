@@ -54,10 +54,17 @@ test('adds a policy: a taken number is refused inline, a free one saves into the
 });
 
 test('deletes a policy through its confirmation route', async ({ page }) => {
+  // Its own policy, made through the API: the test doesn't use up the seed on a reused API.
+  const policyNo = freshPolicyNo();
+  const created = await page.request.post('/api/policies', {
+    headers: { Authorization: 'Bearer e2e' },
+    data: { accountId: 109, policyNo, lob: 'Property', status: 'Pending', premium: 1000 },
+  });
+  expect(created.ok()).toBe(true);
+
   await page.goto('/accounts/109');
   const table = page.locator('app-policies-table');
-  const row = table.locator('tbody tr[data-policy-id]').first();
-  const policyNo = (await row.locator('.meta-text').textContent())!.trim();
+  const row = table.locator('tbody tr', { hasText: policyNo });
   await row.getByRole('button', { name: /^Actions for policy/ }).click();
   await page.getByRole('menuitem', { name: 'Delete' }).click();
 
@@ -70,11 +77,12 @@ test('deletes a policy through its confirmation route', async ({ page }) => {
 });
 
 test('a failed write rolls back and says so (X-Mock-Fail)', async ({ page }) => {
-  await page.route('**/api/recommendations/*', (route) =>
-    route.request().method() === 'PATCH'
-      ? route.continue({ headers: { ...route.request().headers(), 'x-mock-fail': '500' } })
-      : route.continue(),
-  );
+  // The failing PATCH also waits a little, so the loader shows whatever the API's own delay.
+  await page.route('**/api/recommendations/*', async (route) => {
+    if (route.request().method() !== 'PATCH') return route.continue();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    return route.continue({ headers: { ...route.request().headers(), 'x-mock-fail': '500' } });
+  });
   await page.goto('/accounts/111');
   const apply = page.getByRole('button', { name: /^Apply: / }).first();
   await apply.click();
@@ -85,25 +93,23 @@ test('a failed write rolls back and says so (X-Mock-Fail)', async ({ page }) => 
   await expect(page.getByRole('button', { name: /^Applied: / })).toHaveCount(0);
 });
 
-test('a reply marks the message responded', async ({ page }) => {
+test('a reply is sent and marks the message responded', async ({ page }) => {
   await page.goto('/accounts/108');
-  const subject = await page
-    .locator('app-message-card')
-    .filter({ hasText: 'NEW' })
-    .first()
-    .getByRole('heading')
-    .textContent();
-  // Found by its subject: once answered it no longer says NEW.
-  const card = page
-    .locator('app-message-card')
-    .filter({ hasText: subject!.replace('NEW', '').trim() });
+  // Any message will do: the test checks the request it sends, so a message answered by an earlier run works too.
+  const card = page.locator('app-message-card').first();
   await card.getByRole('button', { name: /^Reply to / }).click();
   const box = card.getByLabel('Your reply');
   await expect(box).toBeFocused();
   await box.fill('Thanks, looking into it.');
+
+  const sent = page.waitForRequest(
+    (request) => request.method() === 'PATCH' && /\/api\/messages\/\d+$/.test(request.url()),
+  );
   await box.press('Control+Enter');
+  expect((await sent).postDataJSON()).toMatchObject({ status: 'responded' });
   await expect(card.getByLabel('Your reply')).toHaveCount(0);
   await expect(card).toContainText('Responded');
+  await expect(card.getByRole('button', { name: /^Reply to / })).toBeFocused();
 });
 
 test('a viewer sees write actions off and lands on /forbidden at the policy form', async ({
