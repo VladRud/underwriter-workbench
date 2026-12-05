@@ -1,10 +1,10 @@
 <app-section heading="Policies">
   <div hlmCard>
     <div hlmCardContent>
-      <app-block-state [resource]="store.policies" [rows]="2" emptyText="No policies yet.">
+      <app-block-state [resource]="policyStore.policies" [rows]="2" emptyText="No policies yet.">
         <ng-template>
           <ul class="flex gap-4 overflow-x-auto pb-1">
-            @for (policy of store.policies.value(); track policy.id) {
+            @for (policy of policyStore.items(); track policy.id) {
               <li class="flex shrink-0 grow basis-64">
                 <!-- `relative` keeps the sr-only hint inside the scrolling row (no sideways page scroll). -->
                 <button
@@ -12,7 +12,7 @@
                   hlmCard
                   variant="panel"
                   class="relative w-full text-start"
-                  (click)="store.select(policy.id)"
+                  (click)="policyStore.select(policy.id)"
                 >
                   <span hlmCardHeader>
                     <span hlmCardTitle class="flex items-center gap-2">
@@ -21,9 +21,7 @@
                     </span>
                   </span>
                   <span hlmCardContent class="flex flex-col">
-                    <span class="body-muted">
-                      Premium: {{ policy.premium | currency: 'USD' : 'symbol' : '1.0-0' }}
-                    </span>
+                    <span class="body-muted"> Premium: {{ policy.premium | usd }} </span>
                     <span class="body-muted">
                       Eff. date: {{ (policy.effective | date: 'MM/dd/yyyy') ?? '---' }}
                     </span>

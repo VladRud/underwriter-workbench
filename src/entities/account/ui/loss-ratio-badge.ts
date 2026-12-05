@@ -15,8 +15,8 @@ export class LossRatioBadge {
   /** `null` (no loss history yet) shows N/A. */
   readonly lossRatio = input.required<number | null>();
   readonly target = input.required<number>();
-  protected readonly variant = computed(() => {
-    const lossRatio = this.lossRatio();
-    return lossRatio === null ? null : TONE_BADGE[lossRatioTone(lossRatio, this.target())];
-  });
+  /** Only read while the loss ratio is known. */
+  protected readonly variant = computed(
+    () => TONE_BADGE[lossRatioTone(this.lossRatio() ?? 0, this.target())],
+  );
 }

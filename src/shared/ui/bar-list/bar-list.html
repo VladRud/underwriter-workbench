@@ -1,11 +1,11 @@
 <!-- One grid for all rows, so every bar has the same length whatever its label. -->
-<ul class="grid grid-cols-[minmax(4rem,1fr)_auto] gap-x-4 gap-y-3 text-lg">
+<ul class="grid grid-cols-[minmax(4rem,1fr)_auto] gap-x-4 gap-y-2 text-lg leading-tight">
   @for (bar of bars(); track bar.label) {
     <li class="col-span-2 grid grid-cols-subgrid items-center">
       <span class="h-5 overflow-hidden rounded-full bg-border" aria-hidden="true">
         <span class="block h-full rounded-full" [class]="fill" [style.width.%]="bar.value"></span>
       </span>
-      <span>
+      <span [class.text-muted-foreground]="bar.muted">
         {{ bar.label }}: <strong class="font-semibold">{{ bar.valueLabel }}</strong>
       </span>
     </li>

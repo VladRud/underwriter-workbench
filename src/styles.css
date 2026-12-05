@@ -63,7 +63,7 @@
   --chart-3: #fdd261;
   --chart-4: #dc2626;
   --chart-5: #8b5cf6;
-  --background: #131824;
+  --background: #121622;
   --foreground: #e5e7eb;
   --card: #1e2233;
   --card-foreground: #e5e7eb;
@@ -117,7 +117,9 @@
  * Typography, measured from the mockups (docs/mockups/*.svg).
  *
  * The scale: Tailwind's own steps (so the helm class merge knows them), 3xl and 5xl retuned —
- * 12 xs · 14 sm · 16 base · 18 lg · 24 2xl · 32 3xl · 56 5xl. Weights: 300, 400, 500, 600.
+ * 12 xs · 14 sm · 16 base · 18 lg · 24 2xl · 32 3xl · 56 5xl. Weights: 400 by default; 500 for section titles, pills,
+ * buttons, table headers, field labels and badges; 600 for emphasised values (status badges, exposure and position
+ * values, goal labels); 300 for metrics and muted explanatory text (metric notes, muted lines in cards).
  *
  * Templates don't pick sizes, weights or colours: they use a role below, or a helm part that carries its role
  * (hlmCardTitle 24, hlmCardDescription 14 muted, table cells 16, table headers 12 caps, buttons and pills 16 medium).
@@ -140,6 +142,11 @@
 /* A group title in a side menu ("RISK ASSESSMENT"). */
 @utility group-title {
   @apply text-2xl uppercase;
+}
+
+/* A large panel title ("Winnability"), the metric size at regular weight. */
+@utility display-title {
+  @apply text-5xl font-normal;
 }
 
 /* A metric ("25%", "Very Strong") and the words next to or under it ("vs 42% target"). */
@@ -188,7 +195,7 @@
 
 /* The page width and side gutter shared by the header, the nav and the page content. */
 @utility page-container {
-  @apply mx-auto max-w-[1680px] px-4 md:px-8;
+  @apply mx-auto max-w-[1680px] px-4;
 }
 
 @layer base {
@@ -197,5 +204,9 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  /* An address is a block of plain text here, not italics. */
+  address {
+    font-style: normal;
   }
 }

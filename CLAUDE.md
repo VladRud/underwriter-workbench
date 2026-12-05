@@ -46,7 +46,7 @@ src/
 - Imports go downward only: `app → pages → features → entities → shared`. Nothing imports upward or sideways.
 - Features never import other features. Entities never import other entities. Put shared code one layer down.
   - A dialog opened from two places is a child route, linked from both places (`/dashboard/new-account`, `/accounts/:id/policies/new`).
-- Import a slice only through its `index.ts`, using the aliases `@app @pages @features @entities @shared`. `eslint-plugin-boundaries` enforces both rules.
+- Import a slice only through its `index.ts` (specs may also import a slice's `testing.ts` builders), using the aliases `@app @pages @features @entities @shared`. `eslint-plugin-boundaries` enforces both rules.
 - Segments inside a slice are `ui/` (rendering only), `model/` (stores, types, form schemas), `api/` (HTTP only, no state) and `lib/` (pure functions, plus the guards and resolvers the router calls).
 - The header is independent. It lives in `features/header`, is rendered once by the shell, and must never know about pages.
 
@@ -96,7 +96,7 @@ src/
 - The look is one theme, in layers (see `docs/ARCHITECTURE.md`, Theme): tokens in `styles.css` → helm theming (with `variant` / `size` / `tone` inputs) → text roles in `styles.css` → our shared components → templates.
 - `docs/mockups/*.svg` hold the exact geometry (colours, borders, radii, sizes; text is outlined, so measure glyph heights). Check UI against them, not only against the PNGs.
 - Use helm components as they are, with their `variant`, `size` and `tone` inputs. Templates in features, pages and entities hold only layout classes (flex, grid, gap, width, spacing, `sr-only`) and the text roles from `styles.css`: `page-title`, `section-title`, `group-title`, `metric`, `metric-note`, `body-text`, `body-muted`, `meta-text`, `label-caps`, `caption-caps`, `figure-strong`, `figure-accent`, plus the rules `divided-x`, `dashed-rule-e`. No raw sizes, weights or colours there; if a case has no role, add a role (or a helm variant) instead of styling one block. `hlmCardDescription` goes only in a card header; elsewhere use `meta-text`.
-- Write our own component only when Spartan has nothing equivalent: target-gauge, target-progress, winnability-badge, stepper, line-chart, bar-list, ranked-bar-list, block-state, the `appPill` button shape, and the repeated page patterns `app-section` (section title + content), `app-metric` (big figure + note), `a[appMoreLink]` ("See more →") and `app-check-mark`. Raw scale classes are allowed only inside these components. Tables are plain helm tables; sort headers and row focus live in the table component until a second table needs them.
+- Write our own component only when Spartan has nothing equivalent: target-gauge, target-progress, winnability-badge, stepper, line-chart, bar-list, ranked-bar-list, block-state, the `appPill` button shape, and the repeated page patterns `app-section` (section title + content), `app-metric` (big figure + note), `a[appMoreLink]` ("See more →"), `app-check-mark`, `app-dot-scale`, `app-color-icon` (palette `Swatch`) and `app-filter-menu` (imported from `@shared/ui/filter-menu`: it pulls in the CDK overlay, so it stays out of the initial `@shared/ui` barrel). Raw scale classes are allowed only inside these components. Tables are plain helm tables; sort headers and row focus live in the table component until a second table needs them.
 - A11y:
   - every icon button gets an `aria-label` with context;
   - tables use roving focus and `aria-sort`;

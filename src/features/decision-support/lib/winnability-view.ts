@@ -16,8 +16,8 @@ export function trendLabel(points: readonly ChartPoint[]): string {
 export function positionBars(score: number, { market, topCompetitor }: WinnabilityInsights): Bar[] {
   return [
     { label: 'Your score', value: score },
-    { label: 'Market Avg', value: market },
-    { label: 'Top competitor', value: topCompetitor },
+    { label: 'Market Avg', value: market, muted: true },
+    { label: 'Top competitor', value: topCompetitor, muted: true },
   ].map((bar) => ({ ...bar, valueLabel: `${bar.value}%` }));
 }
 

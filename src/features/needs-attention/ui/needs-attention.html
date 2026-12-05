@@ -1,4 +1,4 @@
-<section hlmCard variant="warning" aria-labelledby="attention-title">
+<section hlmCard variant="warning" size="sm" aria-labelledby="attention-title">
   <div hlmCardHeader>
     <h2 hlmCardTitle tone="warning" id="attention-title" class="flex items-center gap-2">
       <ng-icon name="lucideCircleAlert" aria-hidden="true" />
@@ -9,7 +9,7 @@
     @if (items().length) {
       <ul class="grid gap-4 sm:grid-cols-3">
         @for (item of items(); track item.title) {
-          <li class="flex flex-col gap-1">
+          <li class="flex flex-col">
             <span class="body-text">{{ item.title }}</span>
             <span class="meta-text">{{ item.subtitle }}</span>
             <a appMoreLink [routerLink]="comingSoon">

@@ -1,6 +1,9 @@
 import type { BadgeVariants } from '@spartan-ng/helm/badge';
 
-/** Semantic colour of a status mark. Features map their own statuses onto it. Each tone is one theme token. */
+/**
+ * Semantic colour of a status mark. Features map their own statuses onto it. Each tone is one hue; only danger
+ * has two shades: `destructive` for fills (white text on it) and the lighter `danger` for red text on the dark theme.
+ */
 export enum Tone {
   Info = 'info',
   Success = 'success',

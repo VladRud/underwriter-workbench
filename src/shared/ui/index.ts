@@ -1,6 +1,8 @@
 export { type Bar, BarList } from './bar-list/bar-list';
 export { BlockState } from './block-state/block-state';
 export { CheckMark } from './check-mark/check-mark';
+export { ColorIcon } from './color-icon/color-icon';
+export { DotScale } from './dot-scale/dot-scale';
 export { type ChartPoint, LineChart } from './line-chart/line-chart';
 export { Metric } from './metric/metric';
 export { MoreLink } from './more-link/more-link';
@@ -10,6 +12,7 @@ export { RankedBarList } from './ranked-bar-list/ranked-bar-list';
 export { Section } from './section/section';
 export { StatusDot } from './status-dot/status-dot';
 export { Stepper } from './stepper/stepper';
+export { Swatch } from './swatch';
 export { type GaugeZone, TargetGauge } from './target-gauge/target-gauge';
 export { TargetProgress } from './target-progress/target-progress';
 export { Tone, TONE_BADGE, TONE_TEXT } from './tone';

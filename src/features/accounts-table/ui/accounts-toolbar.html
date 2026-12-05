@@ -14,12 +14,13 @@
 <button
   appPill
   variant="tool"
+  size="toolbar"
   [active]="store.state().sort !== null"
   [hlmDropdownMenuTrigger]="sortMenu"
 >
   Sort
 </button>
-<a appPill active [routerLink]="comingSoon">+ New</a>
+<a appPill active size="toolbar" [routerLink]="comingSoon">+ New</a>
 
 <ng-template #sortMenu>
   <hlm-dropdown-menu class="w-52">

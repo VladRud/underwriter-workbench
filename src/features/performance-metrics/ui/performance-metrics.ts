@@ -26,7 +26,7 @@ import { exposureBars } from '../lib/exposure-bars';
 })
 export class PerformanceMetrics {
   protected readonly account = inject(AccountStore).account;
-  protected readonly policies = inject(PolicyStore);
+  protected readonly policyStore = inject(PolicyStore);
   protected readonly level = computed(() => winnability(this.account().winnability).level);
-  protected readonly exposure = computed(() => exposureBars(this.policies.items()));
+  protected readonly exposure = computed(() => exposureBars(this.policyStore.items()));
 }

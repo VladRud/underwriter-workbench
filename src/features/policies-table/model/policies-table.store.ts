@@ -1,6 +1,8 @@
 import { computed, effect, inject, Injectable, untracked } from '@angular/core';
-import { PolicyStatus, PolicyStore, policyTotals } from '@entities/policy';
+import { PolicyStatus, PolicyStore } from '@entities/policy';
 import { type FilterGroup, type ListKey, matchesText, TableState } from '@shared/lib';
+
+import { policyTotals } from '../lib/policy-totals';
 
 interface PolicyFilters {
   text: string;

@@ -1,6 +1,7 @@
 export { CompactCurrencyPipe } from './format/compact-currency.pipe';
 export { initials } from './format/initials';
 export { shortMonth } from './format/short-month';
+export { UsdPipe } from './format/usd.pipe';
 export {
   type FilterControls,
   type FilterGroup,

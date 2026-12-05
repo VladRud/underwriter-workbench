@@ -5,16 +5,16 @@
       <hlm-tabs tab="winnability" orientation="vertical" class="flex-col gap-6 lg:flex-row">
         <!-- The menu, split from the content by a dashed rule, as on the mockup. -->
         <div class="flex flex-col gap-6 lg:dashed-rule-e lg:w-[24rem] lg:shrink-0 lg:pe-6">
-          <div hlmCard variant="panel">
+          <div hlmCard variant="inset">
             <div hlmCardContent class="flex flex-col gap-2">
               <h3 class="group-title flex items-center justify-between gap-2">
-                Decision support <span hlmBadge variant="counter">4</span>
+                Decision support <span hlmBadge variant="counter-active" aria-hidden="true">4</span>
               </h3>
               <hlm-tabs-list variant="line" aria-label="Decision support">
                 <button hlmTabsTrigger="winnability" class="ps-4">Winnability</button>
                 @for (item of tabs; track item.id) {
                   <button [hlmTabsTrigger]="item.id" class="ps-4">
-                    <span class="text-start whitespace-normal">{{ item.label }}</span>
+                    {{ item.label }}
                   </button>
                 }
               </hlm-tabs-list>
@@ -23,7 +23,8 @@
           <!-- Collapsed groups with nothing to open yet: titles and counts only. -->
           @for (group of closedGroups; track group.label) {
             <h3 class="group-title flex items-center justify-between gap-2 px-6">
-              {{ group.label }} <span hlmBadge variant="counter">{{ group.count }}</span>
+              {{ group.label }}
+              <span hlmBadge variant="counter" aria-hidden="true">{{ group.count }}</span>
             </h3>
           }
         </div>

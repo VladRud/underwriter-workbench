@@ -1,0 +1,7 @@
+@if (filled()) {
+  <span class="flex size-6 items-center justify-center rounded-full" [class]="fill[swatch()]">
+    <ng-icon size="0.875rem" [name]="icon()" />
+  </span>
+} @else {
+  <ng-icon [name]="icon()" [class]="text[swatch()]" />
+}

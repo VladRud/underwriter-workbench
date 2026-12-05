@@ -32,4 +32,6 @@ import { PolicyCards } from '@features/policy-cards';
   ],
   templateUrl: './account.page.html',
 })
-export class AccountPage {}
+export class AccountPage {
+  protected readonly accountId = inject(AccountStore).id;
+}

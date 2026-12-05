@@ -18,13 +18,14 @@ const badgeVariants = cva(
         // so green gets dark text where the mockup has white.
         success: 'bg-success text-background font-semibold',
         warning: 'bg-warning text-warning-foreground font-semibold',
-        danger: 'bg-destructive text-white font-semibold',
+        danger: 'bg-destructive text-primary-foreground font-semibold',
         // A filled navy badge (appetite) and a blue outlined one (triage, winnability).
         accent: 'bg-accent text-accent-foreground',
         info: 'border-info text-info',
-        // A count next to a menu group: a rounded square, as on the mockup.
-        counter:
-          'h-10 min-w-9 rounded-lg border-border bg-muted text-2xl font-normal text-foreground',
+        // Theme: a count next to a menu group, a rounded square as on the mockup; the open group's is outlined.
+        counter: 'h-10 min-w-9 rounded-lg bg-muted text-2xl font-normal text-foreground',
+        'counter-active':
+          'h-10 min-w-9 rounded-lg border-foreground bg-muted text-2xl font-normal text-foreground',
       },
       // Theme: the mockups use 12px badges in tables and 16px ones in cards.
       size: {

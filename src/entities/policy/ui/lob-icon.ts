@@ -1,5 +1,5 @@
 import { booleanAttribute, Component, computed, input } from '@angular/core';
-import { NgIcon, provideIcons } from '@ng-icons/core';
+import { provideIcons } from '@ng-icons/core';
 import {
   lucideBuilding2,
   lucideFileText,
@@ -8,25 +8,22 @@ import {
   lucideShip,
   lucideUmbrella,
 } from '@ng-icons/lucide';
+import { ColorIcon, Swatch } from '@shared/ui';
 
-/** Icon and theme chart colour (as text and as a fill) per line of business; other lines get a plain document. */
-const ICONS: Record<string, { name: string; color: string; fill: string }> = {
-  'Marine Cargo': { name: 'lucideShip', color: 'text-chart-1', fill: 'bg-chart-1' },
-  'General Liability': { name: 'lucideShieldCheck', color: 'text-chart-2', fill: 'bg-chart-2' },
-  'Workers Comp': { name: 'lucideHardHat', color: 'text-chart-5', fill: 'bg-chart-5' },
-  Property: { name: 'lucideBuilding2', color: 'text-chart-3', fill: 'bg-chart-3' },
-  Umbrella: { name: 'lucideUmbrella', color: 'text-chart-4', fill: 'bg-chart-4' },
+/** Icon and palette colour per line of business; other lines get a plain document. */
+const ICONS: Record<string, { name: string; swatch: Swatch }> = {
+  'Marine Cargo': { name: 'lucideShip', swatch: Swatch.Blue },
+  'General Liability': { name: 'lucideShieldCheck', swatch: Swatch.Green },
+  'Workers Comp': { name: 'lucideHardHat', swatch: Swatch.Violet },
+  Property: { name: 'lucideBuilding2', swatch: Swatch.Yellow },
+  Umbrella: { name: 'lucideUmbrella', swatch: Swatch.Red },
 };
-const OTHER = {
-  name: 'lucideFileText',
-  color: 'text-muted-foreground',
-  fill: 'bg-muted-foreground',
-};
+const OTHER = { name: 'lucideFileText', swatch: Swatch.Neutral };
 
 /** A decorative icon for a line of business; the line's name is always written next to it. */
 @Component({
   selector: 'app-lob-icon',
-  imports: [NgIcon],
+  imports: [ColorIcon],
   providers: [
     provideIcons({
       lucideBuilding2,
@@ -38,7 +35,6 @@ const OTHER = {
     }),
   ],
   templateUrl: './lob-icon.html',
-  host: { class: 'inline-flex' },
 })
 export class LobIcon {
   readonly lob = input.required<string>();

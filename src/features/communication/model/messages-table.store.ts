@@ -24,14 +24,14 @@ export class MessagesTableStore extends TableState<MessageFilters, never> {
     );
   });
 
-  readonly filterMenu: FilterGroup<ListKey<MessageFilters>>[] = [
+  readonly filterMenu = computed((): FilterGroup<ListKey<MessageFilters>>[] => [
     {
       key: 'status',
       label: 'Status',
       options: Object.values(MessageStatus),
       labels: MESSAGE_STATUS_LABELS,
     },
-  ];
+  ]);
 
   constructor() {
     super({ text: '', status: [] }, 'messages');

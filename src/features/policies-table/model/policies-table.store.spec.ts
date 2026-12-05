@@ -4,25 +4,12 @@ import { ApplicationRef, inject, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AccountStore } from '@entities/account';
 import { type Policy, PolicyStatus, PolicyStore } from '@entities/policy';
+import { aPolicy } from '@entities/policy/testing';
 
 import { PoliciesTableStore } from './policies-table.store';
 
-const policy = (id: number, changes: Partial<Policy>): Policy => ({
-  id,
-  accountId: 101,
-  policyNo: `PL-2026-000${id}`,
-  lob: 'Marine Cargo',
-  status: PolicyStatus.Active,
-  effective: null,
-  expiration: null,
-  expiringTech: 0,
-  expiringPremium: 0,
-  renewalToTech: 0,
-  renewalTech: 0,
-  premium: 100,
-  lossRatio: null,
-  ...changes,
-});
+const policy = (id: number, changes: Partial<Policy>): Policy =>
+  aPolicy({ id, policyNo: `PL-2026-000${id}`, premium: 100, ...changes });
 
 describe('PoliciesTableStore', () => {
   const setup = async () => {
@@ -69,5 +56,17 @@ describe('PoliciesTableStore', () => {
     TestBed.tick();
     expect(store.filtersOn()).toBe(false);
     expect(store.filteredPolicies().map((p) => p.id)).toEqual([1, 2]);
+  });
+
+  it('shows a policy selected again after the filters hid it', async () => {
+    const { store, policies } = await setup();
+    policies.select(2);
+    TestBed.tick();
+    store.toggle('lob', 'Marine Cargo');
+    expect(store.filteredPolicies().map((p) => p.id)).toEqual([1]);
+
+    policies.select(2);
+    TestBed.tick();
+    expect(store.filtersOn()).toBe(false);
   });
 });

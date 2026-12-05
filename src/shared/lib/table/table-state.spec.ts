@@ -95,6 +95,6 @@ describe('TableState', () => {
     const table = new Table();
     expect(table.emptyText()).toBe('No items yet.');
     table.toggle('tags', 'a');
-    expect(table.emptyText()).toBe('No items match the search or filters.');
+    expect(table.emptyText()).toBe('No items match the filters.');
   });
 });

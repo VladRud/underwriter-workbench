@@ -57,9 +57,7 @@ export abstract class TableState<F extends object, S extends string> {
 
   /** The block's empty-state text: no rows under the filters, or none at all. */
   readonly emptyText = computed(() =>
-    this.filtersOn()
-      ? `No ${this.itemsName} match the search or filters.`
-      : `No ${this.itemsName} yet.`,
+    this.filtersOn() ? `No ${this.itemsName} match the filters.` : `No ${this.itemsName} yet.`,
   );
 
   /**

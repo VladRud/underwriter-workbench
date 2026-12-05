@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import {
   afterRenderEffect,
   Component,
@@ -8,7 +8,8 @@ import {
   viewChildren,
 } from '@angular/core';
 import { AccountStore, LossRatioBadge } from '@entities/account';
-import { LobIcon, PolicyStatusDot, PolicyStore, RateChange, rateChange } from '@entities/policy';
+import { LobIcon, PolicyStatusDot, PolicyStore, RateChange } from '@entities/policy';
+import { UsdPipe } from '@shared/lib';
 import { BlockState, Section } from '@shared/ui';
 import { FilterMenu } from '@shared/ui/filter-menu';
 import { HlmCardImports } from '@spartan-ng/helm/card';
@@ -24,7 +25,7 @@ import { PoliciesTableStore } from '../model/policies-table.store';
 @Component({
   selector: 'app-policies-table',
   imports: [
-    CurrencyPipe,
+    UsdPipe,
     DatePipe,
     LobIcon,
     PolicyStatusDot,
@@ -42,16 +43,15 @@ import { PoliciesTableStore } from '../model/policies-table.store';
 })
 export class PoliciesTable {
   protected readonly table = inject(PoliciesTableStore);
-  protected readonly selection = inject(PolicyStore);
+  protected readonly policyStore = inject(PolicyStore);
   protected readonly account = inject(AccountStore).account;
-  protected readonly rateChange = rateChange;
 
   private readonly rows = viewChildren<ElementRef<HTMLElement>>('row');
 
   constructor() {
     // A card click: bring the row into view and move focus to it, so keyboard users land there too.
     afterRenderEffect(() => {
-      const id = String(this.selection.selectedId());
+      const id = String(this.policyStore.selectedId());
       const row = untracked(this.rows).find((r) => r.nativeElement.dataset['policyId'] === id);
       const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
       row?.nativeElement.scrollIntoView({

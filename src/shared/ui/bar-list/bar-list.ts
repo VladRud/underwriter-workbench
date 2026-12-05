@@ -8,6 +8,8 @@ export interface Bar {
   value: number;
   /** Written after the label, e.g. "71.4%". */
   valueLabel: string;
+  /** A secondary row: its text is muted (e.g. the market next to the account's own score). */
+  muted?: boolean;
 }
 
 /** Bars on a track, each followed by "label: value". The text carries the numbers; the bars only picture them. */

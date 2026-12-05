@@ -4,7 +4,7 @@
       <tr hlmTr>
         @for (column of columns; track column.label) {
           @if (column.field; as field) {
-            <th hlmTh [attr.aria-sort]="ariaSort(field)">
+            <th hlmTh [class.text-end]="column.money" [attr.aria-sort]="ariaSort(field)">
               <button type="button" class="inline-flex items-center gap-1" (click)="sortBy(field)">
                 {{ column.label }}
                 @switch (ariaSort(field)) {
@@ -42,8 +42,8 @@
           <td hlmTd>{{ account.primaryLob }}</td>
           <td hlmTd>{{ account.broker }}</td>
           <td hlmTd>{{ account.renewalDate | date: 'MM/dd/yyyy' }}</td>
-          <td hlmTd class="figure-accent">{{ account.premium | compactCurrency }}</td>
-          <td hlmTd>{{ account.ratedPremium | compactCurrency }}</td>
+          <td hlmTd class="figure-accent text-end">{{ account.premium | compactCurrency }}</td>
+          <td hlmTd class="text-end">{{ account.ratedPremium | compactCurrency }}</td>
           <td hlmTd>
             <app-loss-ratio-badge
               [lossRatio]="account.lossRatio"

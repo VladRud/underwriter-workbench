@@ -49,7 +49,7 @@
         <h3 hlmCardTitle>Exposure Distribution</h3>
       </div>
       <div hlmCardContent>
-        <app-block-state [resource]="policies.policies" emptyText="No policies yet.">
+        <app-block-state [resource]="policyStore.policies" emptyText="No policies yet.">
           <ng-template>
             <app-bar-list [bars]="exposure()" />
           </ng-template>

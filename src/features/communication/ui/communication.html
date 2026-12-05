@@ -13,7 +13,7 @@
           [value]="store.state().text"
           (input)="store.patch({ text: search.value })"
         />
-        <app-filter-menu [table]="store" [groups]="store.filterMenu" />
+        <app-filter-menu [table]="store" [groups]="store.filterMenu()" />
       </div>
       <app-block-state
         [resource]="store.messages"

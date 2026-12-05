@@ -2,7 +2,7 @@
   <div hlmCardHeader>
     <h2 hlmCardTitle id="quick-actions-title">Quick actions</h2>
   </div>
-  <div hlmCardContent class="flex flex-col gap-3">
+  <div hlmCardContent class="flex flex-col gap-1">
     @for (action of actions; track action) {
       <a appPill active size="md" [routerLink]="comingSoon">{{ action }}</a>
     }

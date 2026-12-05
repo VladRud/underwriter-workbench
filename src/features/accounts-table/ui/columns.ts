@@ -1,13 +1,13 @@
 import { AccountSortField } from '@entities/account';
 
-/** Columns in mockup order; `field` makes a column sortable. Shared by the table headers and the Sort menu. */
-export const COLUMNS: { label: string; field?: AccountSortField }[] = [
+/** Columns in mockup order; `field` makes a column sortable; `money` aligns it right. Shared by the headers and the Sort menu. */
+export const COLUMNS: { label: string; field?: AccountSortField; money?: boolean }[] = [
   { label: 'Account name / type', field: AccountSortField.Name },
   { label: 'Line' },
   { label: 'Broker' },
   { label: 'Renewal date', field: AccountSortField.RenewalDate },
-  { label: 'Premium', field: AccountSortField.Premium },
-  { label: 'Rated premium', field: AccountSortField.RatedPremium },
+  { label: 'Premium', field: AccountSortField.Premium, money: true },
+  { label: 'Rated premium', field: AccountSortField.RatedPremium, money: true },
   { label: 'Loss ratio', field: AccountSortField.LossRatio },
   { label: 'Appetite' },
   { label: 'Status' },

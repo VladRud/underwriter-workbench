@@ -70,12 +70,14 @@ test('messages and policies are searched and filtered on the page', async ({ pag
   await expect(policies.locator('tfoot')).toContainText('$275,000');
 
   await page.getByLabel('Search policies').fill('nothing like this');
-  await expect(policies.getByText('No policies match the search or filters.')).toBeVisible();
+  await expect(policies.getByText('No policies match the filters.')).toBeVisible();
 });
 
 test('opening another account replaces every block', async ({ page }) => {
   await page.goto('/accounts/101');
   await expect(page.locator('app-policies-table tbody tr')).toHaveCount(4);
+  await page.getByLabel('Search policies').fill('umbrella');
+  await expect(page.locator('app-policies-table tbody tr')).toHaveCount(1);
 
   await page.getByLabel('Search accounts').fill('namex');
   await page.getByRole('option', { name: 'NAMEX Tech Solutions' }).click();
@@ -83,6 +85,9 @@ test('opening another account replaces every block', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('NAMEX Tech Solutions');
   await expect(page.locator('app-policy-cards')).not.toContainText('Marine Cargo');
   await expect(page.locator('app-policies-table')).not.toContainText('PL-2026-0001');
+  // The blocks are built anew for the new account: the table's search starts over.
+  await expect(page.getByLabel('Search policies')).toHaveValue('');
+  await expect(page.locator('app-policies-table tbody tr')).toHaveCount(4);
 });
 
 test('an unknown account shows the not-found page and keeps its URL', async ({ page }) => {
