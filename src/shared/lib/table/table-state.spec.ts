@@ -3,13 +3,16 @@ import { SortOrder } from '@shared/api';
 
 import { TableState } from './table-state';
 
-class Table extends TableState<{ search: string; tags: string[] }, 'name'> {
+class Table extends TableState<{ search: string; tags: string[] }, 'name', 'kind'> {
   readonly rows = signal<number | undefined>(25);
   constructor() {
     super({ search: '', tags: [] }, 'items');
   }
   protected rowCount(): number | undefined {
     return this.rows();
+  }
+  groups<T extends { kind: string }>(rows: T[]) {
+    return this.inGroups(rows);
   }
 }
 
@@ -21,6 +24,7 @@ describe('TableState', () => {
       tags: [],
       sort: null,
       order: SortOrder.Asc,
+      group: null,
       page: 1,
     });
     expect(table.pageSize).toBe(10);
@@ -96,5 +100,24 @@ describe('TableState', () => {
     expect(table.emptyText()).toBe('No items yet.');
     table.toggle('tags', 'a');
     expect(table.emptyText()).toBe('No items match the filters.');
+  });
+
+  it('groups the rows by the grouped field, groups by name and rows in order, back on page 1', () => {
+    const table = new Table();
+    const rows = [
+      { id: 1, kind: 'b' },
+      { id: 2, kind: 'a' },
+      { id: 3, kind: 'b' },
+    ];
+    expect(table.groups(rows)).toEqual([{ name: null, rows }]);
+
+    table.patch({ page: 2 });
+    table.groupBy('kind');
+    expect(table.state()).toMatchObject({ group: 'kind', page: 1 });
+    expect(table.isGroupedBy('kind')).toBe(true);
+    expect(table.groups(rows)).toEqual([
+      { name: 'a', rows: [rows[1]] },
+      { name: 'b', rows: [rows[0], rows[2]] },
+    ]);
   });
 });

@@ -5,14 +5,17 @@ import { classes } from '@spartan-ng/helm/utils';
 
 /**
  * Sizes from the mockups: filter tabs 32 tall, quick actions 40, nav 48 (24px icons), toolbar buttons 28 tall and
- * at least 100 wide; `icon` is a 24px round icon button (row ⋮).
+ * at least 100 wide; `icon` is a 24px round icon button with a 14px icon (row ⋮).
  */
 const SIZES = {
   sm: { button: 'sm', extra: '' },
   md: { button: 'lg', extra: '' },
   toolbar: { button: 'sm', extra: 'h-7 min-w-25' },
   lg: { button: 'lg', extra: "h-12 gap-2.5 px-4 [&_ng-icon:not([class*='text-'])]:text-2xl" },
-  icon: { button: 'icon-xs', extra: '' },
+  icon: {
+    button: 'icon-xs',
+    extra: "[&_ng-icon:not([class*='text-'])]:text-[length:--spacing(3.5)]",
+  },
 } as const;
 
 /** The look when not active: dark (`tab`: nav, filters), blue-outlined (`tool`: toolbars), or a light ring (`ring`: row ⋮). */

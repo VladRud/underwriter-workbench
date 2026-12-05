@@ -10,7 +10,7 @@
   [value]="searchText()"
   (input)="searchText.set(searchInput.value)"
 />
-<app-filter-menu [table]="store" [groups]="store.filterMenu()" />
+<app-filter-menu [table]="store" [sections]="store.filterMenu()" />
 <button
   appPill
   variant="tool"
@@ -20,7 +20,17 @@
 >
   Sort
 </button>
-<a appPill active size="toolbar" [routerLink]="comingSoon">+ New</a>
+<app-group-menu [table]="store" [options]="store.groupMenu" />
+<a
+  appPill
+  active
+  size="toolbar"
+  routerLink="new-account"
+  queryParamsHandling="preserve"
+  scroll="manual"
+>
+  + New
+</a>
 
 <ng-template #sortMenu>
   <hlm-dropdown-menu class="w-52">

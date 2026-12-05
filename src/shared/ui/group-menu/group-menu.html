@@ -1,0 +1,36 @@
+@let table = this.table();
+<button
+  appPill
+  variant="tool"
+  size="toolbar"
+  [active]="!table.isGroupedBy(null)"
+  [hlmDropdownMenuTrigger]="groupMenu"
+>
+  Group
+</button>
+
+<ng-template #groupMenu>
+  <hlm-dropdown-menu class="w-52">
+    <hlm-dropdown-menu-group>
+      <hlm-dropdown-menu-label>Group by</hlm-dropdown-menu-label>
+      <button
+        hlmDropdownMenuRadio
+        [checked]="table.isGroupedBy(null)"
+        (triggered)="table.groupBy(null)"
+      >
+        <hlm-dropdown-menu-radio-indicator />
+        None
+      </button>
+      @for (option of options(); track option.key) {
+        <button
+          hlmDropdownMenuRadio
+          [checked]="table.isGroupedBy(option.key)"
+          (triggered)="table.groupBy(option.key)"
+        >
+          <hlm-dropdown-menu-radio-indicator />
+          {{ option.label }}
+        </button>
+      }
+    </hlm-dropdown-menu-group>
+  </hlm-dropdown-menu>
+</ng-template>

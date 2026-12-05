@@ -85,8 +85,8 @@ export class HlmTr {
   constructor() {
     classes(
       () =>
-        // Theme: zebra rows, as on the mockups.
-        'even:bg-muted hover:bg-accent/60 focus-visible:bg-accent data-[state=selected]:bg-accent border-b transition-colors has-aria-expanded:bg-accent/60',
+        // Theme: zebra rows, as on the mockups; a row being saved (aria-busy) is dimmed.
+        'even:bg-muted hover:bg-accent/60 focus-visible:bg-accent data-[state=selected]:bg-accent border-b transition-colors has-aria-expanded:bg-accent/60 aria-busy:opacity-60',
     );
   }
 }

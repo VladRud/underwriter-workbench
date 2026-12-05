@@ -10,6 +10,7 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmDialogTitle {
   constructor() {
-    classes(() => 'leading-none font-medium');
+    // Theme: dialog titles look like card titles (24px, regular), like the other headings on the screens.
+    classes(() => 'text-2xl leading-tight font-normal');
   }
 }

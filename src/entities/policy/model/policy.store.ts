@@ -1,12 +1,16 @@
 import { computed, inject, linkedSignal, type Signal } from '@angular/core';
+import { OptimisticService } from '@shared/lib';
 
 import { PolicyApi } from '../api/policy.api';
+import type { PolicyDraft } from './policy.model';
 
 /**
- * The policies of one account and the one selected among them, shared by the account page's blocks.
- * The account page creates it with its account id (an entity can't reach `AccountStore` itself).
+ * The policies of one account, the one selected among them, and their optimistic writes, shared by the account
+ * page's blocks and its policy form. The account page creates it with its account id (an entity can't reach `AccountStore` itself).
  */
 export class PolicyStore {
+  private readonly api = inject(PolicyApi);
+  private readonly optimistic = inject(OptimisticService);
   /** The request, for a block's loading and error states. */
   readonly policies;
   /** The loaded policies; empty while loading or after an error. */
@@ -17,8 +21,8 @@ export class PolicyStore {
   readonly selectedId;
 
   // The fields that need the id are set here: field initializers can't see a constructor parameter.
-  constructor(accountId: Signal<number>) {
-    this.policies = inject(PolicyApi).list(accountId);
+  constructor(private readonly accountId: Signal<number>) {
+    this.policies = this.api.list(accountId);
     this.selected = linkedSignal<number, number | null>({
       source: accountId,
       computation: () => null,
@@ -31,5 +35,34 @@ export class PolicyStore {
 
   select(id: number): void {
     this.selected.set(id);
+  }
+
+  /** A new policy until the server gives it an id: its row shows it is being saved, and its actions wait. */
+  isPending(id: number): boolean {
+    return id < 0;
+  }
+
+  /** The new row shows at once under a temporary (negative) id and goes away if the server refuses it. */
+  add(draft: PolicyDraft): Promise<boolean> {
+    const accountId = this.accountId();
+    const tempId = -Date.now();
+    return this.optimistic.update(
+      this.policies,
+      (items) => [...items, { ...draft, accountId, id: tempId }],
+      this.api.create(accountId, draft),
+      (items, saved) => items.map((item) => (item.id === tempId ? saved : item)),
+    );
+  }
+
+  update(id: number, draft: PolicyDraft): Promise<boolean> {
+    return this.optimistic.patch(this.policies, id, draft, this.api.update(id, draft));
+  }
+
+  remove(id: number): Promise<boolean> {
+    return this.optimistic.update(
+      this.policies,
+      (items) => items.filter((item) => item.id !== id),
+      this.api.remove(id),
+    );
   }
 }

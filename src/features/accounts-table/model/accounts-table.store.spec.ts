@@ -4,7 +4,12 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { AccountSortField } from '@entities/account';
+import {
+  type Account,
+  AccountGroupField,
+  AccountSortField,
+  NewAccountStore,
+} from '@entities/account';
 import { LookupsStore } from '@entities/lookups';
 import { SortOrder } from '@shared/api';
 
@@ -21,6 +26,7 @@ describe('AccountsTableStore', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         AccountsTableStore,
+        NewAccountStore,
         // The Filter menu's lines; not what these tests are about.
         { provide: LookupsStore, useValue: { lobs: signal([]) } },
       ],
@@ -32,7 +38,7 @@ describe('AccountsTableStore', () => {
     TestBed.tick();
     // The store writes the URL without returning the navigation, so tests wait for the URL itself.
     const urlBecomes = (expected: string) => vi.waitFor(() => expect(router.url).toBe(expected));
-    return { harness, store, http, urlBecomes };
+    return { harness, store, http, urlBecomes, newAccounts: TestBed.inject(NewAccountStore) };
   };
 
   it('requests the page from the URL and counts pages from X-Total-Count', async () => {
@@ -89,5 +95,43 @@ describe('AccountsTableStore', () => {
     await urlBecomes(
       '/dashboard?wq-filter=pending&acc-name_like=mari&acc-sort=triage&acc-order=desc',
     );
+  });
+
+  it('groups through the server sort and keeps the group in the URL', async () => {
+    const { harness, store, http, urlBecomes } = await setup('/dashboard?acc-sort=name');
+    http.expectOne((r) => r.url === '/api/accounts').flush([]);
+
+    store.groupBy(AccountGroupField.Status);
+    TestBed.tick();
+    const req = http.expectOne((r) => r.url === '/api/accounts');
+    expect(req.request.urlWithParams).toBe(
+      '/api/accounts?_sort=status,name&_order=asc,asc&_page=1&_limit=10',
+    );
+    req.flush([
+      { id: 1, status: 'Active' },
+      { id: 2, status: 'Pending' },
+    ] as Account[]);
+    await harness.fixture.whenStable();
+    expect(store.rowGroups().map((group) => group.name)).toEqual(['Active', 'Pending']);
+    await urlBecomes('/dashboard?acc-sort=name&acc-group=status');
+  });
+
+  it('loads the page again once an account is created on the page', async () => {
+    const { harness, http, newAccounts } = await setup('/dashboard');
+    http.expectOne((r) => r.url === '/api/accounts').flush([]);
+    await harness.fixture.whenStable();
+
+    const created = newAccounts.create({
+      name: 'Acme',
+      segment: 'Mid-Market',
+      primaryLob: 'Property',
+      broker: 'Aon Risk',
+      renewalDate: '2030-01-01',
+      premium: 1000,
+    });
+    http.expectOne({ method: 'POST', url: '/api/accounts' }).flush({ id: 200, name: 'Acme' });
+    await created;
+    TestBed.tick();
+    http.expectOne((r) => r.method === 'GET' && r.url === '/api/accounts');
   });
 });

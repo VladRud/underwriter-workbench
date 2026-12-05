@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import type { FilterControls, FilterGroup } from '@shared/lib';
+import type { FilterControls, FilterSection } from '@shared/lib';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 
 import { Pill } from '../pill/pill';
@@ -15,6 +15,6 @@ import { Pill } from '../pill/pill';
 })
 export class FilterMenu {
   readonly table = input.required<FilterControls>();
-  readonly groups = input.required<readonly FilterGroup[]>();
-  protected readonly keys = computed(() => this.groups().map(({ key }) => key));
+  readonly sections = input.required<readonly FilterSection[]>();
+  protected readonly keys = computed(() => this.sections().map(({ key }) => key));
 }

@@ -14,9 +14,10 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmTextarea {
   constructor() {
+    // Theme: the error ring follows aria-invalid, which brain sets by the app's ErrorStateMatcher (changed and left).
     classes(
       () =>
-        'border-input dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 data-[matches-spartan-invalid=true]:ring-destructive/20 dark:data-[matches-spartan-invalid=true]:ring-destructive/40 data-[matches-spartan-invalid=true]:border-destructive dark:data-[matches-spartan-invalid=true]:border-destructive/50 rounded-md border bg-transparent px-2.5 py-2 text-base shadow-xs transition-[color,box-shadow] focus-visible:ring-3 data-[matches-spartan-invalid=true]:ring-3 md:text-sm placeholder:text-muted-foreground flex field-sizing-content min-h-16 w-full outline-none disabled:cursor-not-allowed disabled:opacity-50',
+        'border-input dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 rounded-md border aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/40 bg-transparent px-2.5 py-2 text-base shadow-xs transition-[color,box-shadow] focus-visible:ring-3 md:text-sm placeholder:text-muted-foreground flex field-sizing-content min-h-16 w-full outline-none disabled:cursor-not-allowed disabled:opacity-50',
     );
   }
 }

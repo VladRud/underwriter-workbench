@@ -1,20 +1,23 @@
 import { Component, inject } from '@angular/core';
-import { AccountStore } from '@entities/account';
-import { RecommendationApi, RecommendationStatus } from '@entities/recommendation';
+import { RecommendationStatus } from '@entities/recommendation';
+import { AuthStore, ViewerLock } from '@entities/session';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideRocket } from '@ng-icons/lucide';
 import { BlockState } from '@shared/ui';
-import { HlmBadgeImports } from '@spartan-ng/helm/badge';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 
-/** AI recommendations for the account. Apply comes with the mutations (phase 5). */
+import { RecommendationsStore } from '../model/recommendations.store';
+
+/** AI recommendations for the account. Apply shows it applied at once and takes it back if the server refuses. */
 @Component({
   selector: 'app-recommendations',
-  imports: [NgIcon, BlockState, HlmBadgeImports, HlmCardImports],
-  providers: [provideIcons({ lucideRocket })],
+  imports: [NgIcon, BlockState, ViewerLock, HlmButtonImports, HlmCardImports],
+  providers: [provideIcons({ lucideRocket }), RecommendationsStore],
   templateUrl: './recommendations.html',
 })
 export class Recommendations {
-  protected readonly recommendations = inject(RecommendationApi).list(inject(AccountStore).id);
+  protected readonly store = inject(RecommendationsStore);
+  protected readonly canEdit = inject(AuthStore).canEdit;
   protected readonly Status = RecommendationStatus;
 }

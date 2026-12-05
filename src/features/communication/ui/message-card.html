@@ -27,5 +27,22 @@
         </hlm-popover-content>
       </hlm-popover>
     }
+    @if (replying()) {
+      <app-reply-form [messageId]="m.id" (send)="send($event)" (closed)="replying.set(false)" />
+    } @else {
+      <app-viewer-lock>
+        <button
+          appPill
+          active
+          size="md"
+          class="min-w-30"
+          [disabled]="!canEdit()"
+          [attr.aria-label]="'Reply to ' + m.subject"
+          (click)="replying.set(true)"
+        >
+          Reply
+        </button>
+      </app-viewer-lock>
+    }
   </div>
 </article>

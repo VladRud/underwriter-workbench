@@ -2,7 +2,7 @@
 <app-section heading="Policies" label="Policies table">
   <div hlmCard>
     <div hlmCardContent class="flex flex-col gap-6">
-      <div class="flex flex-wrap items-center gap-3">
+      <div class="flex flex-wrap items-center gap-2">
         <label for="policies-search" class="sr-only">Search policies</label>
         <input
           #search
@@ -14,7 +14,12 @@
           [value]="table.state().text"
           (input)="table.patch({ text: search.value })"
         />
-        <app-filter-menu [table]="table" [groups]="table.filterMenu()" />
+        <app-filter-menu [table]="table" [sections]="table.filterMenu()" />
+        <app-group-menu [table]="table" [options]="table.groupMenu" />
+        <!-- The form is a child route: a viewer who follows the link lands on /forbidden. -->
+        <a appPill active size="toolbar" routerLink="policies/new" scroll="manual" class="ms-auto">
+          + Add policy
+        </a>
       </div>
       <app-block-state
         [resource]="table.policies"
@@ -37,49 +42,94 @@
                   <th hlmTh>Renewal premium</th>
                   <th hlmTh>Rate change</th>
                   <th hlmTh>Loss ratio</th>
+                  <th hlmTh><span class="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody hlmTBody>
-                @for (policy of table.filteredPolicies(); track policy.id) {
-                  <tr
-                    #row
-                    hlmTr
-                    tabindex="-1"
-                    [attr.data-policy-id]="policy.id"
-                    [attr.data-state]="policy.id === policyStore.selectedId() ? 'selected' : null"
-                    [attr.aria-current]="policy.id === policyStore.selectedId() ? 'true' : null"
-                  >
-                    <td hlmTd>
-                      <div class="flex items-center gap-2">
-                        <app-lob-icon filled [lob]="policy.lob" />
-                        {{ policy.lob }}
-                      </div>
-                      <div class="meta-text">{{ policy.policyNo }}</div>
-                    </td>
-                    <td hlmTd>{{ (policy.effective | date: 'MM/dd/yyyy') ?? 'Pending' }}</td>
-                    <td hlmTd>{{ (policy.expiration | date: 'MM/dd/yyyy') ?? 'Pending' }}</td>
-                    <td hlmTd><app-policy-status-dot [status]="policy.status" /></td>
-                    <td hlmTd>{{ policy.expiringTech | usd }}</td>
-                    <td hlmTd>
-                      {{ policy.expiringPremium | usd }}
-                    </td>
-                    <td hlmTd>{{ policy.renewalToTech | usd }}</td>
-                    <td hlmTd>{{ policy.renewalTech | usd }}</td>
-                    <td hlmTd>
-                      <span class="figure-strong">{{ policy.premium | usd }}</span>
-                    </td>
-                    <td hlmTd>
-                      <app-rate-change
-                        [premium]="policy.premium"
-                        [expiringPremium]="policy.expiringPremium"
-                      />
-                    </td>
-                    <td hlmTd>
-                      <app-loss-ratio-badge [lossRatio]="policy.lossRatio" [target]="target" />
-                    </td>
-                  </tr>
-                }
-              </tbody>
+              @for (group of table.rowGroups(); track group.name) {
+                <tbody hlmTBody>
+                  @if (group.name !== null) {
+                    <tr hlmTr>
+                      <th hlmTh scope="rowgroup" colspan="12">{{ group.name }}</th>
+                    </tr>
+                  }
+                  @for (policy of group.rows; track policy.id) {
+                    @let pending = policyStore.isPending(policy.id);
+                    <tr
+                      #row
+                      hlmTr
+                      tabindex="-1"
+                      [attr.aria-busy]="pending || null"
+                      [attr.data-policy-id]="policy.id"
+                      [attr.data-state]="policy.id === policyStore.selectedId() ? 'selected' : null"
+                      [attr.aria-current]="policy.id === policyStore.selectedId() ? 'true' : null"
+                    >
+                      <td hlmTd>
+                        <div class="flex items-center gap-2">
+                          <app-lob-icon filled [lob]="policy.lob" />
+                          {{ policy.lob }}
+                        </div>
+                        <div class="meta-text">{{ policy.policyNo }}</div>
+                      </td>
+                      <td hlmTd>{{ (policy.effective | date: 'MM/dd/yyyy') ?? 'Pending' }}</td>
+                      <td hlmTd>{{ (policy.expiration | date: 'MM/dd/yyyy') ?? 'Pending' }}</td>
+                      <td hlmTd><app-policy-status-dot [status]="policy.status" /></td>
+                      <td hlmTd>{{ policy.expiringTech | usd }}</td>
+                      <td hlmTd>
+                        {{ policy.expiringPremium | usd }}
+                      </td>
+                      <td hlmTd>{{ policy.renewalToTech | usd }}</td>
+                      <td hlmTd>{{ policy.renewalTech | usd }}</td>
+                      <td hlmTd>
+                        <span class="figure-strong">{{ policy.premium | usd }}</span>
+                      </td>
+                      <td hlmTd>
+                        <app-rate-change
+                          [premium]="policy.premium"
+                          [expiringPremium]="policy.expiringPremium"
+                        />
+                      </td>
+                      <td hlmTd>
+                        <app-loss-ratio-badge [lossRatio]="policy.lossRatio" [target]="target" />
+                      </td>
+                      <td hlmTd>
+                        @if (pending) {
+                          <hlm-spinner />
+                          <span class="sr-only">Saving {{ policy.policyNo }}…</span>
+                        } @else {
+                          <button
+                            appPill
+                            variant="ring"
+                            size="icon"
+                            align="end"
+                            [hlmDropdownMenuTrigger]="menu"
+                            [attr.aria-label]="'Actions for policy ' + policy.policyNo"
+                          >
+                            <ng-icon name="lucideEllipsisVertical" aria-hidden="true" />
+                          </button>
+                          <ng-template #menu>
+                            <hlm-dropdown-menu>
+                              <a
+                                hlmDropdownMenuItem
+                                scroll="manual"
+                                [routerLink]="['policies', policy.id, 'edit']"
+                              >
+                                Edit
+                              </a>
+                              <button
+                                hlmDropdownMenuItem
+                                [disabled]="!canEdit()"
+                                (triggered)="askToDelete(policy)"
+                              >
+                                Delete{{ canEdit() ? '' : ' (underwriters only)' }}
+                              </button>
+                            </hlm-dropdown-menu>
+                          </ng-template>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              }
               @let total = table.totals();
               <tfoot hlmTFoot>
                 <tr hlmTr>
@@ -100,6 +150,7 @@
                   <td hlmTd>
                     <app-loss-ratio-badge [lossRatio]="total.lossRatio" [target]="target" />
                   </td>
+                  <td hlmTd></td>
                 </tr>
               </tfoot>
             </table>
@@ -109,3 +160,23 @@
     </div>
   </div>
 </app-section>
+
+<!-- One confirmation for the whole table: open while a policy waits to be deleted. -->
+<hlm-dialog
+  [role]="'alertdialog'"
+  [state]="deleteOpen() ? 'open' : 'closed'"
+  (closed)="onDeleteClosed()"
+>
+  <hlm-dialog-content *hlmDialogPortal="let ctx" [showCloseButton]="false">
+    <hlm-dialog-header>
+      <h2 hlmDialogTitle>Delete policy {{ toDelete()?.policyNo }}?</h2>
+      <p hlmDialogDescription>
+        The policy leaves this account and its TOTAL. This can't be undone.
+      </p>
+    </hlm-dialog-header>
+    <hlm-dialog-footer>
+      <button appPill size="md" hlmDialogClose>Cancel</button>
+      <button hlmBtn variant="destructive" size="lg" (click)="confirmDelete()">Delete</button>
+    </hlm-dialog-footer>
+  </hlm-dialog-content>
+</hlm-dialog>

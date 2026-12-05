@@ -8,7 +8,7 @@ export const routes: Routes = [
   {
     path: PATHS.dashboard,
     title: 'Dashboard',
-    loadComponent: () => import('@pages/dashboard').then((m) => m.DashboardPage),
+    loadChildren: () => import('@pages/dashboard').then((m) => m.DASHBOARD_ROUTES),
   },
   { path: PATHS.accounts, pathMatch: 'full', redirectTo: PATHS.dashboard },
   {

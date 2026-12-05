@@ -1,4 +1,5 @@
 import { computed, inject, Injectable } from '@angular/core';
+import { OptimisticService } from '@shared/lib';
 
 import { TaskApi } from '../api/task.api';
 import { TaskStatus } from './task.model';
@@ -9,7 +10,9 @@ import { TaskStatus } from './task.model';
  */
 @Injectable({ providedIn: 'root' })
 export class TaskStore {
-  readonly tasks = inject(TaskApi).list();
+  private readonly api = inject(TaskApi);
+  readonly tasks = this.api.list();
+  private readonly optimistic = inject(OptimisticService);
 
   /** `null` until the first load succeeds, so the header never shows a fake 0. */
   readonly openTasks = computed(() =>
@@ -17,4 +20,10 @@ export class TaskStore {
       ? null
       : this.tasks.value().filter((task) => task.status !== TaskStatus.Completed).length,
   );
+
+  /** Shows it completed at once (the open count drops with it); takes it back if the server refuses. */
+  complete(id: number): Promise<boolean> {
+    const changes = { status: TaskStatus.Completed };
+    return this.optimistic.patch(this.tasks, id, changes, this.api.update(id, changes));
+  }
 }

@@ -1,5 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { Component, type ElementRef, inject, linkedSignal, viewChildren } from '@angular/core';
+import {
+  Component,
+  computed,
+  type ElementRef,
+  inject,
+  linkedSignal,
+  viewChildren,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
   type Account,
@@ -21,7 +28,7 @@ import { HlmTableImports } from '@spartan-ng/helm/table';
 import { AccountsTableStore } from '../model/accounts-table.store';
 import { COLUMNS } from './columns';
 
-/** The accounts table: sortable headers, one row per account, arrow keys between rows. */
+/** The accounts table: sortable headers, one row per account (under group headings when grouped), arrow keys between rows. */
 @Component({
   selector: 'app-accounts-grid',
   imports: [
@@ -45,6 +52,17 @@ export class AccountsGrid {
   protected readonly store = inject(AccountsTableStore);
   protected readonly columns = COLUMNS;
   protected readonly accountsPath = PATHS.accounts;
+
+  /** Each account's place among all the rows, across the groups: the roving focus counts rows, not groups. */
+  protected readonly rowIndex = computed(
+    () =>
+      new Map(
+        this.store
+          .rowGroups()
+          .flatMap(({ rows }) => rows)
+          .map((account, i) => [account.id, i]),
+      ),
+  );
 
   // Roving focus: only the active row is in the tab order; arrows move it, Enter opens it.
   // New rows (search, sort, page) make the first row active again.

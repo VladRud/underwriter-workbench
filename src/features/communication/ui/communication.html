@@ -1,7 +1,7 @@
 <app-section heading="Communication">
   <div hlmCard>
     <div hlmCardContent class="flex flex-col gap-6">
-      <div class="flex flex-wrap items-center gap-3">
+      <div class="flex flex-wrap items-center gap-2">
         <label for="messages-search" class="sr-only">Search messages</label>
         <input
           #search
@@ -13,7 +13,8 @@
           [value]="store.state().text"
           (input)="store.patch({ text: search.value })"
         />
-        <app-filter-menu [table]="store" [groups]="store.filterMenu()" />
+        <app-filter-menu [table]="store" [sections]="store.filterMenu()" />
+        <app-group-menu [table]="store" [options]="store.groupMenu" />
       </div>
       <app-block-state
         [resource]="store.messages"
@@ -21,13 +22,20 @@
         [emptyText]="store.emptyText()"
       >
         <ng-template>
-          <ul class="gap-4 md:columns-2">
-            @for (message of store.filteredMessages(); track message.id) {
-              <li class="mb-4 break-inside-avoid">
-                <app-message-card [message]="message" />
-              </li>
-            }
-          </ul>
+          @for (group of store.rowGroups(); track group.name) {
+            <section class="flex flex-col gap-3" [attr.aria-label]="group.name">
+              @if (group.name !== null) {
+                <h3 class="label-caps">{{ store.groupLabel(group.name) }}</h3>
+              }
+              <ul class="gap-4 md:columns-2">
+                @for (message of group.rows; track message.id) {
+                  <li class="mb-4 break-inside-avoid">
+                    <app-message-card [message]="message" />
+                  </li>
+                }
+              </ul>
+            </section>
+          }
         </ng-template>
       </app-block-state>
     </div>

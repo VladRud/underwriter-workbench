@@ -1,7 +1,8 @@
 @layer theme, base, components, utilities;
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/preflight.css' layer(base);
-@import 'tailwindcss/utilities.css';
+/* Classes are looked for in src/ only: scanning the whole repo also watched mock-api/db.json, and every API write reloaded the dev page. */
+@import 'tailwindcss/utilities.css' source('.');
 
 @import '@spartan-ng/brain/hlm-tailwind-preset.css';
 

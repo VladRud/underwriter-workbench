@@ -1,0 +1,14 @@
+<hlm-dialog>
+  <button appMoreLink hlmDialogTrigger>{{ trigger() }}</button>
+  <hlm-dialog-content *hlmDialogPortal="let ctx" class="sm:max-w-2xl">
+    <hlm-dialog-header>
+      <h2 hlmDialogTitle>{{ heading() }}</h2>
+      <p hlmDialogDescription>{{ account() }}, the last {{ chart().points.length }} months.</p>
+    </hlm-dialog-header>
+    @if (chart().points.length) {
+      <app-line-chart size="lg" [points]="chart().points" [label]="chart().label" />
+    } @else {
+      <p class="body-muted">No history for this account yet.</p>
+    }
+  </hlm-dialog-content>
+</hlm-dialog>

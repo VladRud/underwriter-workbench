@@ -5,6 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { AccountStore } from '@entities/account';
 import { type Message, MessageStatus } from '@entities/message';
 
+import { MessagesStore } from './messages.store';
 import { MessagesTableStore } from './messages-table.store';
 
 const message = (id: number, changes: Partial<Message>): Message => ({
@@ -29,6 +30,7 @@ describe('MessagesTableStore', () => {
         provideHttpClientTesting(),
         MessagesTableStore,
         { provide: AccountStore, useValue: { id } },
+        MessagesStore,
       ],
     });
     const store = TestBed.inject(MessagesTableStore);
@@ -58,5 +60,14 @@ describe('MessagesTableStore', () => {
     store.toggle('status', MessageStatus.New);
     expect(store.filteredMessages().map((m) => m.id)).toEqual([1]);
     expect(store.filtersOn(['status'])).toBe(true);
+  });
+
+  it('groups by status under the badge labels', async () => {
+    const { store } = await setup();
+    store.groupBy(store.groupMenu[0].key); // Status
+    expect(store.rowGroups().map((group) => store.groupLabel(group.name ?? ''))).toEqual([
+      'NEW',
+      'Responded',
+    ]);
   });
 });

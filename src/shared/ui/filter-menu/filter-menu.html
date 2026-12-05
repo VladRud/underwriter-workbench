@@ -11,20 +11,20 @@
 
 <ng-template #filterMenu>
   <hlm-dropdown-menu class="max-h-96 w-60 overflow-y-auto">
-    @for (group of groups(); track group.key; let first = $first) {
+    @for (section of sections(); track section.key; let first = $first) {
       @if (!first) {
         <hlm-dropdown-menu-separator />
       }
       <hlm-dropdown-menu-group>
-        <hlm-dropdown-menu-label>{{ group.label }}</hlm-dropdown-menu-label>
-        @for (value of group.options; track value) {
+        <hlm-dropdown-menu-label>{{ section.label }}</hlm-dropdown-menu-label>
+        @for (value of section.options; track value) {
           <button
             hlmDropdownMenuCheckbox
-            [checked]="table.isOn(group.key, value)"
-            (triggered)="table.toggle(group.key, value)"
+            [checked]="table.isOn(section.key, value)"
+            (triggered)="table.toggle(section.key, value)"
           >
             <hlm-dropdown-menu-checkbox-indicator />
-            {{ group.labels?.[value] ?? value }}
+            {{ section.labels?.[value] ?? value }}
           </button>
         }
       </hlm-dropdown-menu-group>

@@ -20,10 +20,18 @@
       <div hlmCardHeader>
         <h3 hlmCardTitle>Loss Ratio</h3>
       </div>
-      <div hlmCardContent>
+      <div hlmCardContent class="grow">
         <app-metric
           [value]="account().lossRatio + '%'"
           [note]="'vs ' + account().lossRatioTarget + '% target'"
+        />
+      </div>
+      <div hlmCardFooter>
+        <app-history-dialog
+          trigger="View history"
+          heading="Loss ratio history"
+          [account]="account().name"
+          [chart]="lossRatioHistory()"
         />
       </div>
     </div>
@@ -32,7 +40,7 @@
       <div hlmCardHeader>
         <h3 hlmCardTitle>Premium Growth</h3>
       </div>
-      <div hlmCardContent>
+      <div hlmCardContent class="grow">
         <app-metric
           [value]="growth.yoyPct + '%'"
           [note]="growth.yoyPct < 0 ? 'YoY decrease' : 'YoY increase'"
@@ -41,6 +49,14 @@
             {{ growth.current | compactCurrency }} vs {{ growth.target | compactCurrency }} Target
           </p>
         </app-metric>
+      </div>
+      <div hlmCardFooter>
+        <app-history-dialog
+          trigger="View trend"
+          heading="Premium trend"
+          [account]="account().name"
+          [chart]="premiumHistory()"
+        />
       </div>
     </div>
 

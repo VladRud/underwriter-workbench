@@ -2,10 +2,15 @@ export { CompactCurrencyPipe } from './format/compact-currency.pipe';
 export { initials } from './format/initials';
 export { shortMonth } from './format/short-month';
 export { UsdPipe } from './format/usd.pipe';
+export { OptimisticService } from './optimistic/optimistic.service';
+export { routeDialogCloser } from './router/route-dialog';
 export {
   type FilterControls,
-  type FilterGroup,
+  type FilterSection,
+  type GroupControls,
+  type GroupOption,
   type ListKey,
+  type RowGroup,
   SORT_ORDERS,
   type TableQuery,
   TableState,

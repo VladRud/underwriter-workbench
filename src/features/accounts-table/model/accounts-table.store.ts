@@ -1,9 +1,17 @@
-import { computed, inject, Injectable } from '@angular/core';
-import { AccountApi, AccountSortField, AccountStatus, Appetite } from '@entities/account';
+import { computed, effect, inject, Injectable, untracked } from '@angular/core';
+import {
+  AccountApi,
+  AccountGroupField,
+  AccountSortField,
+  AccountStatus,
+  Appetite,
+  NewAccountStore,
+} from '@entities/account';
 import { LookupsStore } from '@entities/lookups';
 import { SortOrder } from '@shared/api';
 import {
-  type FilterGroup,
+  type FilterSection,
+  type GroupOption,
   type ListKey,
   listOf,
   oneOf,
@@ -23,22 +31,38 @@ interface AccountsFilters {
 
 /** My accounts: the table state, mirrored in the URL, and the page of accounts it loads from the server. */
 @Injectable()
-export class AccountsTableStore extends TableState<AccountsFilters, AccountSortField> {
+export class AccountsTableStore extends TableState<
+  AccountsFilters,
+  AccountSortField,
+  AccountGroupField
+> {
   private readonly lookups = inject(LookupsStore);
 
   /** The Filter menu's groups. Status and appetite are closed sets; lines come from the lookups. */
-  readonly filterMenu = computed((): FilterGroup<ListKey<AccountsFilters>>[] => [
+  readonly filterMenu = computed((): FilterSection<ListKey<AccountsFilters>>[] => [
     { key: 'status', label: 'Status', options: Object.values(AccountStatus) },
     { key: 'appetite', label: 'Appetite', options: Object.values(Appetite) },
     { key: 'primaryLob', label: 'Line', options: this.lookups.lobs() },
   ]);
 
+  /** The Group menu's options. */
+  readonly groupMenu: GroupOption<AccountGroupField>[] = [
+    { key: AccountGroupField.Status, label: 'Status' },
+    { key: AccountGroupField.Appetite, label: 'Appetite' },
+    { key: AccountGroupField.Line, label: 'Line' },
+  ];
+
   // Every state change is a real one (the search box debounces before it patches), so the request is the state.
   readonly accounts = inject(AccountApi).list(() => ({ ...this.state(), pageSize: this.pageSize }));
 
+  /** The page's accounts in their groups (the server sends them sorted by the group first). */
+  readonly rowGroups = computed(() =>
+    this.inGroups(this.accounts.hasValue() ? this.accounts.value() : []),
+  );
+
   constructor() {
     super({ name_like: '', status: [], appetite: [], primaryLob: [] }, 'accounts');
-    // acc-name_like, acc-status, acc-appetite, acc-primaryLob, acc-sort, acc-order, acc-page
+    // acc-name_like, acc-status, acc-appetite, acc-primaryLob, acc-sort, acc-order, acc-group, acc-page
     syncWithUrl(this.state, (value) => this.patch(value), 'acc', {
       name_like: text(),
       status: listOf(AccountStatus),
@@ -46,7 +70,14 @@ export class AccountsTableStore extends TableState<AccountsFilters, AccountSortF
       primaryLob: listOf(),
       sort: oneOf(AccountSortField, null),
       order: oneOf(SortOrder, SortOrder.Asc),
+      group: oneOf(AccountGroupField, null),
       page: pageNumber(),
+    });
+
+    // An account created on the page (the New account dialog) may belong on this page: load it again.
+    const newAccounts = inject(NewAccountStore);
+    effect(() => {
+      if (newAccounts.lastCreated()) untracked(() => this.accounts.reload());
     });
   }
 

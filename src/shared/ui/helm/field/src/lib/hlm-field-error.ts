@@ -88,7 +88,8 @@ export class HlmFieldError implements OnDestroy {
     : null;
 
   constructor() {
-    classes(() => 'text-destructive text-sm font-normal');
+    // Theme: the readable danger red (destructive red fails contrast on the dark background).
+    classes(() => 'text-danger text-sm font-normal');
   }
 
   ngOnDestroy() {

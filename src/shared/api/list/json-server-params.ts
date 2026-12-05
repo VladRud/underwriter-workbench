@@ -5,21 +5,25 @@ export enum SortOrder {
   Desc = 'desc',
 }
 
-/** Sort and paging of a list request; an entity's list query adds its own filters, named as the server names them. */
-export interface ListQuery<S extends string = string> {
+/** Sort, group and paging of a list request; an entity's list query adds its own filters, named as the server names them. */
+export interface ListQuery<S extends string = string, G extends string = string> {
   sort?: S | null;
   order?: SortOrder;
+  /** A field the rows come sorted by first (ascending), so each group's rows come together. */
+  group?: G | null;
   page?: number;
   pageSize?: number;
 }
 
 /**
  * A list query as json-server params: filters go as they are (text trimmed), sort and paging become
- * `_sort`, `_order` (only with a sort field), `_page` and `_limit`. Empty values are dropped.
+ * `_sort`, `_order` (only with a sort field), `_page` and `_limit`; a group sorts first (`_sort=group,sort&_order=asc,order`).
+ * Empty values are dropped.
  */
 export function jsonServerParams({
   sort,
   order,
+  group,
   page,
   pageSize,
   ...filters
@@ -30,8 +34,12 @@ export function jsonServerParams({
   ]);
   return toHttpParams({
     ...Object.fromEntries(trimmed),
-    _sort: sort,
-    _order: sort ? order : undefined,
+    _sort: group ? [group, sort].filter(Boolean).join(',') : sort,
+    _order: group
+      ? [SortOrder.Asc, sort && order].filter(Boolean).join(',')
+      : sort
+        ? order
+        : undefined,
     _page: page,
     _limit: pageSize,
   });

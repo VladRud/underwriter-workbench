@@ -50,6 +50,13 @@
                 <a hlmDropdownMenuItem [routerLink]="['/', accountsPath, task.accountId]">
                   Open account
                 </a>
+                <button
+                  hlmDropdownMenuItem
+                  [disabled]="task.status === Completed || !canEdit()"
+                  (triggered)="taskStore.complete(task.id)"
+                >
+                  Mark as completed{{ canEdit() ? '' : ' (underwriters only)' }}
+                </button>
               </hlm-dropdown-menu>
             </ng-template>
           </td>

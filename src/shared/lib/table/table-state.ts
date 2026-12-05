@@ -1,19 +1,21 @@
 import { computed, linkedSignal, type Signal, signal, type WritableSignal } from '@angular/core';
 import { SortOrder } from '@shared/api';
 
-/** A table's whole state as one object: its filters (named as the server names them, e.g. `name_like`), sort and page. */
-export type TableQuery<F extends object, S extends string> = F & {
+/** A table's whole state as one object: its filters (named as the server names them, e.g. `name_like`), sort, group and page. */
+export type TableQuery<F extends object, S extends string, G extends string = never> = F & {
   /** `null` keeps the source's own order. */
   sort: S | null;
   order: SortOrder;
+  /** The row field the rows are grouped by; `null` for no groups. */
+  group: G | null;
   page: number;
 };
 
 /** The filters that hold a list of values (checkbox filters). */
 export type ListKey<F> = { [K in keyof F]: F[K] extends readonly unknown[] ? K : never }[keyof F];
 
-/** A checkbox filter as a Filter menu shows it: the filter, its heading and its values (with labels where they differ). */
-export interface FilterGroup<K extends string = string> {
+/** A checkbox filter as a section of the Filter menu: the filter, its heading and its values (with labels where they differ). */
+export interface FilterSection<K extends string = string> {
   /** A checkbox filter of the table: `ListKey<Filters>`. */
   key: K;
   label: string;
@@ -29,6 +31,24 @@ export interface FilterControls {
   clearFilters(keys?: readonly string[]): void;
 }
 
+/** A way to group the rows, as a Group menu shows it: the row field and its label. */
+export interface GroupOption<K extends string = string> {
+  key: K;
+  label: string;
+}
+
+/** The group methods of a `TableState`, with plain string keys, for UI that works with any table (the Group menu). */
+export interface GroupControls {
+  isGroupedBy(key: string | null): boolean;
+  groupBy(key: string | null): void;
+}
+
+/** Rows that share the grouped field's value; `name` is that value, `null` when the table isn't grouped. */
+export interface RowGroup<T> {
+  name: string | null;
+  rows: T[];
+}
+
 /** The sort orders as a menu shows them. */
 export const SORT_ORDERS = [
   { order: SortOrder.Asc, label: 'Ascending' },
@@ -40,10 +60,10 @@ export const SORT_ORDERS = [
  * or about the URL: the store that extends it says how many rows there are and may mirror the state with `syncWithUrl`.
  * The filters are the fields of the defaults given to the constructor; sort, order and page are added here.
  */
-export abstract class TableState<F extends object, S extends string> {
+export abstract class TableState<F extends object, S extends string, G extends string = never> {
   readonly pageSize: number = 10;
-  /** The table's one state. Read-only from outside: change it with `patch`, `toggle` or `clearFilters`. */
-  readonly state: Signal<TableQuery<F, S>>;
+  /** The table's one state. Read-only from outside: change it with `patch`, `toggle`, `clearFilters` or `groupBy`. */
+  readonly state: Signal<TableQuery<F, S, G>>;
 
   /** Rows in the whole result, across pages; `undefined` while not known yet (e.g. the next page is loading). */
   protected abstract rowCount(): number | undefined;
@@ -68,18 +88,19 @@ export abstract class TableState<F extends object, S extends string> {
     private readonly filterDefaults: F,
     private readonly itemsName: string,
   ) {
-    this.state = signal<TableQuery<F, S>>({
+    this.state = signal<TableQuery<F, S, G>>({
       ...filterDefaults,
       sort: null,
       order: SortOrder.Asc,
+      group: null,
       page: 1,
     });
   }
 
   /** Changes part of the state. Any change but the page itself goes back to page 1: the old page may not exist any more. */
-  patch(changes: Partial<TableQuery<F, S>>): void {
+  patch(changes: Partial<TableQuery<F, S, G>>): void {
     // The one write: `state` is created writable and only typed read-only for everyone else.
-    (this.state as WritableSignal<TableQuery<F, S>>).update((query) => ({
+    (this.state as WritableSignal<TableQuery<F, S, G>>).update((query) => ({
       ...query,
       page: 1,
       ...changes,
@@ -98,7 +119,7 @@ export abstract class TableState<F extends object, S extends string> {
   /** The given filters back to their defaults; all of them when none are given. */
   clearFilters(keys: readonly (keyof F)[] = this.filterKeys()): void {
     const defaults = Object.fromEntries(keys.map((key) => [key, this.filterDefaults[key]]));
-    this.patch(defaults as Partial<TableQuery<F, S>>);
+    this.patch(defaults as Partial<TableQuery<F, S, G>>);
   }
 
   /** Whether a checkbox filter has `value` on. */
@@ -110,7 +131,36 @@ export abstract class TableState<F extends object, S extends string> {
   toggle(key: ListKey<F>, value: string): void {
     const list = this.list(key);
     const next = list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
-    this.patch({ [key]: next } as Partial<TableQuery<F, S>>);
+    this.patch({ [key]: next } as Partial<TableQuery<F, S, G>>);
+  }
+
+  /** Whether the rows are grouped by `key`; `null` asks whether they aren't grouped. */
+  isGroupedBy(key: G | null): boolean {
+    return this.state().group === key;
+  }
+
+  /** Groups the rows by `key`, or stops grouping with `null`. */
+  groupBy(key: G | null): void {
+    this.patch({ group: key } as Partial<TableQuery<F, S, G>>);
+  }
+
+  /**
+   * The rows in groups by the grouped field: groups by name (as a server sorting by the group first sends them),
+   * rows in the order they come; one unnamed group when the table isn't grouped.
+   */
+  protected inGroups<T extends Record<G, unknown>>(rows: readonly T[]): RowGroup<T>[] {
+    const key = this.state().group;
+    if (key === null) return [{ name: null, rows: [...rows] }];
+    const groups = new Map<string, T[]>();
+    for (const row of rows) {
+      const name = String(row[key]);
+      const group = groups.get(name);
+      if (group) group.push(row);
+      else groups.set(name, [row]);
+    }
+    return [...groups]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([name, groupRows]) => ({ name, rows: groupRows }));
   }
 
   private filterKeys(): (keyof F)[] {

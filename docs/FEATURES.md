@@ -2,7 +2,7 @@
 
 The scope comes from two sources: what the assignment requires (marked **[req]**) and what the mockups show (marked **[mock]**). Anything in neither is out of scope. When a mockup element has no described behaviour, we pick the smallest sensible one. Links to screens the assignment doesn't include lead to the `coming-soon` page.
 
-The viewer role sees everything, but write actions are disabled with a tooltip, and the form routes are guarded.
+The viewer role sees everything, but write actions are disabled: Apply and Reply with a tooltip that says why, the menu items Delete and Mark as completed with "(underwriters only)". The form routes are guarded, so a viewer who follows Add policy, Edit or "+ New" lands on `/forbidden`.
 
 ## Shell (every page)
 
@@ -46,8 +46,8 @@ The viewer role sees everything, but write actions are disabled with a tooltip, 
 - A click on a column header sorts by it; a second click on the same column flips the order. The Sort menu keeps the order when the field changes.
 - The pager hides on the only page there is. From a page past the end (an old link), Previous goes to the last page there is.
 - The empty state says whether nothing matches the search or filters, or there are no accounts yet (the same rule for every table: `TableState.emptyText`).
-- Group [mock] by status, appetite or line: the server sorts by the group field first, and the client renders group header rows. Phase 5.
-- "+ New" [mock] links to `/dashboard/new-account`.
+- Group [mock] by status, appetite or line (`acc-group`): the server sorts by the group field first, and the table shows a heading row over each group on the page.
+- "+ New" [mock] and the quick action New Submission link to `/dashboard/new-account`, keeping the dashboard's query.
 - A row click or ⋮ → Open account.
 - Sticky header, highlighted active row, skeleton, empty state, error state with Retry.
 
@@ -55,7 +55,7 @@ The viewer role sees everything, but write actions are disabled with a tooltip, 
 
 - Fields: name (required, 2–120 characters), segment, primaryLob, broker (from lookups), renewalDate (must be in the future), premium.
 - New accounts get the status Under review.
-- Not optimistic: on success, show a toast with a link and reload the list.
+- Not optimistic: Create shows a spinner and "Saving…" while it waits; on success a toast with Open links to the account, the dialog closes and My accounts reloads. A failed request keeps the dialog open with the error toast.
 
 ## Account `/accounts/:id`
 
@@ -70,7 +70,7 @@ The viewer role sees everything, but write actions are disabled with a tooltip, 
 - Winnability (label and dots), loss ratio against target, and premium growth, all from the account.
 - Exposure distribution is each line's share of the policies' premium, biggest first, with its own skeleton.
 - "See all factors" scrolls to Account Details (`#winnability`).
-- "View history" and "View trend" [mock] open a dialog with a line chart built from `account.history`. Phase 5.
+- "View history" (loss ratio) and "View trend" (premium) [mock] open a dialog with a month-by-month line chart built from `account.history`.
 
 ### policy-cards [req]
 
@@ -90,17 +90,17 @@ The viewer role sees everything, but write actions are disabled with a tooltip, 
 ### communication [req + mock]
 
 - Message cards with NEW / Responded badges, sender, date and body.
-- Search (subject, sender, body) and a Filter menu (status) run on the client, through `TableState`; the empty state says when nothing matches. They are not in the URL. Group (status or sender) comes in phase 5, with the other tables.
+- Search (subject, sender, body) and a Filter menu (status) run on the client, through `TableState`; the empty state says when nothing matches. They are not in the URL. Group by status or sender puts a heading over each group.
 - "N attachments" opens a popover with the file list; there is no download.
-- Reply: an inline Signal Form (body required, 1–2000 characters, with a counter; Ctrl+Enter sends, Esc closes). It sends `PATCH replies + status responded`, optimistically.
+- Reply: an inline Signal Form (body required, 1–2000 characters, with a counter; Ctrl+Enter sends, Esc closes). It sends `PATCH replies + status responded`, optimistically: the form closes, the badge says Responded, and both go back if the server refuses.
 
 ### policies-table [req + mock]
 
 - Columns as on the mockup. Rate change is renewal premium against expiring premium (N/A with nothing expiring); above 5% it is red. TOTAL sums the money columns; its rate change counts only renewing policies, and its loss ratio is weighted by premium.
 - The loss ratio badge is coloured against the account's target, as in My accounts.
-- Search (policy number, line) and a Filter menu (status, line) run on the client, through `TableState`; TOTAL counts only the rows shown. Selecting a card whose policy the filters hide clears them. They are not in the URL. Group comes in phase 5.
-- The Add button [req; no button on the mockup] links to `policies/new`.
-- ⋮ menu: Edit (links to `policies/:id/edit`) and Delete (Alert Dialog, optimistic).
+- Search (policy number, line) and a Filter menu (status, line) run on the client, through `TableState`; TOTAL counts only the rows shown. Selecting a card whose policy the filters hide clears them. They are not in the URL. Group by status or line puts a heading row over each group.
+- The "+ Add policy" button [req; no button on the mockup] links to `policies/new`.
+- ⋮ menu: Edit (links to `policies/:id/edit`) and Delete (a confirmation dialog, then optimistic). A row being saved is dimmed and shows a spinner instead of ⋮.
 
 ### policy-form (child routes, `roleGuard('underwriter')`) [req]
 
@@ -113,9 +113,9 @@ The viewer role sees everything, but write actions are disabled with a tooltip, 
 | expiringTech, renewalToTech, renewalTech | 0 or more                                                                                    |
 | lossRatio                                | optional, 0–200                                                                              |
 
-- Errors appear inline after the field is touched or after a submit attempt, wired with `aria-describedby` and `aria-invalid`.
-- Save is disabled while the form is invalid, pending or submitting, and shows a spinner and "Saving…".
-- A failed submit moves focus to the first invalid field.
+- Errors appear inline once a field was touched (focus left it) or after a submit attempt, which touches every field. Fields are spartan's `hlm-field` with `hlm-field-error`, which wire `aria-describedby` and `aria-invalid` themselves, with spartan's default rule for when an error shows.
+- Save is disabled while the number check is pending or the form is submitting, and then shows a spinner and "Saving…".
+- On an invalid form Save stays enabled: a click shows every error (a disabled Save would leave untouched fields silent).
 - On submit the dialog closes immediately and the row appears as pending. If the server fails, the row rolls back and a toast appears.
 
 ## System pages

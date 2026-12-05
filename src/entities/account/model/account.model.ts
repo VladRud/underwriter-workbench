@@ -119,8 +119,15 @@ export enum AccountSortField {
   Winnability = 'winnability',
 }
 
+/** Values are the account fields a list can be grouped by. */
+export enum AccountGroupField {
+  Status = 'status',
+  Appetite = 'appetite',
+  Line = 'primaryLob',
+}
+
 /** A page of accounts; `AccountApi.list` turns it into the json-server query. */
-export interface AccountListQuery extends ListQuery<AccountSortField> {
+export interface AccountListQuery extends ListQuery<AccountSortField, AccountGroupField> {
   /** The account name contains this text. */
   name_like?: string;
   /** Any of these; the server takes a repeated param as "or". */
