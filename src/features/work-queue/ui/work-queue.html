@@ -6,9 +6,9 @@
   <div hlmCardContent class="flex flex-col gap-6">
     <app-work-queue-filters />
     <app-block-state
-      [resource]="store.resource"
+      [resource]="store.tasks"
       [empty]="store.filteredTasks().length === 0"
-      emptyText="No tasks in this view."
+      [emptyText]="store.emptyText()"
     >
       <ng-template>
         <app-work-queue-grid />

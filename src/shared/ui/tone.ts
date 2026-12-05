@@ -1,6 +1,9 @@
 import type { BadgeVariants } from '@spartan-ng/helm/badge';
 
-/** Semantic colour of a status mark. Features map their own statuses onto it. */
+/**
+ * Semantic colour of a status mark. Features map their own statuses onto it. Each tone is one hue; only danger
+ * has two shades: `destructive` for fills (white text on it) and the lighter `danger` for red text on the dark theme.
+ */
 export enum Tone {
   Info = 'info',
   Success = 'success',
@@ -10,7 +13,7 @@ export enum Tone {
 
 /** Background class per tone, from the theme tokens. */
 export const TONE_BG: Record<Tone, string> = {
-  [Tone.Info]: 'bg-primary',
+  [Tone.Info]: 'bg-info',
   [Tone.Success]: 'bg-success',
   [Tone.Warning]: 'bg-warning',
   [Tone.Danger]: 'bg-destructive',
@@ -18,10 +21,19 @@ export const TONE_BG: Record<Tone, string> = {
 
 /** Text class per tone, from the theme tokens. */
 export const TONE_TEXT: Record<Tone, string> = {
-  [Tone.Info]: 'text-primary',
+  [Tone.Info]: 'text-info',
   [Tone.Success]: 'text-success',
   [Tone.Warning]: 'text-warning',
-  [Tone.Danger]: 'text-destructive',
+  // The destructive red is for fills; this one keeps 4.5:1 as text.
+  [Tone.Danger]: 'text-danger',
+};
+
+/** A bar fill that fades in from the left to the tone's colour, as on the mockups. */
+export const TONE_GRADIENT: Record<Tone, string> = {
+  [Tone.Info]: 'bg-linear-to-r from-transparent to-info',
+  [Tone.Success]: 'bg-linear-to-r from-transparent to-success',
+  [Tone.Warning]: 'bg-linear-to-r from-transparent to-warning',
+  [Tone.Danger]: 'bg-linear-to-r from-transparent to-destructive',
 };
 
 /** Solid helm badge variant per tone. */

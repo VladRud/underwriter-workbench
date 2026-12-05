@@ -3,6 +3,12 @@ export enum MessageStatus {
   Responded = 'responded',
 }
 
+/** How a status is shown, as on the mockup (the badge and the filter). */
+export const MESSAGE_STATUS_LABELS: Record<MessageStatus, string> = {
+  [MessageStatus.New]: 'NEW',
+  [MessageStatus.Responded]: 'Responded',
+};
+
 export interface Attachment {
   name: string;
   sizeKb: number;

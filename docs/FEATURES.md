@@ -7,44 +7,52 @@ The viewer role sees everything, but write actions are disabled with a tooltip, 
 ## Shell (every page)
 
 ### features/header [req + mock]
+
 - Shows "Hi Arthur, welcome! You have N open tasks." The count comes from `TaskStore.openTasks`.
 - Account search: `debounced(term)` → `GET /accounts?name_like=&_limit=5`, a dropdown of up to 5 results, and a click opens the account.
 - Avatar menu with the role switch (underwriter / viewer). The role lives in memory, so a reload resets it to underwriter.
 
 ### features/main-nav [req + mock]
+
 - Dashboard works. Accounts is highlighted on account pages, and `/accounts` redirects to `/dashboard`. Every other tab leads to coming-soon.
 - The arrows scroll the row of pills.
 
 ## Dashboard `/dashboard`
 
 ### work-queue [req + mock]
+
 - Filter pills Assigned to me / Pending Review / Referrals (one on at a time, `aria-pressed`), each with a count; the chosen one is kept in `?wq-filter=`. All tasks load at once and are filtered in memory.
   - Assigned shows all items, Pending Review filters by status, Referrals filters by type.
   - The Assigned count is the number of open items (not Completed), the same number as in the header.
 - The row ⋮ menu has Open account and Mark as completed (optimistic).
 
 ### portfolio-goals [req]
+
 - Gauge with coloured zones and a target marker (loss ratio, retention), and progress "value / target" (new business, GWP).
 
 ### quick-actions [req + mock]
+
 - New Submission links to `/dashboard/new-account`. The other buttons lead to coming-soon.
 
 ### market-intelligence [req]
+
 - The five latest news items, with a dot coloured by severity.
 
 ### accounts-table — My accounts [req + mock]
+
 - Search (`name_like`), Filter (status, appetite, line), Sort (a menu or a click on a column header) and pagination: all on the server and all in the URL (`acc-name_like`, `acc-status`, `acc-appetite`, `acc-primaryLob`, `acc-sort`, `acc-order`, `acc-page`).
 - The search box shows every keystroke; the table gets the text once typing stops for 300 ms.
 - Filter is one pill with a menu of checkbox groups (status and appetite from their enums, lines from the lookups) and Clear filters, which leaves the search alone. The pill is filled while a menu filter is on. Several values of one filter mean "any of them".
 - A click on a column header sorts by it; a second click on the same column flips the order. The Sort menu keeps the order when the field changes.
 - The pager hides on the only page there is. From a page past the end (an old link), Previous goes to the last page there is.
-- The empty state says whether nothing matches the search or filters, or there are no accounts yet.
-- Group [mock] by status, appetite or line: the server sorts by the group field first, and the client renders group header rows.
+- The empty state says whether nothing matches the search or filters, or there are no accounts yet (the same rule for every table: `TableState.emptyText`).
+- Group [mock] by status, appetite or line: the server sorts by the group field first, and the client renders group header rows. Phase 5.
 - "+ New" [mock] links to `/dashboard/new-account`.
 - A row click or ⋮ → Open account.
 - Sticky header, highlighted active row, skeleton, empty state, error state with Retry.
 
 ### create-account (child route `/dashboard/new-account`) [mock]
+
 - Fields: name (required, 2–120 characters), segment, primaryLob, broker (from lookups), renewalDate (must be in the future), premium.
 - New accounts get the status Under review.
 - Not optimistic: on success, show a toast with a link and reload the list.
@@ -52,49 +60,58 @@ The viewer role sees everything, but write actions are disabled with a tooltip, 
 ## Account `/accounts/:id`
 
 ### account-header and needs-attention [req + mock]
+
 - Breadcrumb, logo, address, account number, broker and underwriter, all from the resolver.
 - Attention items come from `account.attention`. Their links lead to coming-soon.
+- An unknown account id shows the not-found page and keeps its URL. Any other error fails the navigation and shows the error toast.
 
 ### performance-metrics [req]
+
 - Winnability (label and dots), loss ratio against target, and premium growth, all from the account.
-- Exposure distribution is computed from policies and has its own skeleton.
-- "See all factors" scrolls to Winnability.
-- "View history" and "View trend" [mock] open a dialog with a line chart built from `account.history`.
+- Exposure distribution is each line's share of the policies' premium, biggest first, with its own skeleton.
+- "See all factors" scrolls to Account Details (`#winnability`).
+- "View history" and "View trend" [mock] open a dialog with a line chart built from `account.history`. Phase 5.
 
 ### policy-cards [req]
-- One card per policy. A click scrolls to the matching table row and highlights it (`PolicyStore.activeId`).
+
+- One card per policy. A click scrolls to the matching table row, highlights it and moves focus to it (`PolicyStore.selectedId`).
 
 ### account-status [req]
-- Stepper from Submitted to Renew driven by `lifecycleStage`, with `aria-current="step"`.
-- Compliance checklist with the computed "4/4 complete". "See history" leads to coming-soon.
+
+- Stepper from Submitted to Renew driven by `lifecycleStage`, with `aria-current="step"`: the stages before it are done.
+- Compliance checklist. "See history" leads to coming-soon.
 
 ### decision-support — Account Details [req + mock]
-- The left menu is a set of vertical tabs with keyboard support. Only Winnability has content; the other items show a placeholder.
-- Winnability shows the overall score, a trend line chart, the position against market and competitor, and the factors that raise or lower it.
+
+- The left menu: the open Decision Support group is a set of vertical tabs with keyboard support (Winnability and three more); Risk Assessment and Documents and Compliance are collapsed group titles. The counts are static. Only Winnability has content; the other tabs show a placeholder.
+- Winnability shows the overall score, a trend line chart, the position against market and competitor, and the factors that raise or lower it (strongest first; bar widths relative to the strongest factor).
 - AI Recommendations: Apply sets the status to applied and the button to "Applied". Optimistic with rollback.
 
 ### communication [req + mock]
+
 - Message cards with NEW / Responded badges, sender, date and body.
-- Search, filter (status) and group (status or sender) run on the client.
+- Search (subject, sender, body) and a Filter menu (status) run on the client, through `TableState`; the empty state says when nothing matches. They are not in the URL. Group (status or sender) comes in phase 5, with the other tables.
 - "N attachments" opens a popover with the file list; there is no download.
 - Reply: an inline Signal Form (body required, 1–2000 characters, with a counter; Ctrl+Enter sends, Esc closes). It sends `PATCH replies + status responded`, optimistically.
 
 ### policies-table [req + mock]
-- Columns as on the mockup. Rate change and the TOTAL row are computed.
-- Search, filter and group run on the client.
+
+- Columns as on the mockup. Rate change is renewal premium against expiring premium (N/A with nothing expiring); above 5% it is red. TOTAL sums the money columns; its rate change counts only renewing policies, and its loss ratio is weighted by premium.
+- The loss ratio badge is coloured against the account's target, as in My accounts.
+- Search (policy number, line) and a Filter menu (status, line) run on the client, through `TableState`; TOTAL counts only the rows shown. Selecting a card whose policy the filters hide clears them. They are not in the URL. Group comes in phase 5.
 - The Add button [req; no button on the mockup] links to `policies/new`.
 - ⋮ menu: Edit (links to `policies/:id/edit`) and Delete (Alert Dialog, optimistic).
 
 ### policy-form (child routes, `roleGuard('underwriter')`) [req]
 
-| Field | Validation |
-|---|---|
-| policyNo | required; pattern `^PL-\d{4}-\d{4,8}$`; async uniqueness (debounce 400, edit ignores itself) |
-| lob, status | required |
-| effective, expiration | required unless the status is Pending; expiration must be after effective |
-| premium, expiringPremium | required; between 0 and 100M |
-| expiringTech, renewalToTech, renewalTech | 0 or more |
-| lossRatio | optional, 0–200 |
+| Field                                    | Validation                                                                                   |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------- |
+| policyNo                                 | required; pattern `^PL-\d{4}-\d{4,8}$`; async uniqueness (debounce 400, edit ignores itself) |
+| lob, status                              | required                                                                                     |
+| effective, expiration                    | required unless the status is Pending; expiration must be after effective                    |
+| premium, expiringPremium                 | required; between 0 and 100M                                                                 |
+| expiringTech, renewalToTech, renewalTech | 0 or more                                                                                    |
+| lossRatio                                | optional, 0–200                                                                              |
 
 - Errors appear inline after the field is touched or after a submit attempt, wired with `aria-describedby` and `aria-invalid`.
 - Save is disabled while the form is invalid, pending or submitting, and shows a spinner and "Saving…".
@@ -102,4 +119,5 @@ The viewer role sees everything, but write actions are disabled with a tooltip, 
 - On submit the dialog closes immediately and the row appears as pending. If the server fails, the row rolls back and a toast appears.
 
 ## System pages
+
 - `not-found`, `forbidden` (where `roleGuard` sends the user) and `coming-soon`.

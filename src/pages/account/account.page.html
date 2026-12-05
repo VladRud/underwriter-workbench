@@ -1,1 +1,16 @@
-<h1>Account {{ id() }}</h1>
+<!-- One pass per account: moving to another account builds the blocks anew, so their own state
+     (search, filters, the open tab) starts over. The page stores follow the account by themselves. -->
+@for (id of [accountId()]; track id) {
+  <div class="flex flex-col gap-10">
+    <div class="grid items-end gap-6 2xl:grid-cols-[minmax(0,1fr)_minmax(0,44rem)]">
+      <app-account-header />
+      <app-needs-attention />
+    </div>
+    <app-performance-metrics />
+    <app-policy-cards />
+    <app-account-status-section />
+    <app-decision-support />
+    <app-communication />
+    <app-policies-table />
+  </div>
+}

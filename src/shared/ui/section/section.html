@@ -1,0 +1,11 @@
+<section
+  class="flex h-full flex-col gap-4"
+  [attr.aria-labelledby]="label() ? null : headingId"
+  [attr.aria-label]="label() ?? null"
+>
+  <div class="flex flex-wrap items-baseline gap-4">
+    <h2 class="section-title" [id]="headingId">{{ heading() }}</h2>
+    <ng-content select="[sectionAction]" />
+  </div>
+  <ng-content />
+</section>

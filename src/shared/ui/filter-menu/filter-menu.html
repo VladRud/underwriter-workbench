@@ -1,0 +1,41 @@
+@let table = this.table();
+<button
+  appPill
+  variant="tool"
+  size="toolbar"
+  [active]="table.filtersOn(keys())"
+  [hlmDropdownMenuTrigger]="filterMenu"
+>
+  Filter
+</button>
+
+<ng-template #filterMenu>
+  <hlm-dropdown-menu class="max-h-96 w-60 overflow-y-auto">
+    @for (group of groups(); track group.key; let first = $first) {
+      @if (!first) {
+        <hlm-dropdown-menu-separator />
+      }
+      <hlm-dropdown-menu-group>
+        <hlm-dropdown-menu-label>{{ group.label }}</hlm-dropdown-menu-label>
+        @for (value of group.options; track value) {
+          <button
+            hlmDropdownMenuCheckbox
+            [checked]="table.isOn(group.key, value)"
+            (triggered)="table.toggle(group.key, value)"
+          >
+            <hlm-dropdown-menu-checkbox-indicator />
+            {{ group.labels?.[value] ?? value }}
+          </button>
+        }
+      </hlm-dropdown-menu-group>
+    }
+    <hlm-dropdown-menu-separator />
+    <button
+      hlmDropdownMenuItem
+      [disabled]="!table.filtersOn(keys())"
+      (triggered)="table.clearFilters(keys())"
+    >
+      Clear filters
+    </button>
+  </hlm-dropdown-menu>
+</ng-template>

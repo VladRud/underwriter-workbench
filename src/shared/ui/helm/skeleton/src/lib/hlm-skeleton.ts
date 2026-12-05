@@ -10,6 +10,7 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmSkeleton {
   constructor() {
-    classes(() => 'bg-muted rounded-md block motion-safe:animate-pulse');
+    // Theme: placeholders are pills, like the inputs, pills and lines they stand in for.
+    classes(() => 'bg-muted rounded-full block motion-safe:animate-pulse');
   }
 }

@@ -20,7 +20,10 @@ const noSubscribe = {
 /** @param {string} type */
 const layer = (type) => ({ element: { type } });
 /** @param {...string} types */
-const publicApi = (...types) => ({ to: { element: { types, fileInternalPath: 'index.ts' } } });
+// testing.ts holds a slice's test builders, for specs.
+const publicApi = (...types) => ({
+  to: { element: { types, fileInternalPath: ['index.ts', 'testing.ts'] } },
+});
 const shared = { to: layer('shared') };
 const layerRules = [
   { from: layer('app'), allow: [publicApi('pages', 'features', 'entities'), shared] },

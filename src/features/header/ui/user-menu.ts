@@ -1,13 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { AuthStore, Role } from '@entities/session';
 import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 
 /** Avatar menu with the demo role switch. */
 @Component({
   selector: 'app-user-menu',
-  imports: [HlmAvatarImports, HlmButtonImports, HlmDropdownMenuImports],
+  imports: [HlmAvatarImports, HlmDropdownMenuImports],
   templateUrl: './user-menu.html',
 })
 export class UserMenu {

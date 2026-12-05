@@ -22,7 +22,8 @@ export class HlmTableContainer {
 })
 export class HlmTable {
   constructor() {
-    classes(() => 'w-full caption-bottom text-sm');
+    // Theme: table text is 16px on the mockups.
+    classes(() => 'w-full caption-bottom text-base');
   }
 }
 
@@ -104,7 +105,7 @@ export class HlmTh {
     classes(
       () =>
         // Theme: an opaque header band with small caps labels, as on the mockups (opaque so a sticky header hides the rows).
-        'bg-muted text-muted-foreground h-10 px-2 text-start align-middle text-xs font-medium uppercase whitespace-nowrap [&:has([role=checkbox])]:pe-0',
+        'bg-muted text-muted-foreground h-10 px-2 text-start align-middle text-xs font-medium uppercase whitespace-nowrap [&:has([role=checkbox])]:pe-0 [&_button]:uppercase',
     );
   }
 }

@@ -12,7 +12,7 @@ This deviates from the letter of the assignment, which says Reactive Forms. We c
 PrimeNG 22 and later need a commercial license key, and v21 doesn't install on Angular 22. Spartan is MIT, the helm styles live in our repo (easy to match the dark mockup), and the CDK provides a11y. The server sorts and pages the accounts table, so we use the helm table directly, with our own sortable headers (`aria-sort`) and pagination; TanStack Table would only be a layer in between.
 
 ## 004 — Own signal stores, no NgRx
-The data is small, nothing has to sync across features, `computed` covers derived state, and route `providers` together with `withAutoCleanupInjectors()` keep the scope per feature.
+The data is small, nothing has to sync across features, `computed` covers derived state, and `providers` on the owning block or page (or on a route, with `withAutoCleanupInjectors()`) keep the scope per feature.
 
 ## 005 — Simplified FSD in 5 layers
 `app → pages → features → entities → shared`. The layers sit directly in `src/` (`src/app`, `src/pages`, …), not nested in `src/app/`. Widgets are merged into features to keep things simple. Features never import each other, and shared dialogs are child routes. See `ARCHITECTURE.md`.

@@ -5,7 +5,7 @@
 | Layer | Holds | May import |
 |---|---|---|
 | `app/` | shell, `app.config.ts` (registers the interceptors), `app.routes.ts` | everything below |
-| `pages/` | one folder per route: route file with `providers`, page component, resolver | features, entities, shared |
+| `pages/` | one folder per route: lazy route file (with its resolver), page component that provides the route's stores | features, entities, shared |
 | `features/` | every block on screen together with its own forms and dialogs | entities, shared |
 | `entities/` | business entities: types, API, stores, small presentational UI | shared |
 | `shared/` | no business logic: HTTP helpers, UI primitives (helm and our own), pure utils, config | no other layer |
@@ -16,8 +16,8 @@ Rules:
    - If two features need the same thing, it moves into `entities` or `shared`.
    - A dialog reachable from two places becomes a child route.
    - Account-scoped API methods take `accountId` as a required parameter. The caller injects `AccountStore` and passes its id.
-3. Import a slice only through its `index.ts`. `eslint-plugin-boundaries` enforces rules 1–3.
-4. Segments: `ui/` (rendering), `model/` (stores, types, form schemas), `api/` (HTTP only), `lib/` (pure functions). Tests sit next to the code as `*.spec.ts`.
+3. Import a slice only through its `index.ts` (specs may also import its `testing.ts`, the slice's test builders). `eslint-plugin-boundaries` enforces rules 1–3.
+4. Segments: `ui/` (rendering), `model/` (stores, types, form schemas), `api/` (HTTP only), `lib/` (pure functions, plus guards and resolvers). Tests sit next to the code as `*.spec.ts`.
 
 Not used: `processes`, a separate `widgets` layer, `@x` cross-imports.
 
@@ -30,9 +30,9 @@ src/
 ├── pages/
 │   ├── dashboard/   dashboard.routes.ts (children: new-account)
 │   │                dashboard.page.ts
-│   ├── account/     account.routes.ts (providers: AccountStore, PolicyStore, MessageStore,
-│   │                RecommendationStore; children: policies/new, policies/:policyId/edit + roleGuard)
-│   │                account.resolver.ts, account.page.ts
+│   ├── account/     account.routes.ts (lazy; resolves the account; children from phase 5:
+│   │                policies/new, policies/:policyId/edit + roleGuard)
+│   │                account.page.ts (provides AccountStore and PolicyStore)
 │   └── not-found/  forbidden/  coming-soon/
 ├── features/
 │   ├── header/            ui/ header, account-search, user-menu
@@ -42,24 +42,25 @@ src/
 │   ├── accounts-table/    ui/ accounts-table (block), accounts-toolbar, accounts-grid, columns · model/accounts-table.store
 │   ├── create-account/    ui/create-account-dialog · model/account.schema
 │   ├── account-header/  needs-attention/  performance-metrics/  policy-cards/  account-status/
-│   ├── decision-support/  ui/ decision-support, winnability-panel, recommendations
-│   ├── communication/     ui/ communication, message-card, reply-form · lib/filter-messages
-│   ├── policies-table/    ui/ policies-table, policies-toolbar, delete-policy-dialog
+│   ├── decision-support/  ui/ decision-support, winnability-panel, recommendations · lib/winnability-view
+│   ├── communication/     ui/ communication, message-card · model/messages-table.store
+│   ├── policies-table/    ui/ policies-table, delete-policy-dialog (phase 5) · model/policies-table.store
 │   └── policy-form/       ui/policy-form-dialog · model/policy.schema
 ├── entities/
 │   ├── session/      api/auth.interceptor · model/auth.store (root) · lib/role.guard
 │   ├── task/         api/task.api · model/task.store (root) · ui/task-status-dot
 │   ├── lookups/      model/lookups.store (root)
-│   ├── account/      api/account.api · lib/levels · model/account.store · ui/ account-status, loss-ratio-badge, winnability-badge
-│   ├── policy/       api/policy.api · model/policy.store · ui/policy-status · lib/rate-change
+│   ├── account/      api/account.api · lib/ levels, account.resolver · model/account.store · ui/ account-status-dot, loss-ratio-badge, winnability-badge, winnability-dots
+│   ├── policy/       api/policy.api · model/policy.store · ui/ policy-status-dot, lob-icon, rate-change · lib/policy-totals
 │   ├── message/      api · model/message.store
 │   ├── recommendation/ api · model/recommendation.store
 │   └── goal/  news/  api/goal.api, api/news.api · model (types)
 └── shared/
     ├── api/     error/ (ApiError, error.interceptor, SKIP_ERROR_TOAST) · http/ (API_URL, http-params) · list/ (SortOrder, ListQuery, jsonServerParams)
     ├── ui/      helm/*, pill, pager, block-state, status-dot,
-    │            charts (line-chart, bar-list), target-gauge, target-progress, stepper
-    ├── lib/     url/ (url-param, url-sync) · table/ (table-state) · format/ (initials, compact-currency) · toast.service, optimistic, aggregate
+    │            line-chart, bar-list, ranked-bar-list, target-gauge, target-progress, stepper, dot-scale, color-icon,
+    │            section, metric, more-link, check-mark, filter-menu (own entry point) · tone, swatch
+    ├── lib/     url/ (url-param, url-sync) · table/ (table-state) · format/ (initials, compact-currency, usd, short-month) · text/ (matches-text) · toast.service
     └── config/  paths.ts (route path constants)
 ```
 
@@ -75,17 +76,30 @@ At the repo root: `mock-api/` (server.js, seed.json, db.json in .gitignore), `e2
 
 ### Tables and the URL
 
-- **One state per table.** A table store extends `TableState` (`shared/lib/table`): the table's filters, sort, order and page as one read-only object, changed only through the base's methods. Any change but the page itself goes back to page 1. The store passes the filter defaults and answers how many rows there are; the paging numbers come from the base. The base knows nothing about the server or the URL.
+- **One state per table.** A table store extends `TableState` (`shared/lib/table`): the table's filters, sort, order and page as one read-only object, changed only through the base's methods. Any change but the page itself goes back to page 1. The store passes the filter defaults and the name of its rows, and answers how many rows there are; the paging numbers and the empty-state text ("No accounts match the filters." / "No accounts yet.") come from the base. The base knows nothing about the server or the URL.
 - **The store is the one place for a table's filters:** their defaults, how they look in the URL, which options a filter menu shows. Components render the store and call its methods; they hold no filter logic.
 - **State first, the URL is a mirror.** A store that wants its state in the URL calls `syncWithUrl` (`shared/lib/url`), the only code that touches the URL. It reads the URL into the state at start and on navigations the block didn't make, writes every state change back, keeps each block under its own key prefix (`wq-`, `acc-`), leaves defaults out and other blocks' params alone, and lives as long as the caller's injector. How one value reads from and writes to the URL is a small codec (`url-param`).
 - **Server or memory.** A server table sends its state as the request; filters are named as the server names them, and the entity API turns a list query into params with `jsonServerParams()` (`shared/api`). An in-memory table filters a list it already holds.
 
 ### Account page
 
-- `accountResolver` loads only `GET /accounts/:id`. The header, attention, metrics, status, compliance and winnability are fields on the account, so they render at once. A 404 redirects to `/not-found` with `RedirectCommand`.
-- Policies, messages and recommendations load with `PolicyApi.list(accountId)`, `MessageApi.list(accountId)` and `RecommendationApi.list(accountId)`; the id comes from `AccountStore`.
+- `accountResolver` (`entities/account`) loads only `GET /accounts/:id`. The header, attention, metrics, status, compliance and winnability are fields on the account, so they render at once. A 404 shows the not-found page with `RedirectCommand`, keeping the URL.
+- The page component provides the account's stores, so its blocks and the child routes inside its outlet share them. `AccountStore` reads the resolved account from the route data. An entity can't import another entity, so the page creates `PolicyStore` with `AccountStore.id`.
+- Policies, messages and recommendations load with `PolicyApi.list(accountId)`, `MessageApi.list(accountId)` and `RecommendationApi.list(accountId)`; the id comes from `AccountStore`. Until their mutations arrive (phase 5), the messages and recommendations resources are fields of their blocks.
 - Each block has its own skeleton, empty state and error state with Retry, so a failure in one block doesn't break the others.
-- Moving from `/accounts/101` to `/accounts/102` reuses the same route injector, which is why every resource is driven by the `AccountStore.id` signal.
+- Moving from `/accounts/101` to `/accounts/102` reuses the same page and its stores, which is why every resource is driven by the `AccountStore.id` signal.
+- The router scrolls a new page to the top and `#fragment` links to their target; `syncWithUrl` navigations opt out, so a filter change keeps the page where it is. The phase-5 dialog routes must opt out the same way (`scroll: 'manual'`).
+- The page builds its blocks anew for each account (`@for` over the account id), so a block's own state (search, filters, tab) starts over; the page stores follow the id.
+
+## Theme
+
+One theme for both screens, measured from `docs/mockups/*.svg`. Each layer only uses the ones above it:
+
+1. **Tokens** (`styles.css`): colours (one text colour, one muted, the tones success / warning / danger / info, `brand` for avatars), radii, and the type scale — Tailwind's own steps 12 · 14 · 16 · 18 · 24 · 32 · 56 with weights 300–600.
+2. **Helm theming** (`shared/ui/helm`, marked `Theme:`): the defaults of every part follow the mockups (cards, card titles 24, descriptions 14 muted, tables 16 with 12-px caps headers, buttons and pills 16, badges, inputs as filled pills, tabs). Differences are inputs, not classes: card `variant` (`panel`, `inset`, `highlight`, `warning`), card title `tone`, badge `size` / `variant` (`counter`, `counter-active`), button `variant` (`tool`, `soft`, `ring`) and `size` (`inline`), and the `appPill` `variant` (`tab`, `tool`, `ring`) and `size` (`sm`, `md`, `lg`, `toolbar`, `icon`). Base element styles (e.g. `address`) are in `styles.css`.
+3. **Text roles** (`styles.css` utilities): `page-title`, `section-title`, `group-title`, `metric`, `metric-note`, `body-text`, `body-muted`, `meta-text`, `label-caps`, `caption-caps`, `figure-strong`, `figure-accent`, and the rules `divided-x`, `dashed-rule-e`.
+4. **Our shared components** (`shared/ui`): own visuals that helm lacks (gauge, progress, bars, stepper, chart, status dot, pill) and the repeated page patterns (`app-section`, `app-metric`, `a[appMoreLink]`, `app-check-mark`). Tone colours come from the `Tone` maps (`TONE_TEXT`, `TONE_BG`, `TONE_GRADIENT`, `TONE_BADGE`).
+5. **Templates** (features, pages, entities): layout classes and roles only.
 
 ## Stores
 
@@ -96,14 +110,16 @@ At the repo root: `mock-api/` (server.js, seed.json, db.json in .gitignore), `e2
 | `WorkQueueTableStore` | features/work-queue, the block's `providers` | `TableState`, in the URL; tasks from `TaskStore` | rows and counts per filter (in memory) | from `TableState` |
 | `LookupsStore` | entities/lookups, root | lookups, one request per session | option lists | — |
 | `AccountsTableStore` | features/accounts-table, the block's `providers` | `TableState`, in the URL; the page from the server | filter menu, total, pageCount | from `TableState`; reload after create (phase 5) |
-| `AccountStore` | entities/account, `/accounts/:id` route | account from resolver | complianceProgress, factorsUp/Down | — |
-| `PolicyStore` | entities/policy, `/accounts/:id` route | resource, activeId | totals, exposure | add, update, remove (optimistic) |
-| `MessageStore` | entities/message, `/accounts/:id` route | resource | — | reply (optimistic) |
-| `RecommendationStore` | entities/recommendation, `/accounts/:id` route | resource | — | apply (optimistic) |
+| `AccountStore` | entities/account, the account page's `providers` | account from the resolver | id | — |
+| `PolicyStore` | entities/policy, the account page's `providers` | resource, selectedId | items (the loaded policies) | add, update, remove (optimistic, phase 5) |
+| `MessagesTableStore` | features/communication, the block's `providers` | `TableState` (search, status) over the messages resource | filtered messages, filter menu | from `TableState` |
+| `PoliciesTableStore` | features/policies-table, the block's `providers` | `TableState` (search, status, line) over `PolicyStore` | filteredPolicies, totals of the rows shown, filter menu | from `TableState` |
+| `MessageStore` | entities/message, the account page (phase 5) | resource | — | reply (optimistic) |
+| `RecommendationStore` | entities/recommendation, the account page (phase 5) | resource | — | apply (optimistic) |
 
-Goals and News have no store: the feature component holds `inject(GoalApi).list()` or `inject(NewsApi).latest()` as a field. Client-side filters for messages and policies are local signals in the feature.
+Goals and News have no store: the feature component holds `inject(GoalApi).list()` or `inject(NewsApi).latest()` as a field. Messages and policies are filtered in memory by their block's `TableState` store, like the work queue; a store lists its Filter menu's groups as data (`FilterGroup`), and `app-filter-menu` (`@shared/ui/filter-menu`, its own entry point because it pulls in the CDK overlay) draws them over the table's own `isOn`, `toggle`, `filtersOn(keys)` and `clearFilters(keys)`.
 
-Route stores are destroyed when you leave the route because of `withAutoCleanupInjectors()`. Store classes use `@Injectable()` with no `providedIn`.
+Stores are provided by the block or page component that owns them and are destroyed with it. Store classes use `@Injectable()` with no `providedIn`; `PolicyStore` is a plain class that the account page creates.
 
 ## Optimistic mutation
 

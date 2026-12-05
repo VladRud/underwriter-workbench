@@ -6,7 +6,7 @@ import { TableState } from './table-state';
 class Table extends TableState<{ search: string; tags: string[] }, 'name'> {
   readonly rows = signal<number | undefined>(25);
   constructor() {
-    super({ search: '', tags: [] });
+    super({ search: '', tags: [] }, 'items');
   }
   protected rowCount(): number | undefined {
     return this.rows();
@@ -76,5 +76,25 @@ describe('TableState', () => {
     table.clearFilters();
     expect(table.state()).toMatchObject({ search: '', tags: [], sort: 'name', page: 1 });
     expect(table.filtersOn()).toBe(false);
+  });
+
+  it('tells whether the given filters are on, apart from the others', () => {
+    const table = new Table();
+    table.patch({ search: 'mari' });
+    expect(table.filtersOn()).toBe(true);
+    expect(table.filtersOn(['tags'])).toBe(false);
+
+    table.toggle('tags', 'a');
+    expect(table.filtersOn(['tags'])).toBe(true);
+    table.clearFilters(['tags']);
+    expect(table.filtersOn(['tags'])).toBe(false);
+    expect(table.filtersOn(['search'])).toBe(true);
+  });
+
+  it('says whether nothing matches the filters or there is nothing at all', () => {
+    const table = new Table();
+    expect(table.emptyText()).toBe('No items yet.');
+    table.toggle('tags', 'a');
+    expect(table.emptyText()).toBe('No items match the filters.');
   });
 });

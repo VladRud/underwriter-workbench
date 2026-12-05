@@ -6,9 +6,8 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideEllipsisVertical } from '@ng-icons/lucide';
 import { PATHS } from '@shared/config';
 import { initials } from '@shared/lib';
+import { Pill } from '@shared/ui';
 import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 
@@ -18,13 +17,12 @@ import { WorkQueueTableStore } from '../model/work-queue-table.store';
 @Component({
   selector: 'app-work-queue-grid',
   imports: [
+    Pill,
     DatePipe,
     RouterLink,
     NgIcon,
     TaskStatusDot,
     HlmAvatarImports,
-    HlmButtonImports,
-    HlmCardImports,
     HlmDropdownMenuImports,
     HlmTableImports,
   ],

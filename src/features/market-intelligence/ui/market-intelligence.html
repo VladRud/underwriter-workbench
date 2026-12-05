@@ -5,10 +5,10 @@
   <div hlmCardContent>
     <app-block-state [resource]="news" emptyText="No news yet.">
       <ng-template>
-        <ul class="flex flex-col gap-3">
+        <ul class="flex flex-col gap-2">
           @for (item of news.value(); track item.id) {
-            <li class="flex flex-col gap-3">
-              <app-status-dot [tone]="tone[item.severity]">
+            <li class="flex flex-col gap-2">
+              <app-status-dot size="lg" [tone]="tone[item.severity]">
                 <span class="sr-only">{{ item.severity }} severity:</span>
                 {{ item.title }}
               </app-status-dot>

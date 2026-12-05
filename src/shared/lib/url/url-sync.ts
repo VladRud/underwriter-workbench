@@ -63,6 +63,8 @@ export function syncWithUrl<S extends Record<string, UrlParam<unknown>>>(
         queryParams,
         queryParamsHandling: 'merge',
         replaceUrl: true,
+        // A filter or page change keeps the page where it is.
+        scroll: 'manual',
         state: { [SYNC_MARK]: prefix },
       });
     });

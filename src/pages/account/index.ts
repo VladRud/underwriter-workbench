@@ -1,1 +1,1 @@
-export { AccountPage } from './account.page';
+export { ACCOUNT_ROUTES } from './account.routes';

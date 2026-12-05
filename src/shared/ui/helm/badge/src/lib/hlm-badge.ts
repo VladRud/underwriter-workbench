@@ -3,7 +3,7 @@ import { classes } from '@spartan-ng/helm/utils';
 import { type VariantProps, cva } from 'class-variance-authority';
 
 const badgeVariants = cva(
-  'h-5 gap-1 rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&>ng-icon]:text-[length:--spacing(3)] group/badge focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:ring-[3px] [&>ng-icon]:pointer-events-none',
+  'h-6 gap-1 rounded-4xl border border-transparent px-2.5 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&>ng-icon]:text-[length:--spacing(3)] group/badge focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:ring-[3px] [&>ng-icon]:pointer-events-none',
   {
     variants: {
       variant: {
@@ -18,14 +18,24 @@ const badgeVariants = cva(
         // so green gets dark text where the mockup has white.
         success: 'bg-success text-background font-semibold',
         warning: 'bg-warning text-warning-foreground font-semibold',
-        danger: 'bg-destructive text-white font-semibold',
+        danger: 'bg-destructive text-primary-foreground font-semibold',
         // A filled navy badge (appetite) and a blue outlined one (triage, winnability).
         accent: 'bg-accent text-accent-foreground',
         info: 'border-info text-info',
+        // Theme: a count next to a menu group, a rounded square as on the mockup; the open group's is outlined.
+        counter: 'h-10 min-w-9 rounded-lg bg-muted text-2xl font-normal text-foreground',
+        'counter-active':
+          'h-10 min-w-9 rounded-lg border-foreground bg-muted text-2xl font-normal text-foreground',
+      },
+      // Theme: the mockups use 12px badges in tables and 16px ones in cards.
+      size: {
+        default: '',
+        lg: 'h-7 px-3 text-base',
       },
     },
     defaultVariants: {
       variant: 'default',
+      size: 'default',
     },
   },
 );
@@ -42,8 +52,9 @@ export type BadgeVariants = VariantProps<typeof badgeVariants>;
 })
 export class HlmBadge {
   public readonly variant = input<BadgeVariants['variant']>('default');
+  public readonly size = input<BadgeVariants['size']>('default');
 
   constructor() {
-    classes(() => badgeVariants({ variant: this.variant() }));
+    classes(() => badgeVariants({ variant: this.variant(), size: this.size() }));
   }
 }

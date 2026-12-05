@@ -1,0 +1,27 @@
+<section hlmCard variant="panel" aria-labelledby="recommendations-title">
+  <div hlmCardHeader>
+    <h4 hlmCardTitle tone="success" id="recommendations-title" class="flex items-center gap-2">
+      <ng-icon name="lucideRocket" aria-hidden="true" />
+      AI-Powered Recommendations
+    </h4>
+  </div>
+  <div hlmCardContent class="pt-4">
+    <app-block-state [resource]="recommendations" emptyText="No recommendations for this account.">
+      <ng-template>
+        <ul class="flex flex-col gap-6">
+          @for (item of recommendations.value(); track item.id) {
+            <li class="flex flex-col gap-1">
+              <div class="body-text flex flex-wrap items-center gap-2">
+                {{ item.title }}
+                @if (item.status === Status.Applied) {
+                  <span hlmBadge variant="success">Applied</span>
+                }
+              </div>
+              <p class="body-muted">{{ item.rationale }}</p>
+            </li>
+          }
+        </ul>
+      </ng-template>
+    </app-block-state>
+  </div>
+</section>

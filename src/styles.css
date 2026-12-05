@@ -39,6 +39,8 @@
   --warning: #fdd261;
   --warning-foreground: #131824;
   --info: #5b9af8;
+  --danger: #dc2626;
+  --brand: #1e40af;
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
@@ -61,21 +63,21 @@
   --chart-3: #fdd261;
   --chart-4: #dc2626;
   --chart-5: #8b5cf6;
-  --background: #131824;
-  --foreground: #f1f3f8;
+  --background: #121622;
+  --foreground: #e5e7eb;
   --card: #1e2233;
-  --card-foreground: #f1f3f8;
+  --card-foreground: #e5e7eb;
   --popover: #1e2233;
-  --popover-foreground: #f1f3f8;
+  --popover-foreground: #e5e7eb;
   /* The mockup blue #3b82f6 gives white text only 3.7:1; this keeps the hue at 5.2:1 (WCAG AA). */
   --primary: #2563eb;
   --primary-foreground: #ffffff;
   --secondary: #0c0f17;
-  --secondary-foreground: #f1f3f8;
+  --secondary-foreground: #e5e7eb;
   --muted: #252a3d;
   --muted-foreground: #9aa1b2;
   --accent: #1e2b58;
-  --accent-foreground: #f1f3f8;
+  --accent-foreground: #e5e7eb;
   --destructive: #dc2626;
   --success: #3bb979;
   --success-foreground: #ffffff;
@@ -83,15 +85,19 @@
   --warning-foreground: #131824;
   /* The mockup blue for outlined badges, lightened to keep 4.5:1 text contrast on every row colour. */
   --info: #5b9af8;
+  /* Red text: the destructive red is for fills; this one keeps 4.5:1 on every row colour. */
+  --danger: #f87171;
+  /* The navy of the avatars on the mockups. */
+  --brand: #1e40af;
   --border: #313b54;
   --input: #313b54;
   --ring: #3b82f6;
   --sidebar: #1e2233;
-  --sidebar-foreground: #f1f3f8;
+  --sidebar-foreground: #e5e7eb;
   --sidebar-primary: #3b82f6;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #252a3d;
-  --sidebar-accent-foreground: #f1f3f8;
+  --sidebar-accent-foreground: #e5e7eb;
   --sidebar-border: #313b54;
   --sidebar-ring: #3b82f6;
 }
@@ -103,11 +109,93 @@
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
   --color-info: var(--info);
+  --color-danger: var(--danger);
+  --color-brand: var(--brand);
+}
+
+/*
+ * Typography, measured from the mockups (docs/mockups/*.svg).
+ *
+ * The scale: Tailwind's own steps (so the helm class merge knows them), 3xl and 5xl retuned —
+ * 12 xs · 14 sm · 16 base · 18 lg · 24 2xl · 32 3xl · 56 5xl. Weights: 400 by default; 500 for section titles, pills,
+ * buttons, table headers, field labels and badges; 600 for emphasised values (status badges, exposure and position
+ * values, goal labels); 300 for metrics and muted explanatory text (metric notes, muted lines in cards).
+ *
+ * Templates don't pick sizes, weights or colours: they use a role below, or a helm part that carries its role
+ * (hlmCardTitle 24, hlmCardDescription 14 muted, table cells 16, table headers 12 caps, buttons and pills 16 medium).
+ * Raw scale classes appear only inside our own shared components (shared/ui).
+ */
+@theme {
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 2.5rem;
+  --text-5xl: 3.5rem;
+  --text-5xl--line-height: 1;
+}
+
+/* Titles. */
+@utility page-title {
+  @apply text-3xl font-normal;
+}
+@utility section-title {
+  @apply text-3xl font-medium;
+}
+/* A group title in a side menu ("RISK ASSESSMENT"). */
+@utility group-title {
+  @apply text-2xl uppercase;
+}
+
+/* A large panel title ("Winnability"), the metric size at regular weight. */
+@utility display-title {
+  @apply text-5xl font-normal;
+}
+
+/* A metric ("25%", "Very Strong") and the words next to or under it ("vs 42% target"). */
+@utility metric {
+  @apply text-5xl font-light;
+}
+@utility metric-note {
+  @apply text-2xl font-light text-muted-foreground;
+}
+
+/* Reading text in cards (messages, checklists, recommendations), plain or muted; muted explanatory text is light on the mockups. */
+@utility body-text {
+  @apply text-lg;
+}
+@utility body-muted {
+  @apply text-lg font-light text-muted-foreground;
+}
+/* A secondary line under a value (a policy number under its line, a file size). */
+@utility meta-text {
+  @apply text-sm text-muted-foreground;
+}
+
+/* Uppercase labels: a field label ("EXISTING ACCOUNT") and a caption, like a table header. */
+@utility label-caps {
+  @apply text-sm font-medium text-muted-foreground uppercase;
+}
+@utility caption-caps {
+  @apply text-xs font-medium text-muted-foreground uppercase;
+}
+
+/* A key figure in a table: emphasised (renewal premium) or emphasised and blue (premium in My accounts). */
+@utility figure-strong {
+  @apply font-medium;
+}
+@utility figure-accent {
+  @apply font-medium text-info;
+}
+
+/* Rules: between the items of a row (the account fields), and dashed at the end of a column (a side menu). */
+@utility divided-x {
+  @apply divide-x divide-border;
+}
+@utility dashed-rule-e {
+  @apply border-e border-dashed border-muted-foreground;
 }
 
 /* The page width and side gutter shared by the header, the nav and the page content. */
 @utility page-container {
-  @apply mx-auto max-w-[1680px] px-4 md:px-8;
+  @apply mx-auto max-w-[1680px] px-4;
 }
 
 @layer base {
@@ -116,5 +204,9 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  /* An address is a block of plain text here, not italics. */
+  address {
+    font-style: normal;
   }
 }

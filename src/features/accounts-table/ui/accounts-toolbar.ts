@@ -12,6 +12,7 @@ import { SortOrder } from '@shared/api';
 import { PATHS } from '@shared/config';
 import { SORT_ORDERS } from '@shared/lib';
 import { Pill } from '@shared/ui';
+import { FilterMenu } from '@shared/ui/filter-menu';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -22,7 +23,7 @@ import { SORT_OPTIONS } from './columns';
 /** The title row of My accounts: search, the Filter and Sort menus and "+ New". */
 @Component({
   selector: 'app-accounts-toolbar',
-  imports: [RouterLink, Pill, HlmCardImports, HlmDropdownMenuImports, HlmInputImports],
+  imports: [RouterLink, FilterMenu, Pill, HlmCardImports, HlmDropdownMenuImports, HlmInputImports],
   templateUrl: './accounts-toolbar.html',
   host: { class: 'flex flex-wrap items-center gap-3' },
 })

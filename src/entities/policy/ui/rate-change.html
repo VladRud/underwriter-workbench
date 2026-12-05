@@ -1,0 +1,9 @@
+@let change = this.change();
+@if (change === null) {
+  N/A
+} @else {
+  <span [class]="steep() ? danger : ''">{{ change | number: '1.1-1' }}%</span>
+  @if (steep()) {
+    <span class="sr-only">, steep increase</span>
+  }
+}

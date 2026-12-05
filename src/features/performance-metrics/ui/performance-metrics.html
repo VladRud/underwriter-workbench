@@ -1,0 +1,60 @@
+@let growth = account().premiumGrowth;
+<app-section heading="Performance Metrics">
+  <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-[4fr_4fr_4fr_5fr]">
+    <div hlmCard>
+      <div hlmCardHeader>
+        <h3 hlmCardTitle class="flex items-center gap-3">
+          Winnability
+          <app-winnability-dots [score]="account().winnability" />
+        </h3>
+      </div>
+      <div hlmCardContent class="grow">
+        <app-metric [value]="level()" />
+      </div>
+      <div hlmCardFooter>
+        <a appMoreLink [routerLink]="[]" fragment="winnability">See all factors</a>
+      </div>
+    </div>
+
+    <div hlmCard>
+      <div hlmCardHeader>
+        <h3 hlmCardTitle>Loss Ratio</h3>
+      </div>
+      <div hlmCardContent>
+        <app-metric
+          [value]="account().lossRatio + '%'"
+          [note]="'vs ' + account().lossRatioTarget + '% target'"
+        />
+      </div>
+    </div>
+
+    <div hlmCard>
+      <div hlmCardHeader>
+        <h3 hlmCardTitle>Premium Growth</h3>
+      </div>
+      <div hlmCardContent>
+        <app-metric
+          [value]="growth.yoyPct + '%'"
+          [note]="growth.yoyPct < 0 ? 'YoY decrease' : 'YoY increase'"
+        >
+          <p class="metric-note">
+            {{ growth.current | compactCurrency }} vs {{ growth.target | compactCurrency }} Target
+          </p>
+        </app-metric>
+      </div>
+    </div>
+
+    <div hlmCard class="self-start">
+      <div hlmCardHeader>
+        <h3 hlmCardTitle>Exposure Distribution</h3>
+      </div>
+      <div hlmCardContent>
+        <app-block-state [resource]="policyStore.policies" emptyText="No policies yet.">
+          <ng-template>
+            <app-bar-list [bars]="exposure()" />
+          </ng-template>
+        </app-block-state>
+      </div>
+    </div>
+  </div>
+</app-section>

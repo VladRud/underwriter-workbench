@@ -12,6 +12,23 @@ export type TableQuery<F extends object, S extends string> = F & {
 /** The filters that hold a list of values (checkbox filters). */
 export type ListKey<F> = { [K in keyof F]: F[K] extends readonly unknown[] ? K : never }[keyof F];
 
+/** A checkbox filter as a Filter menu shows it: the filter, its heading and its values (with labels where they differ). */
+export interface FilterGroup<K extends string = string> {
+  /** A checkbox filter of the table: `ListKey<Filters>`. */
+  key: K;
+  label: string;
+  options: readonly string[];
+  labels?: Readonly<Record<string, string>>;
+}
+
+/** The filter methods of a `TableState`, with plain string keys, for UI that works with any table (the Filter menu). */
+export interface FilterControls {
+  isOn(key: string, value: string): boolean;
+  toggle(key: string, value: string): void;
+  filtersOn(keys?: readonly string[]): boolean;
+  clearFilters(keys?: readonly string[]): void;
+}
+
 /** The sort orders as a menu shows them. */
 export const SORT_ORDERS = [
   { order: SortOrder.Asc, label: 'Ascending' },
@@ -38,16 +55,19 @@ export abstract class TableState<F extends object, S extends string> {
   });
   readonly pageCount = computed(() => Math.max(1, Math.ceil(this.total() / this.pageSize)));
 
-  /** Whether any filter, the search included, differs from its default. */
-  readonly filtersOn = computed(() => {
-    const state: Record<string, unknown> = this.state();
-    return Object.entries(this.filterDefaults).some(([key, initial]) => {
-      const value = state[key];
-      return Array.isArray(value) ? value.length > 0 : value !== initial;
-    });
-  });
+  /** The block's empty-state text: no rows under the filters, or none at all. */
+  readonly emptyText = computed(() =>
+    this.filtersOn() ? `No ${this.itemsName} match the filters.` : `No ${this.itemsName} yet.`,
+  );
 
-  constructor(private readonly filterDefaults: F) {
+  /**
+   * @param filterDefaults the filters and their defaults
+   * @param itemsName what the rows are, for the empty-state text ("accounts")
+   */
+  constructor(
+    private readonly filterDefaults: F,
+    private readonly itemsName: string,
+  ) {
     this.state = signal<TableQuery<F, S>>({
       ...filterDefaults,
       sort: null,
@@ -66,8 +86,17 @@ export abstract class TableState<F extends object, S extends string> {
     }));
   }
 
+  /** Whether any of the given filters differs from its default; all of them (the search included) when none are given. */
+  filtersOn(keys: readonly (keyof F)[] = this.filterKeys()): boolean {
+    const state = this.state();
+    return keys.some((key) => {
+      const value: unknown = state[key];
+      return Array.isArray(value) ? value.length > 0 : value !== this.filterDefaults[key];
+    });
+  }
+
   /** The given filters back to their defaults; all of them when none are given. */
-  clearFilters(keys: readonly (keyof F)[] = Object.keys(this.filterDefaults) as (keyof F)[]): void {
+  clearFilters(keys: readonly (keyof F)[] = this.filterKeys()): void {
     const defaults = Object.fromEntries(keys.map((key) => [key, this.filterDefaults[key]]));
     this.patch(defaults as Partial<TableQuery<F, S>>);
   }
@@ -82,6 +111,10 @@ export abstract class TableState<F extends object, S extends string> {
     const list = this.list(key);
     const next = list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
     this.patch({ [key]: next } as Partial<TableQuery<F, S>>);
+  }
+
+  private filterKeys(): (keyof F)[] {
+    return Object.keys(this.filterDefaults) as (keyof F)[];
   }
 
   private list(key: ListKey<F>): readonly string[] {

@@ -1,0 +1,35 @@
+<app-section heading="Communication">
+  <div hlmCard>
+    <div hlmCardContent class="flex flex-col gap-6">
+      <div class="flex flex-wrap items-center gap-3">
+        <label for="messages-search" class="sr-only">Search messages</label>
+        <input
+          #search
+          hlmInput
+          id="messages-search"
+          type="search"
+          placeholder="Search"
+          class="w-64"
+          [value]="store.state().text"
+          (input)="store.patch({ text: search.value })"
+        />
+        <app-filter-menu [table]="store" [groups]="store.filterMenu()" />
+      </div>
+      <app-block-state
+        [resource]="store.messages"
+        [empty]="store.filteredMessages().length === 0"
+        [emptyText]="store.emptyText()"
+      >
+        <ng-template>
+          <ul class="gap-4 md:columns-2">
+            @for (message of store.filteredMessages(); track message.id) {
+              <li class="mb-4 break-inside-avoid">
+                <app-message-card [message]="message" />
+              </li>
+            }
+          </ul>
+        </ng-template>
+      </app-block-state>
+    </div>
+  </div>
+</app-section>

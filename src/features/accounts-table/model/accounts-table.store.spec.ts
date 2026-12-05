@@ -59,7 +59,7 @@ describe('AccountsTableStore', () => {
       '/api/accounts?status=Active&status=Pending&primaryLob=Marine%20Cargo&_page=1&_limit=10',
     );
     expect(store.filtersOn()).toBe(true);
-    expect(store.menuFiltersOn()).toBe(true);
+    expect(store.filtersOn(['status', 'appetite', 'primaryLob'])).toBe(true);
   });
 
   it('has no pages after a failed load', async () => {

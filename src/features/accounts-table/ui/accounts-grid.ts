@@ -13,9 +13,8 @@ import { lucideChevronDown, lucideChevronUp, lucideEllipsisVertical } from '@ng-
 import { SortOrder } from '@shared/api';
 import { PATHS } from '@shared/config';
 import { CompactCurrencyPipe } from '@shared/lib';
+import { Pill } from '@shared/ui';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 
@@ -26,6 +25,7 @@ import { COLUMNS } from './columns';
 @Component({
   selector: 'app-accounts-grid',
   imports: [
+    Pill,
     DatePipe,
     RouterLink,
     NgIcon,
@@ -34,8 +34,6 @@ import { COLUMNS } from './columns';
     LossRatioBadge,
     WinnabilityBadge,
     HlmBadgeImports,
-    HlmButtonImports,
-    HlmCardImports,
     HlmDropdownMenuImports,
     HlmTableImports,
   ],

@@ -10,44 +10,17 @@
   [value]="searchText()"
   (input)="searchText.set(searchInput.value)"
 />
-<button appPill [active]="store.menuFiltersOn()" [hlmDropdownMenuTrigger]="filterMenu">
-  Filter
-</button>
-<button appPill [active]="store.state().sort !== null" [hlmDropdownMenuTrigger]="sortMenu">
+<app-filter-menu [table]="store" [groups]="store.filterMenu()" />
+<button
+  appPill
+  variant="tool"
+  size="toolbar"
+  [active]="store.state().sort !== null"
+  [hlmDropdownMenuTrigger]="sortMenu"
+>
   Sort
 </button>
-<a appPill active [routerLink]="comingSoon">+ New</a>
-
-<ng-template #filterMenu>
-  <hlm-dropdown-menu class="max-h-96 w-60 overflow-y-auto">
-    @for (group of store.filterMenu(); track group.key; let first = $first) {
-      @if (!first) {
-        <hlm-dropdown-menu-separator />
-      }
-      <hlm-dropdown-menu-group>
-        <hlm-dropdown-menu-label>{{ group.label }}</hlm-dropdown-menu-label>
-        @for (option of group.options; track option) {
-          <button
-            hlmDropdownMenuCheckbox
-            [checked]="store.isOn(group.key, option)"
-            (triggered)="store.toggle(group.key, option)"
-          >
-            <hlm-dropdown-menu-checkbox-indicator />
-            {{ option }}
-          </button>
-        }
-      </hlm-dropdown-menu-group>
-    }
-    <hlm-dropdown-menu-separator />
-    <button
-      hlmDropdownMenuItem
-      [disabled]="!store.menuFiltersOn()"
-      (triggered)="store.clearFilters(store.menuFilterKeys())"
-    >
-      Clear filters
-    </button>
-  </hlm-dropdown-menu>
-</ng-template>
+<a appPill active size="toolbar" [routerLink]="comingSoon">+ New</a>
 
 <ng-template #sortMenu>
   <hlm-dropdown-menu class="w-52">
