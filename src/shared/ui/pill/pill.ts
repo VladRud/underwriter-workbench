@@ -44,6 +44,8 @@ export class Pill {
         size: SIZES[this.size()].button,
       }),
       SIZES[this.size()].extra,
+      // The nav pills (lg): an inactive one has a blue icon, as on the mockup.
+      !this.active() && this.size() === 'lg' && '[&_ng-icon]:text-chart-1',
       'rounded-full',
     ]);
   }

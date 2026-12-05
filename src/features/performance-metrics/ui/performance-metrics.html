@@ -1,9 +1,9 @@
 @let growth = account().premiumGrowth;
 <app-section heading="Performance Metrics">
   <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-[4fr_4fr_4fr_5fr]">
-    <div hlmCard>
+    <div hlmCard variant="metric">
       <div hlmCardHeader>
-        <h3 hlmCardTitle class="flex items-center gap-3">
+        <h3 hlmCardTitle weight="light" class="flex items-center gap-3">
           Winnability
           <app-winnability-dots [score]="account().winnability" />
         </h3>
@@ -16,9 +16,9 @@
       </div>
     </div>
 
-    <div hlmCard>
+    <div hlmCard variant="metric">
       <div hlmCardHeader>
-        <h3 hlmCardTitle>Loss Ratio</h3>
+        <h3 hlmCardTitle weight="light">Loss Ratio</h3>
       </div>
       <div hlmCardContent class="grow">
         <app-metric
@@ -36,9 +36,9 @@
       </div>
     </div>
 
-    <div hlmCard>
+    <div hlmCard variant="metric">
       <div hlmCardHeader>
-        <h3 hlmCardTitle>Premium Growth</h3>
+        <h3 hlmCardTitle weight="light">Premium Growth</h3>
       </div>
       <div hlmCardContent class="grow">
         <app-metric
@@ -60,9 +60,9 @@
       </div>
     </div>
 
-    <div hlmCard class="self-start">
+    <div hlmCard variant="metric" class="self-start">
       <div hlmCardHeader>
-        <h3 hlmCardTitle>Exposure Distribution</h3>
+        <h3 hlmCardTitle weight="light">Exposure Distribution</h3>
       </div>
       <div hlmCardContent>
         <app-block-state [resource]="policyStore.policies" emptyText="No policies yet.">

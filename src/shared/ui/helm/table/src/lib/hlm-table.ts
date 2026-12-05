@@ -71,7 +71,8 @@ export class HlmTBody {
 })
 export class HlmTFoot {
   constructor() {
-    classes(() => 'bg-muted/50 border-t font-medium [&>tr]:last:border-b-0');
+    // Theme: the TOTAL row has no fill on the mockup.
+    classes(() => 'border-t font-medium [&>tr]:last:border-b-0');
   }
 }
 
@@ -90,8 +91,8 @@ export class HlmTr {
 
   constructor() {
     classes(() => [
-      // Theme: zebra rows, as on the mockups; a row being saved (aria-busy) is dimmed.
-      'even:bg-muted hover:bg-accent/60 focus-visible:bg-accent data-[state=selected]:bg-accent border-b transition-colors has-aria-expanded:bg-accent/60 aria-busy:opacity-60',
+      // Theme: zebra rows with a 2px line between them, as measured on the mockups; a row being saved (aria-busy) is dimmed.
+      'even:bg-table-stripe hover:bg-accent/60 focus-visible:bg-accent data-[state=selected]:bg-accent border-b-2 border-table-divider transition-colors has-aria-expanded:bg-accent/60 aria-busy:opacity-60',
       this.interactive() && 'cursor-pointer',
     ]);
   }
@@ -112,8 +113,9 @@ export class HlmTh {
 
   constructor() {
     classes(() => [
-      // Theme: an opaque header band with small caps labels, as on the mockups (opaque so a sticky header hides the rows).
-      'bg-muted text-muted-foreground h-10 px-2 align-middle text-xs font-medium uppercase whitespace-nowrap [&:has([role=checkbox])]:pe-0 [&_button]:uppercase',
+      // Theme: an opaque 32px header band with small caps labels, as on the mockups (opaque so a sticky header hides
+      // the rows). The first and last cells sit 20px in from the edges.
+      'bg-muted text-muted-foreground h-8 px-2 first:ps-5 last:pe-5 align-middle text-xs font-medium uppercase whitespace-nowrap [&:has([role=checkbox])]:pe-0 [&_button]:uppercase',
       this.align() === 'end' ? 'text-end' : 'text-start',
     ]);
   }
@@ -134,7 +136,8 @@ export class HlmTd {
 
   constructor() {
     classes(() => [
-      'p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0',
+      // Theme: values line up with the first line of a two-line cell, and the edges sit 20px in, as on the mockups.
+      'p-2 first:ps-5 last:pe-5 align-top whitespace-nowrap [&:has([role=checkbox])]:pe-0',
       this.align() === 'end' && 'text-end',
     ]);
   }

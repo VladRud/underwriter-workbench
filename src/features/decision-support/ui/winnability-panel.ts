@@ -24,7 +24,7 @@ import { Recommendations } from './recommendations';
   ],
   providers: [provideIcons({ lucideCircleArrowDown, lucideCircleArrowUp })],
   templateUrl: './winnability-panel.html',
-  host: { class: 'flex flex-col gap-4' },
+  host: { class: 'flex flex-col gap-6' },
 })
 export class WinnabilityPanel {
   protected readonly account = inject(AccountStore).account;

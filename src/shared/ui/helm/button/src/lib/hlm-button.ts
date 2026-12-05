@@ -47,14 +47,15 @@ export const buttonVariants = cva(
           'size-8 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-md',
         'icon-lg': 'size-10',
         // Theme: the big action pill on the mockup (Apply: 56 tall, 18px text).
-        xl: 'h-14 min-w-44 gap-2 px-6 text-lg',
+        xl: 'h-14 min-w-44 gap-2 px-6 text-lg font-light',
         // Theme: a link that lines up with the text around it ("Review details →").
         inline: 'h-auto gap-1 p-0 text-base font-normal',
       },
     },
     // The soft chip and the success and destructive buttons are pills whatever their size (the size sets its own radius).
     compoundVariants: [
-      { variant: 'soft', class: 'rounded-full' },
+      // The attachments chip is 28px tall with roomier sides, as measured.
+      { variant: 'soft', class: 'h-7 rounded-full px-5' },
       { variant: 'success', class: 'rounded-full' },
       { variant: 'destructive', class: 'rounded-full' },
       // Next to an md pill (Cancel), a destructive button keeps the same width.

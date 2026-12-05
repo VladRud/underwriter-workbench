@@ -12,7 +12,7 @@ const STAGES = Object.values(LifecycleStage);
   selector: 'app-account-status-section',
   imports: [RouterLink, CheckMark, MoreLink, Section, Stepper, HlmCardImports],
   templateUrl: './account-status-section.html',
-  host: { class: 'grid gap-6 lg:grid-cols-[3fr_2fr]' },
+  host: { class: 'grid gap-4 lg:grid-cols-[3fr_2fr]' },
 })
 export class AccountStatusSection {
   private readonly account = inject(AccountStore).account;

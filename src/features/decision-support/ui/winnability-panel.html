@@ -1,18 +1,18 @@
 <h3 class="display-title">Winnability</h3>
-<div class="grid gap-4 md:grid-cols-[1fr_1fr_1.3fr]">
+<div class="grid gap-x-2 gap-y-6 md:grid-cols-[1fr_1fr_1.3fr]">
   <div hlmCard variant="panel">
     <div hlmCardHeader>
-      <h4 hlmCardTitle>Overall Score</h4>
+      <h4 hlmCardTitle weight="light">Overall Score</h4>
     </div>
     <div hlmCardContent>
       <app-metric [value]="account().winnability + '%'">
-        <app-winnability-badge metricAside size="lg" [score]="account().winnability" />
+        <app-winnability-badge metricAside size="xl" [score]="account().winnability" />
       </app-metric>
     </div>
   </div>
   <div hlmCard variant="panel">
     <div hlmCardHeader>
-      <h4 hlmCardTitle>Historical trend</h4>
+      <h4 hlmCardTitle weight="light">Historical trend</h4>
     </div>
     <div hlmCardContent>
       <app-line-chart [points]="trend().points" [label]="trend().label" />
@@ -20,15 +20,15 @@
   </div>
   <div hlmCard variant="panel">
     <div hlmCardHeader>
-      <h4 hlmCardTitle>Position</h4>
+      <h4 hlmCardTitle weight="light">Position</h4>
     </div>
     <div hlmCardContent>
-      <app-bar-list [bars]="position()" />
+      <app-bar-list size="sm" [bars]="position()" />
     </div>
   </div>
 </div>
 
-<div class="grid gap-4 md:grid-cols-2">
+<div class="grid gap-x-2 gap-y-6 md:grid-cols-2">
   @for (group of factorGroups(); track group.title) {
     <div hlmCard variant="panel">
       <div hlmCardHeader>

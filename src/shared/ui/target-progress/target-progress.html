@@ -7,7 +7,7 @@
     [getValueLabel]="valueText"
   >
     <hlm-progress-indicator
-      class="flex items-center justify-end rounded-full pe-3 text-sm font-semibold text-primary-foreground"
+      class="flex items-center justify-end rounded-full bg-linear-to-r from-chart-1 to-border pe-3 text-xs font-semibold text-primary-foreground"
       aria-hidden="true"
     >
       {{ valueLabel() }}
@@ -22,4 +22,4 @@
     </span>
   </div>
 </div>
-<span class="w-14 text-end text-sm font-semibold" aria-hidden="true">{{ targetLabel() }}</span>
+<span class="shrink-0 text-sm font-semibold" aria-hidden="true">{{ targetLabel() }}</span>

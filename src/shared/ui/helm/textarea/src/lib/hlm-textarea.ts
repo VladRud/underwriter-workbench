@@ -18,7 +18,7 @@ export class HlmTextarea {
     // The error ring follows aria-invalid.
     classes(
       () =>
-        'border-transparent dark:bg-muted focus-visible:border-ring focus-visible:ring-ring/50 rounded-2xl border aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/40 bg-transparent px-2.5 py-2 text-base shadow-xs transition-[color,box-shadow] focus-visible:ring-3 placeholder:text-muted-foreground flex field-sizing-content min-h-16 w-full outline-none disabled:cursor-not-allowed disabled:opacity-50',
+        'border-transparent dark:bg-muted focus-visible:border-ring focus-visible:ring-ring/50 rounded-2xl border aria-invalid:border-danger aria-invalid:ring-3 aria-invalid:ring-destructive/40 bg-transparent px-2.5 py-2 text-base shadow-xs transition-[color,box-shadow] focus-visible:ring-3 placeholder:text-muted-foreground flex field-sizing-content min-h-16 w-full outline-none disabled:cursor-not-allowed disabled:opacity-50',
     );
   }
 }

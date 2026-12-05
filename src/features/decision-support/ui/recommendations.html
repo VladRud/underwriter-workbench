@@ -1,6 +1,12 @@
 <section hlmCard variant="panel" aria-labelledby="recommendations-title">
   <div hlmCardHeader>
-    <h4 hlmCardTitle tone="success" id="recommendations-title" class="flex items-center gap-2">
+    <h4
+      hlmCardTitle
+      weight="medium"
+      tone="success"
+      id="recommendations-title"
+      class="flex items-center gap-2"
+    >
       <ng-icon name="lucideRocket" aria-hidden="true" />
       AI-Powered Recommendations
     </h4>
@@ -17,7 +23,7 @@
             @let saving = store.isPending(item.id);
             @let off = applied || saving || !canEdit();
             <li class="flex flex-wrap items-center justify-between gap-4 pe-5">
-              <div class="flex max-w-3xl flex-col gap-1">
+              <div class="flex max-w-210 flex-col gap-1">
                 <p class="body-text">{{ item.title }}</p>
                 <p class="body-muted">{{ item.rationale }}</p>
               </div>
