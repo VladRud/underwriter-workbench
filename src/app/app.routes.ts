@@ -14,7 +14,7 @@ export const routes: Routes = [
   {
     path: `${PATHS.accounts}/:id`,
     title: 'Account',
-    loadComponent: () => import('@pages/account').then((m) => m.AccountPage),
+    loadChildren: () => import('@pages/account').then((m) => m.ACCOUNT_ROUTES),
   },
   ...COMING_SOON_SECTIONS.map(({ path, label }) => ({
     path,

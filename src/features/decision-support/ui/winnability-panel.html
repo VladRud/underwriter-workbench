@@ -1,0 +1,48 @@
+<h3 class="metric">Winnability</h3>
+<div class="grid gap-4 md:grid-cols-[1fr_1fr_1.3fr]">
+  <div hlmCard variant="panel">
+    <div hlmCardHeader>
+      <h4 hlmCardTitle>Overall Score</h4>
+    </div>
+    <div hlmCardContent>
+      <app-metric [value]="account().winnability + '%'">
+        <app-winnability-badge metricAside size="lg" [score]="account().winnability" />
+      </app-metric>
+    </div>
+  </div>
+  <div hlmCard variant="panel">
+    <div hlmCardHeader>
+      <h4 hlmCardTitle>Historical trend</h4>
+    </div>
+    <div hlmCardContent>
+      <app-line-chart [points]="trend()" [label]="trendLabel()" />
+    </div>
+  </div>
+  <div hlmCard variant="panel">
+    <div hlmCardHeader>
+      <h4 hlmCardTitle>Position</h4>
+    </div>
+    <div hlmCardContent>
+      <app-bar-list [bars]="position()" />
+    </div>
+  </div>
+</div>
+
+<div class="grid gap-4 md:grid-cols-2">
+  @for (group of factorGroups(); track group.title) {
+    <div hlmCard variant="panel">
+      <div hlmCardHeader>
+        <h4 hlmCardTitle class="flex items-center gap-2">
+          <ng-icon [name]="group.icon" [class]="text[group.tone]" aria-hidden="true" />
+          {{ group.title }}
+        </h4>
+      </div>
+      <!-- A list under a panel title sits lower than a single figure, as on the mockup. -->
+      <div hlmCardContent class="pt-6">
+        <app-ranked-bar-list [bars]="group.bars" [tone]="group.tone" />
+      </div>
+    </div>
+  }
+</div>
+
+<app-recommendations />

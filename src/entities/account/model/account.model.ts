@@ -21,6 +21,16 @@ export enum LifecycleStage {
   Renew = 'renew',
 }
 
+/** How a lifecycle stage is shown (the status stepper). */
+export const LIFECYCLE_STAGE_LABELS: Record<LifecycleStage, string> = {
+  [LifecycleStage.Submitted]: 'Submitted',
+  [LifecycleStage.Review]: 'Review',
+  [LifecycleStage.Quote]: 'Quote',
+  [LifecycleStage.Bind]: 'Bind',
+  [LifecycleStage.Issue]: 'Issue',
+  [LifecycleStage.Renew]: 'Renew',
+};
+
 export interface Address {
   street: string;
   city: string;

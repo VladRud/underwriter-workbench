@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { BlockState, Pager } from '@shared/ui';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 
@@ -18,7 +18,4 @@ import { AccountsToolbar } from './accounts-toolbar';
 })
 export class AccountsTable {
   protected readonly store = inject(AccountsTableStore);
-  protected readonly emptyText = computed(() =>
-    this.store.filtersOn() ? 'No accounts match the search or filters.' : 'No accounts yet.',
-  );
 }

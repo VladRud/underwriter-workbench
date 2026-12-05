@@ -24,11 +24,11 @@ export class WorkQueueTableStore extends TableState<{ filter: WorkQueueFilter },
   private readonly taskStore = inject(TaskStore);
 
   /** The tasks request, for the block's loading and error states. */
-  readonly resource = this.taskStore.tasks;
+  readonly tasks = this.taskStore.tasks;
 
   /** The tasks of each filter, picked once. */
   private readonly groups = computed((): Record<WorkQueueFilter, Task[]> => {
-    const tasks = this.resource.hasValue() ? this.resource.value() : [];
+    const tasks = this.tasks.hasValue() ? this.tasks.value() : [];
     return {
       [WorkQueueFilter.Assigned]: tasks,
       [WorkQueueFilter.PendingReview]: tasks.filter(
@@ -68,7 +68,7 @@ export class WorkQueueTableStore extends TableState<{ filter: WorkQueueFilter },
   );
 
   constructor() {
-    super({ filter: WorkQueueFilter.Assigned });
+    super({ filter: WorkQueueFilter.Assigned }, 'tasks');
     syncWithUrl(this.state, (value) => this.patch(value), 'wq', {
       filter: oneOf(WorkQueueFilter, WorkQueueFilter.Assigned),
     });

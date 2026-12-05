@@ -1,0 +1,25 @@
+<ol class="grid auto-cols-fr grid-flow-col text-2xl">
+  @for (step of steps(); track step; let i = $index) {
+    @let done = i < current();
+    <li
+      class="relative flex flex-col items-center gap-3 text-center"
+      [attr.aria-current]="i === current() ? 'step' : null"
+    >
+      @if (i > 0) {
+        <!-- The dashed line from the previous step; green up to the last step done. -->
+        <span
+          class="absolute top-[1.125rem] right-[calc(50%+1.75rem)] left-[calc(-50%+1.75rem)] border-t border-dashed"
+          [class]="done ? 'border-success' : 'border-muted-foreground'"
+          aria-hidden="true"
+        ></span>
+      }
+      <app-check-mark size="2.25rem" [done]="done" />
+      <span>
+        {{ step }}
+        @if (done) {
+          <span class="sr-only">, done</span>
+        }
+      </span>
+    </li>
+  }
+</ol>

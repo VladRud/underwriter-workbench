@@ -8,7 +8,7 @@
         <ul class="flex flex-col gap-3">
           @for (item of news.value(); track item.id) {
             <li class="flex flex-col gap-3">
-              <app-status-dot [tone]="tone[item.severity]">
+              <app-status-dot size="lg" [tone]="tone[item.severity]">
                 <span class="sr-only">{{ item.severity }} severity:</span>
                 {{ item.title }}
               </app-status-dot>

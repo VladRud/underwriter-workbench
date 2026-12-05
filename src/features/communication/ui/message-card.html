@@ -1,0 +1,31 @@
+@let m = message();
+<article hlmCard [variant]="isNew() ? 'highlight' : 'panel'">
+  <div hlmCardHeader>
+    <h3 hlmCardTitle class="flex flex-wrap items-center gap-2">
+      <span hlmBadge size="lg">{{ labels[m.status] }}</span>
+      {{ m.subject }}
+    </h3>
+    <p class="body-muted">{{ m.from }} // {{ m.sentAt | date: 'MMM d' }}</p>
+  </div>
+  <div hlmCardContent class="flex flex-col items-start gap-2">
+    <p class="body-text line-clamp-4">{{ m.body }}</p>
+    @if (m.attachments.length) {
+      <hlm-popover>
+        <button hlmPopoverTrigger hlmBtn variant="soft" size="sm">
+          <ng-icon name="lucidePaperclip" aria-hidden="true" />
+          {{ m.attachments.length }} {{ m.attachments.length === 1 ? 'attachment' : 'attachments' }}
+        </button>
+        <hlm-popover-content *hlmPopoverPortal="let ctx">
+          <ul class="flex flex-col gap-2">
+            @for (file of m.attachments; track file.name) {
+              <li class="flex justify-between gap-4">
+                <span>{{ file.name }}</span>
+                <span class="meta-text">{{ file.sizeKb }} KB</span>
+              </li>
+            }
+          </ul>
+        </hlm-popover-content>
+      </hlm-popover>
+    }
+  </div>
+</article>

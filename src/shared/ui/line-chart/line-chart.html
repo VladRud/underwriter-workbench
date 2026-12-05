@@ -1,0 +1,21 @@
+<svg
+  class="h-12 w-full overflow-visible text-chart-1"
+  [attr.viewBox]="'0 0 100 ' + height"
+  preserveAspectRatio="none"
+  aria-hidden="true"
+>
+  <polyline
+    [attr.points]="line()"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    vector-effect="non-scaling-stroke"
+  />
+</svg>
+<div class="flex justify-between text-muted-foreground" aria-hidden="true">
+  @for (point of points(); track $index) {
+    <span>{{ point.label }}</span>
+  }
+</div>

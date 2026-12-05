@@ -1,8 +1,7 @@
-<button hlmBtn variant="ghost" size="icon" align="end" [hlmDropdownMenuTrigger]="menu">
+<!-- The avatar itself is the menu button. -->
+<button hlmAvatar size="lg" align="end" [hlmDropdownMenuTrigger]="menu">
   <span class="sr-only">Account menu for {{ fullName }}</span>
-  <hlm-avatar>
-    <span hlmAvatarFallback aria-hidden="true">{{ auth.initials }}</span>
-  </hlm-avatar>
+  <span hlmAvatarFallback aria-hidden="true">{{ auth.initials }}</span>
 </button>
 
 <ng-template #menu>

@@ -1,0 +1,8 @@
+<div class="flex flex-wrap items-baseline gap-2">
+  <p class="metric">{{ value() }}</p>
+  @if (note(); as note) {
+    <p class="metric-note">{{ note }}</p>
+  }
+  <ng-content select="[metricAside]" />
+</div>
+<ng-content />

@@ -14,7 +14,8 @@ export class HlmAvatarFallback {
   constructor() {
     classes(
       () =>
-        'bg-muted text-muted-foreground rounded-full flex size-full items-center justify-center text-sm group-data-[size=sm]/avatar:text-xs',
+        // Theme: a navy gradient with white initials, as on the mockups.
+        'bg-linear-to-bl from-brand to-brand/30 text-white font-semibold rounded-full flex size-full items-center justify-center text-sm group-data-[size=sm]/avatar:text-xs group-data-[size=lg]/avatar:text-xl group-data-[size=xl]/avatar:text-3xl',
     );
   }
 }

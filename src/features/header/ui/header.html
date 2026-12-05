@@ -1,13 +1,13 @@
 <header>
   <div class="page-container flex flex-wrap items-center gap-6 py-5">
-    <p class="grow">Hi {{ firstName }}, welcome! {{ tasksText() }}</p>
+    <p class="page-title grow">Hi {{ firstName }}, welcome! {{ tasksText() }}</p>
     <!-- Deferred: the autocomplete and menu pull in the CDK overlay, which the first paint doesn't need. -->
     @defer (on idle) {
-      <app-account-search class="w-96" />
+      <app-account-search class="w-[30rem]" />
       <app-user-menu />
     } @placeholder {
-      <hlm-skeleton class="h-9 w-96" />
-      <hlm-skeleton class="size-9" />
+      <hlm-skeleton class="h-12 w-[30rem] rounded-full" />
+      <hlm-skeleton class="size-12 rounded-full" />
     }
   </div>
   <hlm-separator />

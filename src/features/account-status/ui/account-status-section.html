@@ -1,0 +1,25 @@
+<app-section heading="Account Status">
+  <div hlmCard class="grow">
+    <div hlmCardContent class="py-4">
+      <app-stepper [steps]="steps" [current]="current()" />
+    </div>
+  </div>
+</app-section>
+<app-section heading="Compliance & Documentation">
+  <a appMoreLink sectionAction [routerLink]="comingSoon">
+    See history<span class="sr-only"> of compliance</span>
+  </a>
+  <div hlmCard class="grow">
+    <div hlmCardContent>
+      <ul class="body-text grid gap-x-4 gap-y-6 sm:grid-cols-2">
+        @for (item of compliance(); track item.item) {
+          <li class="flex items-center gap-2">
+            <app-check-mark [done]="item.done" />
+            {{ item.item }}
+            <span class="sr-only">{{ item.done ? ', done' : ', not done' }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</app-section>

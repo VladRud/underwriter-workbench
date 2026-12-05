@@ -1,7 +1,7 @@
 <section hlmCard aria-labelledby="accounts-title">
   <app-accounts-toolbar hlmCardHeader />
   <div hlmCardContent class="flex flex-col gap-4">
-    <app-block-state [resource]="store.accounts" [rows]="6" [emptyText]="emptyText()">
+    <app-block-state [resource]="store.accounts" [rows]="6" [emptyText]="store.emptyText()">
       <ng-template>
         <app-accounts-grid />
       </ng-template>

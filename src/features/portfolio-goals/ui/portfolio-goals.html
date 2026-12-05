@@ -9,8 +9,7 @@
           @for (goal of goals.value(); track goal.id) {
             @let titleId = 'goal-' + goal.id;
             <div class="flex flex-col gap-1">
-              <!-- shortcut: small-caps subheading styled in place; the theme phase moves it into a theme token or helm variant. -->
-              <h3 hlmCardDescription class="text-xs uppercase" [id]="titleId">{{ goal.title }}</h3>
+              <h3 class="caption-caps" [id]="titleId">{{ goal.title }}</h3>
               @switch (goal.kind) {
                 @case (kind.Gauge) {
                   <app-target-gauge

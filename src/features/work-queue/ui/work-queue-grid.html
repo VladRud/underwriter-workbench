@@ -16,7 +16,7 @@
         <tr hlmTr>
           <td hlmTd>
             <div class="flex items-center gap-2">
-              <hlm-avatar size="sm">
+              <hlm-avatar>
                 <span hlmAvatarFallback aria-hidden="true">
                   {{ initials(task.originator) }}
                 </span>
@@ -26,7 +26,7 @@
           </td>
           <td hlmTd>
             <div>{{ task.accountName }}</div>
-            <div hlmCardDescription>{{ task.lob }}</div>
+            <div class="meta-text">{{ task.lob }}</div>
           </td>
           <td hlmTd>{{ task.type }}</td>
           <td hlmTd>
@@ -35,8 +35,8 @@
           <td hlmTd>{{ task.createdAt | date: 'MM/dd/yyyy' }}</td>
           <td hlmTd>
             <button
-              hlmBtn
-              variant="ghost"
+              appPill
+              variant="ring"
               size="icon"
               align="end"
               [hlmDropdownMenuTrigger]="menu"

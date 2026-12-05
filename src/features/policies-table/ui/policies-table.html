@@ -1,0 +1,105 @@
+@let target = account().lossRatioTarget;
+<app-section heading="Policies" label="Policies table">
+  <div hlmCard>
+    <div hlmCardContent class="flex flex-col gap-6">
+      <div class="flex flex-wrap items-center gap-3">
+        <label for="policies-search" class="sr-only">Search policies</label>
+        <input
+          #search
+          hlmInput
+          id="policies-search"
+          type="search"
+          placeholder="Search"
+          class="w-64"
+          [value]="table.state().text"
+          (input)="table.patch({ text: search.value })"
+        />
+        <app-filter-menu [table]="table" [groups]="table.filterMenu()" />
+      </div>
+      <app-block-state
+        [resource]="table.policies"
+        [empty]="table.filteredPolicies().length === 0"
+        [emptyText]="table.emptyText()"
+      >
+        <ng-template>
+          <div hlmTableContainer>
+            <table hlmTable aria-label="Policies table">
+              <thead hlmTHead>
+                <tr hlmTr>
+                  <th hlmTh>Line</th>
+                  <th hlmTh>Eff. date</th>
+                  <th hlmTh>Exp. date</th>
+                  <th hlmTh>Status</th>
+                  <th hlmTh>Expiring tech</th>
+                  <th hlmTh>Expiring premium</th>
+                  <th hlmTh>Renewal to tech</th>
+                  <th hlmTh>Renewal tech</th>
+                  <th hlmTh>Renewal premium</th>
+                  <th hlmTh>Rate change</th>
+                  <th hlmTh>Loss ratio</th>
+                </tr>
+              </thead>
+              <tbody hlmTBody>
+                @for (policy of table.filteredPolicies(); track policy.id) {
+                  <tr
+                    #row
+                    hlmTr
+                    tabindex="-1"
+                    [attr.data-policy-id]="policy.id"
+                    [attr.data-state]="policy.id === selection.selectedId() ? 'selected' : null"
+                    [attr.aria-current]="policy.id === selection.selectedId() ? 'true' : null"
+                  >
+                    <td hlmTd>
+                      <div class="flex items-center gap-2">
+                        <app-lob-icon filled [lob]="policy.lob" />
+                        {{ policy.lob }}
+                      </div>
+                      <div class="meta-text">{{ policy.policyNo }}</div>
+                    </td>
+                    <td hlmTd>{{ (policy.effective | date: 'MM/dd/yyyy') ?? 'Pending' }}</td>
+                    <td hlmTd>{{ (policy.expiration | date: 'MM/dd/yyyy') ?? 'Pending' }}</td>
+                    <td hlmTd><app-policy-status-dot [status]="policy.status" /></td>
+                    <td hlmTd>{{ policy.expiringTech | currency: 'USD' : 'symbol' : '1.0-0' }}</td>
+                    <td hlmTd>
+                      {{ policy.expiringPremium | currency: 'USD' : 'symbol' : '1.0-0' }}
+                    </td>
+                    <td hlmTd>{{ policy.renewalToTech | currency: 'USD' : 'symbol' : '1.0-0' }}</td>
+                    <td hlmTd>{{ policy.renewalTech | currency: 'USD' : 'symbol' : '1.0-0' }}</td>
+                    <td hlmTd>
+                      <span class="figure-strong">{{
+                        policy.premium | currency: 'USD' : 'symbol' : '1.0-0'
+                      }}</span>
+                    </td>
+                    <td hlmTd>
+                      <app-rate-change
+                        [change]="rateChange(policy.premium, policy.expiringPremium)"
+                      />
+                    </td>
+                    <td hlmTd>
+                      <app-loss-ratio-badge [lossRatio]="policy.lossRatio" [target]="target" />
+                    </td>
+                  </tr>
+                }
+              </tbody>
+              @let total = table.totals();
+              <tfoot hlmTFoot>
+                <tr hlmTr>
+                  <td hlmTd colspan="4" class="text-end">TOTAL ({{ total.count }})</td>
+                  <td hlmTd>{{ total.expiringTech | currency: 'USD' : 'symbol' : '1.0-0' }}</td>
+                  <td hlmTd>{{ total.expiringPremium | currency: 'USD' : 'symbol' : '1.0-0' }}</td>
+                  <td hlmTd>{{ total.renewalToTech | currency: 'USD' : 'symbol' : '1.0-0' }}</td>
+                  <td hlmTd>{{ total.renewalTech | currency: 'USD' : 'symbol' : '1.0-0' }}</td>
+                  <td hlmTd>{{ total.premium | currency: 'USD' : 'symbol' : '1.0-0' }}</td>
+                  <td hlmTd><app-rate-change [change]="total.rateChange" /></td>
+                  <td hlmTd>
+                    <app-loss-ratio-badge [lossRatio]="total.lossRatio" [target]="target" />
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </ng-template>
+      </app-block-state>
+    </div>
+  </div>
+</app-section>

@@ -5,11 +5,7 @@
         @for (column of columns; track column.label) {
           @if (column.field; as field) {
             <th hlmTh [attr.aria-sort]="ariaSort(field)">
-              <button
-                type="button"
-                class="inline-flex items-center gap-1 uppercase"
-                (click)="sortBy(field)"
-              >
+              <button type="button" class="inline-flex items-center gap-1" (click)="sortBy(field)">
                 {{ column.label }}
                 @switch (ariaSort(field)) {
                   @case ('ascending') {
@@ -41,12 +37,12 @@
         >
           <td hlmTd>
             <div>{{ account.name }}</div>
-            <div hlmCardDescription>{{ account.segment }}</div>
+            <div class="meta-text">{{ account.segment }}</div>
           </td>
           <td hlmTd>{{ account.primaryLob }}</td>
           <td hlmTd>{{ account.broker }}</td>
           <td hlmTd>{{ account.renewalDate | date: 'MM/dd/yyyy' }}</td>
-          <td hlmTd>{{ account.premium | compactCurrency }}</td>
+          <td hlmTd class="figure-accent">{{ account.premium | compactCurrency }}</td>
           <td hlmTd>{{ account.ratedPremium | compactCurrency }}</td>
           <td hlmTd>
             <app-loss-ratio-badge
@@ -66,8 +62,8 @@
           <td hlmTd><app-winnability-badge [score]="account.winnability" /></td>
           <td hlmTd>
             <button
-              hlmBtn
-              variant="ghost"
+              appPill
+              variant="ring"
               size="icon"
               align="end"
               [tabIndex]="i === activeRow() ? 0 : -1"
