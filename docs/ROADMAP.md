@@ -10,14 +10,14 @@ CI comes first, so that infrastructure surprises show up in hour one; the Vercel
 | 2b | Shell UI: header (greeting, search, role menu), main-nav, minimal `TaskStore` | 0.5 h | role switch works; the nav leads to every page |
 | 3a | Dashboard blocks: layout, work-queue (tab in `?wq-filter=`), portfolio goals, quick actions, market intelligence, `block-state` | 1 h | every block shows data, loading and error with Retry |
 | 3b-1 | My accounts: `appPill`, URL query + `AccountsTableStore`, the table (all columns, levels), search, sort, pagination | 1 h | search, sort and page survive a reload |
-| 3b-2 | My accounts: `LookupsStore`, Filter (status, appetite, line) in the URL. Group is deferred (first in the cut list) | 0.5 h | filters survive a reload |
+| 3b-2 | My accounts: `LookupsStore`, Filter (status, appetite, line) in the URL. Group moved to phase 5 | 0.5 h | filters survive a reload |
 | 4 | Account (read): resolver, header, metrics, cards, status, decision support, communication (read), policies table | 2 h | **Gate: both screens show data** |
-| 5 | Forms and mutations: policy form (sync + async validation, optimistic), create-account, Apply, Reply, Delete, Mark as completed | 2 h | rollback demo works with `X-Mock-Fail` |
+| 5 | Forms and mutations: policy form (sync + async validation, optimistic), create-account, Apply, Reply, Delete, Mark as completed. Also the View history and View trend dialogs, and Group in all three tables (My accounts, Communication, policies) through `TableState` | 2.5 h | rollback demo works with `X-Mock-Fail`; groups and the dialogs work |
 | 6 | Tests: 12 unit spec files and the e2e happy path with axe | 1.5 h | `npm test` and `npm run e2e` are green |
 | 7 | Polish: base theme towards the mockups (helm theming, tokens), Vercel deploy, responsive layout, a11y pass, README, Loom, checklist | 1 h | **Gate: submission checklist closed** |
 
 ## Cut in this order if behind
-1. Group in My accounts; search, filter and group in Communication and in the policies table; the View history and View trend dialogs.
+1. Group in all three tables; the View history and View trend dialogs (both in phase 5).
 2. Header search.
 3. TTL cache for list pages.
 4. `canDeactivate` and the second e2e test (rollback).

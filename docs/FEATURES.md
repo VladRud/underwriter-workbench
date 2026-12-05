@@ -46,7 +46,7 @@ The viewer role sees everything, but write actions are disabled with a tooltip, 
 - A click on a column header sorts by it; a second click on the same column flips the order. The Sort menu keeps the order when the field changes.
 - The pager hides on the only page there is. From a page past the end (an old link), Previous goes to the last page there is.
 - The empty state says whether nothing matches the search or filters, or there are no accounts yet (the same rule for every table: `TableState.emptyText`).
-- Group [mock] by status, appetite or line: the server sorts by the group field first, and the client renders group header rows.
+- Group [mock] by status, appetite or line: the server sorts by the group field first, and the client renders group header rows. Phase 5.
 - "+ New" [mock] links to `/dashboard/new-account`.
 - A row click or ⋮ → Open account.
 - Sticky header, highlighted active row, skeleton, empty state, error state with Retry.
@@ -70,7 +70,7 @@ The viewer role sees everything, but write actions are disabled with a tooltip, 
 - Winnability (label and dots), loss ratio against target, and premium growth, all from the account.
 - Exposure distribution is each line's share of the policies' premium, biggest first, with its own skeleton.
 - "See all factors" scrolls to Account Details (`#winnability`).
-- "View history" and "View trend" [mock] open a dialog with a line chart built from `account.history`. Not built yet: first in the cut list.
+- "View history" and "View trend" [mock] open a dialog with a line chart built from `account.history`. Phase 5.
 
 ### policy-cards [req]
 
@@ -90,7 +90,7 @@ The viewer role sees everything, but write actions are disabled with a tooltip, 
 ### communication [req + mock]
 
 - Message cards with NEW / Responded badges, sender, date and body.
-- Search (subject, sender, body) and a Filter menu (status) run on the client, through `TableState`; the empty state says when nothing matches. They are not in the URL. Group (status or sender) is deferred, as in My accounts.
+- Search (subject, sender, body) and a Filter menu (status) run on the client, through `TableState`; the empty state says when nothing matches. They are not in the URL. Group (status or sender) comes in phase 5, with the other tables.
 - "N attachments" opens a popover with the file list; there is no download.
 - Reply: an inline Signal Form (body required, 1–2000 characters, with a counter; Ctrl+Enter sends, Esc closes). It sends `PATCH replies + status responded`, optimistically.
 
@@ -98,7 +98,7 @@ The viewer role sees everything, but write actions are disabled with a tooltip, 
 
 - Columns as on the mockup. Rate change is renewal premium against expiring premium (N/A with nothing expiring); above 5% it is red. TOTAL sums the money columns; its rate change counts only renewing policies, and its loss ratio is weighted by premium.
 - The loss ratio badge is coloured against the account's target, as in My accounts.
-- Search (policy number, line) and a Filter menu (status, line) run on the client, through `TableState`; TOTAL counts only the rows shown. Selecting a card whose policy the filters hide clears them. They are not in the URL. Group is deferred.
+- Search (policy number, line) and a Filter menu (status, line) run on the client, through `TableState`; TOTAL counts only the rows shown. Selecting a card whose policy the filters hide clears them. They are not in the URL. Group comes in phase 5.
 - The Add button [req; no button on the mockup] links to `policies/new`.
 - ⋮ menu: Edit (links to `policies/:id/edit`) and Delete (Alert Dialog, optimistic).
 
