@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { DotScale } from '@shared/ui';
+import { DotScale } from '@shared/ui/dot-scale';
 
 import { winnability } from '../lib/levels';
 

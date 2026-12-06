@@ -8,7 +8,7 @@ description: Scaffold a new slice (feature, entity or page) in this repo's simpl
 1. **Pick the layer** using `docs/ARCHITECTURE.md`:
    - on-screen block or form → `features/<name>`;
    - business data that two or more features need → `entities/<name>`;
-   - a route → `pages/<name>`.
+   - a route → `pages/<name>` (the page component only; the route itself, its children, guards and resolvers go in `src/app/app.routes.ts`).
    If the new code would import from a sibling slice, it belongs one layer lower.
 
 2. **Create only the segments you need:**
@@ -20,7 +20,7 @@ description: Scaffold a new slice (feature, entity or page) in this repo's simpl
 3. **Write `index.ts`** that exports only what other layers use. Never import another slice's internals.
 
 4. **Register providers in the right place:**
-   - a route-scoped store goes into the `providers` of the page route;
+   - a route-scoped store goes into the `providers` of the page component;
    - root is allowed only for the stores listed in CLAUDE.md;
 
 5. **Data:**

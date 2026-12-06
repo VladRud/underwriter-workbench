@@ -1,4 +1,4 @@
-import { Tone } from '@shared/ui';
+import { Tone } from '@shared/ui/tone';
 
 /** Loss ratio against the account's own target: 5+ points under it is good, up to it is a warning, over it is critical. */
 export function lossRatioTone(lossRatio: number, target: number): Tone {

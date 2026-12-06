@@ -1,9 +1,10 @@
-import { openTasksText } from './greeting';
+import { tasksNoun } from './greeting';
 
-describe('openTasksText', () => {
+describe('tasksNoun', () => {
   it('uses the singular only for one task', () => {
-    expect(openTasksText(0)).toBe('You have 0 open tasks.');
-    expect(openTasksText(1)).toBe('You have 1 open task.');
-    expect(openTasksText(12)).toBe('You have 12 open tasks.');
+    expect(tasksNoun(0)).toBe('tasks');
+    expect(tasksNoun(1)).toBe('task');
+    expect(tasksNoun(12)).toBe('tasks');
+    expect(tasksNoun(null)).toBe('tasks');
   });
 });

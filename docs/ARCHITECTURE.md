@@ -26,13 +26,13 @@ Not used: `processes`, a separate `widgets` layer, `@x` cross-imports.
 ```text
 src/
 ├── app/          app.ts (shell: <app-header/> <app-main-nav/> <router-outlet/> <hlm-toaster/>)
-│                 app.config.ts, app.routes.ts, title.strategy.ts
+│                 app.config.ts, title.strategy.ts,
+│                 app.routes.ts (every route and its children; pages and dialogs load lazily)
 ├── pages/
-│   ├── dashboard/   dashboard.routes.ts (lazy; child new-account + roleGuard)
-│   │                dashboard.page.ts (provides NewAccountStore)
-│   ├── account/     account.routes.ts (lazy; resolves the account; children
-│   │                policies/new, policies/:policyId/edit, policies/:policyId/delete + roleGuard)
-│   │                account.page.ts (provides AccountStore and PolicyStore)
+│   ├── dashboard/   dashboard.page.ts (provides NewAccountStore; child route new-account + roleGuard)
+│   ├── account/     account.page.ts (provides AccountStore and PolicyStore; the route resolves the account
+│   │                while the page's code loads; children policies/new, policies/:policyId/edit,
+│   │                policies/:policyId/delete + roleGuard)
 │   └── not-found/  forbidden/  coming-soon/
 ├── features/
 │   ├── header/            ui/ header, account-search, user-menu
