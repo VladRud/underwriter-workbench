@@ -92,6 +92,22 @@ test('an unknown account shows the not-found page and keeps its URL', async ({ p
   await expect(page).toHaveURL(/\/accounts\/999$/);
 });
 
+test('an account gone since the list loaded shows the not-found page at its URL', async ({
+  page,
+}) => {
+  await page.goto('/dashboard');
+  const accounts = page.locator('app-accounts-table');
+  await accounts.getByRole('searchbox', { name: 'Search my accounts' }).fill('Maritime');
+  await expect(accounts.locator('tbody tr')).toHaveCount(1);
+  // As if someone deleted it meanwhile: the account itself now answers 404.
+  await page.route('**/api/accounts/101', (route) => route.fulfill({ status: 404, json: {} }));
+
+  await accounts.getByRole('button', { name: 'Actions for Maritime Logistics Corp' }).click();
+  await page.getByRole('menuitem', { name: 'Open account' }).click();
+  await expect(page.getByRole('heading', { name: /not found/i })).toBeVisible();
+  await expect(page).toHaveURL(/\/accounts\/101$/);
+});
+
 test('the policies rows move with the arrow keys', async ({ page }) => {
   await page.goto('/accounts/101');
   const rows = page.locator('app-policies-table tbody tr');
