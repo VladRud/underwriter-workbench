@@ -131,6 +131,27 @@ Every point of the forms requirement is still met:
 - **Keyboard and screen readers:** everything is reachable by keyboard, arrow keys move between table rows, icon buttons have labels, and colour is never the only signal.
 - **Screen sizes:** desktop, tablet and phone, and the page never scrolls sideways.
 
+## ⚡ Performance
+
+Lighthouse on the live demo, the median of three runs per page (mobile is Lighthouse's emulated slow 4G phone):
+
+|            | Dashboard | Account |
+| ---------- | --------- | ------- |
+| 📱 Mobile  | **94**    | **94**  |
+| 🖥️ Desktop | **100**   | **100** |
+
+Accessibility and Best Practices score 100 on both pages.
+
+- **Nothing jumps while loading:** every skeleton is as tall as the block it stands for, and the header keeps a slot for the open-tasks number (CLS 0–0.011).
+- **A fast, stable first paint:** the styles load before the first paint, Inter is self-hosted and preloaded (no font swap), and hashed files are cached for a year.
+- **The account page loads its data and its code at the same time:** a second resolver fetches the page's code while the account request runs.
+- **A small first load:** only the shell, about 140 KB compressed; pages, blocks and dialogs load lazily.
+
+|               | 📱 Mobile                                                              | 🖥️ Desktop                                                               |
+| ------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| **Dashboard** | ![Lighthouse, dashboard, mobile](docs/lighthouse/dashboard-mobile.png) | ![Lighthouse, dashboard, desktop](docs/lighthouse/dashboard-desktop.png) |
+| **Account**   | ![Lighthouse, account, mobile](docs/lighthouse/account-mobile.png)     | ![Lighthouse, account, desktop](docs/lighthouse/account-desktop.png)     |
+
 ## 🤖 How it was built with AI
 
 Built with **Claude Code** as the coding agent. I set the direction, made the decisions and reviewed every step. The agent did the analysis, the code, the tests and the checks. The work followed a fixed loop:
