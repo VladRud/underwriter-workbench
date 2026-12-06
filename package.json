@@ -27,6 +27,7 @@
     "@ng-icons/core": "^32.5.0",
     "@ng-icons/lucide": "^32.5.0",
     "@spartan-ng/brain": "^1.11.2",
+    "@upstash/redis": "^1.41.1",
     "class-variance-authority": "^0.7.0",
     "cn": "^0.5.2",
     "json-server": "^0.17.4",

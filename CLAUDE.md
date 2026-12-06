@@ -79,7 +79,7 @@ src/
   - 401 when there is no `Authorization` header;
   - `GET /policies/check-unique`, which must be registered before the router;
   - default values for nested fields on `POST /accounts`.
-- In production it runs as a Vercel Function (`api/index.js`, `vercel.json`) with the data in memory, copied from `seed.json` (`docs/DECISIONS.md` 010).
+- In production it runs as a Vercel Function (`api/index.js`, `vercel.json`) with the data as one JSON value in Upstash Redis, reset to `seed.json` a day after the last change (`docs/DECISIONS.md` 010).
 - Data rules:
   - ids are numbers;
   - money is a plain number in dollars, and percentages are numbers;

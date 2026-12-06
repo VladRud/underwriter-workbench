@@ -9,17 +9,24 @@ const API_DELAY = Number(process.env.API_DELAY ?? 400);
 const dbFile = path.join(__dirname, process.env.DB_FILE ?? 'db.json');
 const seedFile = path.join(__dirname, 'seed.json');
 
-// On Vercel (docs/DECISIONS.md 010) the function can't write files, so the data lives in memory, copied from the seed.
-// shortcut: every function instance has its own copy, and it is back to the seed when the instance stops; move it to a
-// shared store (Redis) if two instances ever show different data.
+// On Vercel (docs/DECISIONS.md 010) a function can't write files, and each function instance has its own memory, so
+// the data is one JSON value in Upstash Redis, shared by every instance. It goes back to the seed a day after the last
+// change. Without the Redis variables (a local VERCEL=1 run) the data stays in memory.
 const onVercel = Boolean(process.env.VERCEL);
+const redis =
+  onVercel && (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL)
+    ? require('@upstash/redis').Redis.fromEnv()
+    : null;
+const DB_KEY = 'db';
+const DB_TTL_S = 24 * 60 * 60;
+const seed = () => structuredClone(require('./seed.json'));
 
 // DB_RESET=1 starts from the seed every time (e2e); otherwise the data of the last run is kept.
 if (!onVercel && (process.env.DB_RESET === '1' || !fs.existsSync(dbFile)))
   fs.copyFileSync(seedFile, dbFile);
 
 const server = jsonServer.create();
-const router = jsonServer.router(onVercel ? require('./seed.json') : dbFile);
+const router = jsonServer.router(onVercel ? seed() : dbFile);
 
 server.use(jsonServer.defaults({ static: path.join(__dirname, 'public') }));
 server.use(jsonServer.rewriter({ '/api/*': '/$1' }));
@@ -44,6 +51,27 @@ server.use((req, res, next) => {
   }
   next();
 });
+
+if (redis) {
+  // Every request reads the latest data; a write saves it back before it answers.
+  // shortcut: two writes at the same moment can lose one of them; fine for a demo, a real backend needs a database.
+  server.use(async (req, res, next) => {
+    try {
+      router.db.setState((await redis.get(DB_KEY)) ?? seed());
+      next();
+    } catch (error) {
+      next(error);
+    }
+  });
+  router.render = async (req, res) => {
+    try {
+      if (req.method !== 'GET') await redis.set(DB_KEY, router.db.getState(), { ex: DB_TTL_S });
+      res.jsonp(res.locals.data);
+    } catch {
+      res.status(500).json({ message: 'Could not save the change.' });
+    }
+  };
+}
 
 server.use(jsonServer.bodyParser);
 

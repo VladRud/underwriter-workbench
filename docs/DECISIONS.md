@@ -29,9 +29,9 @@ The other account blocks load on the page, each with its own skeleton and error 
 ## 009 — Search with `name_like`, not `q`
 `q` is a full-text search that also matches nested fields such as attention text, which would give false hits.
 
-## 010 — Hosting: one Vercel project, the mock API in memory
+## 010 — Hosting: one Vercel project, the mock API data in Upstash Redis
 The app and the API share one Vercel project and one origin, so the front end keeps calling `/api` and needs no CORS. The built Angular app is served from the CDN, so the first page never waits for a server to wake up. `api/index.js` exports `mock-api/server.js` as a Vercel Function, and `vercel.json` rewrites `/api/*` to it and every other path to `index.html`.
 
-A Vercel Function can't write files, so on Vercel the data lives in memory, copied from `seed.json`. When an instance stops, the data is back to the seed, which is the reset a demo needs. The cost: two instances would each have their own copy. At a reviewer's traffic Vercel reuses one instance, but it doesn't promise to; if this ever shows, move the data to a shared store (Upstash Redis, one JSON key).
+A Vercel Function can't write files, and each instance has its own memory. The first version kept the data in memory, and on the live site a new account was sometimes missing on the next request (another instance, its own copy). So on Vercel the whole database is one JSON value in Upstash Redis (free plan, connected through the Vercel Marketplace): every request reads it, and a write saves it back before it answers. The key expires a day after the last change, which resets the demo to the seed without a cron. Two writes at the same moment can lose one of them; fine for a demo.
 
-Rejected: Render free (sleeps after 15 min, about a minute to wake up), Koyeb (no free plan for new users), Fly.io (needs a card), Upstash Redis now (a second account and an adapter for a problem we haven't seen), hosted mock services (no custom rules: 401, `check-unique`, 409, `X-Mock-Fail`).
+Rejected: Render free (sleeps after 15 min, about a minute to wake up), Koyeb (no free plan for new users), Fly.io (needs a card), hosted mock services (no custom rules: 401, `check-unique`, 409, `X-Mock-Fail`).
