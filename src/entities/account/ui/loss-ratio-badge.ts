@@ -1,6 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
-import { TONE_BADGE } from '@shared/ui';
+import { TONE_BADGE } from '@shared/ui/tone';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 
 import { lossRatioTone } from '../lib/levels';

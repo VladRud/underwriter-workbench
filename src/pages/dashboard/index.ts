@@ -1,1 +1,1 @@
-export { DASHBOARD_ROUTES } from './dashboard.routes';
+export { DashboardPage } from './dashboard.page';

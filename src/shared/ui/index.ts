@@ -2,7 +2,7 @@ export { type Bar, BarList } from './bar-list/bar-list';
 export { BlockState } from './block-state/block-state';
 export { CheckMark } from './check-mark/check-mark';
 export { ColorIcon } from './color-icon/color-icon';
-export { DotScale } from './dot-scale/dot-scale';
+export { DotScale } from './dot-scale';
 export { FocusFallback } from './focus-fallback/focus-fallback';
 export { type ChartPoint, LineChart } from './line-chart/line-chart';
 export { type MonthlyChart, monthlyChart } from './line-chart/monthly-chart';
