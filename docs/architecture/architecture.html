@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Front-end Architecture</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Local palette (the app's own tokens), prefixed so it never clashes with a host theme. */
+      :root {
+        --wb-bg: #121622;
+        --wb-card: #1e2233;
+        --wb-panel: #252a3d;
+        --wb-ring: #313b54;
+        --wb-text: #e5e7eb;
+        --wb-muted: #9aa1b2;
+        --wb-app: #a78bfa;
+        --wb-pages: #3b82f6;
+        --wb-features: #3bb979;
+        --wb-entities: #fdd261;
+        --wb-shared: #22d3ee;
+        --wb-ext: #9aa1b2;
+        --wb-read: #5b9af8;
+        --wb-write: #3bb979;
+        --wb-err: #f87171;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        background:
+          radial-gradient(ellipse 55% 45% at 60% 100%, rgb(90 137 215 / 0.16), transparent 70%),
+          var(--wb-bg);
+        color: var(--wb-text);
+        font: 400 14px/1.4 Inter, system-ui, sans-serif;
+      }
+      #canvas {
+        position: relative;
+        width: 1780px;
+        height: 1170px;
+        margin: 0 auto;
+      }
+      svg#wires {
+        position: absolute;
+        inset: 0;
+        overflow: visible;
+      }
+      .title {
+        position: absolute;
+        left: 40px;
+        top: 26px;
+      }
+      .title small {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--wb-muted);
+      }
+      .title h1 {
+        font-size: 30px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+
+      /* FSD layer zones */
+      .zone {
+        position: absolute;
+        border: 1.5px dashed color-mix(in srgb, var(--c) 70%, transparent);
+        border-radius: 22px;
+        background: color-mix(in srgb, var(--c) 5%, transparent);
+      }
+      .zone-tag {
+        position: absolute;
+        top: -14px;
+        left: 18px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--wb-bg);
+        padding: 2px 10px 2px 6px;
+        border-radius: 999px;
+        border: 1.5px solid color-mix(in srgb, var(--c) 70%, transparent);
+        font-weight: 700;
+        font-size: 13px;
+        color: var(--c);
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+      }
+      .zone-tag i {
+        font-style: normal;
+        font-weight: 500;
+        color: var(--wb-muted);
+      }
+      .app-frame {
+        position: absolute;
+        border: 1.5px solid var(--wb-ring);
+        border-radius: 28px;
+        background: rgb(30 34 51 / 0.35);
+      }
+      .frame-tag {
+        position: absolute;
+        top: 16px;
+        left: 22px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        font-size: 15px;
+      }
+      .frame-tag .logo {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #dd0031, #c3002f);
+        display: grid;
+        place-items: center;
+      }
+      .frame-tag span {
+        color: var(--wb-muted);
+        font-weight: 400;
+      }
+
+      /* Nodes */
+      .node {
+        position: absolute;
+        width: 196px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 8px;
+      }
+      .tile {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(140deg, color-mix(in srgb, var(--c) 92%, white), color-mix(in srgb, var(--c) 70%, black));
+        box-shadow:
+          0 10px 24px -10px color-mix(in srgb, var(--c) 70%, transparent),
+          inset 0 1px 0 rgb(255 255 255 / 0.25);
+      }
+      .tile svg {
+        width: 34px;
+        height: 34px;
+        stroke: #fff;
+        fill: none;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .node b {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .node .sub {
+        font-size: 12.5px;
+        color: var(--wb-muted);
+        margin-top: -6px;
+        line-height: 1.35;
+      }
+      .node .mono {
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-size: 11.5px;
+      }
+      .chain {
+        display: flex;
+        gap: 4px;
+        margin-top: -2px;
+      }
+      .chain span {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 7px;
+        border-radius: 999px;
+        border: 1px solid var(--wb-ring);
+        background: var(--wb-card);
+      }
+
+      /* Wire labels */
+      .wl {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        font-size: 11.5px;
+        font-weight: 500;
+        color: var(--wb-muted);
+        background: var(--wb-bg);
+        padding: 1px 7px;
+        border-radius: 6px;
+        white-space: nowrap;
+      }
+      .wl.read {
+        color: var(--wb-read);
+      }
+      .wl.write {
+        color: var(--wb-write);
+      }
+      .wl.err {
+        color: var(--wb-err);
+      }
+
+      .tree {
+        position: absolute;
+        background: rgb(18 22 34 / 0.72);
+        border: 1px solid color-mix(in srgb, var(--c) 40%, var(--wb-ring));
+        border-radius: 16px;
+        padding: 12px 14px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .tree h4 {
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--c);
+        margin-bottom: 2px;
+      }
+      .tree .f {
+        display: grid;
+        grid-template-columns: 78px 1fr;
+        gap: 8px;
+        align-items: start;
+      }
+      .tree .fn {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-size: 11.5px;
+        font-weight: 500;
+        color: var(--wb-text);
+        white-space: nowrap;
+      }
+      .tree .fn svg {
+        width: 13px;
+        height: 13px;
+        flex: none;
+        fill: color-mix(in srgb, var(--c) 35%, transparent);
+        stroke: var(--c);
+        stroke-width: 1.6;
+      }
+      .tree .fd {
+        font-size: 11.5px;
+        line-height: 1.35;
+        color: var(--wb-muted);
+      }
+      .legend {
+        position: absolute;
+        left: 40px;
+        bottom: 26px;
+        display: flex;
+        gap: 26px;
+        align-items: center;
+        font-size: 12.5px;
+        color: var(--wb-muted);
+      }
+      .legend .k {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .legend svg {
+        width: 34px;
+        height: 10px;
+      }
+      .legend .arrow {
+        color: var(--wb-text);
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="canvas">
+      <div class="title">
+        <small>Underwriting Workbench</small>
+        <h1>Front-end architecture</h1>
+      </div>
+      <svg id="wires"></svg>
+    </div>
+
+    <script>
+      const canvas = document.getElementById('canvas');
+      const wires = document.getElementById('wires');
+      const NS = 'http://www.w3.org/2000/svg';
+
+      /* Icons: lucide-style strokes, 24×24. */
+      const ICON = {
+        browser:
+          '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><circle cx="6.5" cy="6.5" r=".5"/><circle cx="9" cy="6.5" r=".5"/>',
+        route: '<path d="M12 3v18"/><path d="M5 6h11l3 3-3 3H5z"/><path d="M19 15H8l-3 3 3 3h11"/>',
+        shell: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18"/><path d="M8 8v13"/>',
+        shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+        download: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
+        page: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+        blocks:
+          '<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/>',
+        signal: '<path d="M3 12h3l3-7 4 14 3-7h5"/>',
+        dialog: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/><path d="m16 3 2 2"/>',
+        store: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+        plug: '<path d="M9 2v6M15 2v6"/><path d="M6 8h12v4a6 6 0 0 1-12 0z"/><path d="M12 18v4"/>',
+        filter: '<path d="M3 4h18l-7 8v7l-4 2v-9z"/>',
+        server: '<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/>',
+        bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+        palette:
+          '<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="16" cy="10" r="1.2"/><path d="M12 21a2.5 2.5 0 0 1 0-5h2a3 3 0 0 0 3-3"/>',
+        link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+      };
+
+      const C = (v) => `var(--wb-${v})`;
+
+      /* The Angular app frame and the five FSD layers as columns, imports flowing left to right. */
+      const frame = { x: 250, y: 132, w: 1300, h: 962 };
+      const ZONES = [
+        { id: 'app', x: 270, w: 200, c: 'app', note: 'shell · routing' },
+        { id: 'pages', x: 490, w: 200, c: 'pages', note: 'route scope' },
+        { id: 'features', x: 710, w: 260, c: 'features', note: 'blocks · UI state' },
+        { id: 'entities', x: 990, w: 260, c: 'entities', note: 'business models · API' },
+        { id: 'shared', x: 1270, w: 260, c: 'shared', note: 'generic, no business' },
+      ];
+      const zoneTop = 200,
+        zoneH = 874;
+
+      /* Nodes: x is the centre, y the top of the icon tile. */
+      const NODES = {
+        user: { x: 140, y: 420, c: 'ext', icon: 'browser', t: 'Browser', s: 'URL = filters, sort,<br>page, group, tab' },
+
+        shell: { x: 370, y: 205, c: 'app', icon: 'shell', t: 'Shell', s: 'header · nav · outlet<br>toaster (@defer)' },
+        router: { x: 370, y: 420, c: 'app', icon: 'route', t: 'Router', s: 'lazy routes<br>params → inputs' },
+
+        dash: { x: 590, y: 300, c: 'pages', icon: 'page', t: 'Dashboard page', s: 'composes its blocks' },
+        acct: { x: 590, y: 540, c: 'pages', icon: 'page', t: 'Account page', s: 'provides the account’s<br>services (route scope)' },
+
+        blocks: { x: 840, y: 205, c: 'features', icon: 'blocks', t: 'Blocks', s: 'work-queue · accounts-table<br>policies-table · …' },
+        bstore: { x: 840, y: 420, c: 'features', icon: 'signal', t: 'Block stores', s: 'TableState · computed<br>syncWithUrl' },
+
+        eservice: { x: 1120, y: 300, c: 'entities', icon: 'store', t: 'Entity Service', s: 'account · policy · task …<br>signals · optimistic writes' },
+        api: { x: 1120, y: 560, c: 'entities', icon: 'plug', t: 'EntityApi', s: 'httpResource · HttpClient<br>stateless' },
+
+        ui: { x: 1400, y: 205, c: 'shared', icon: 'palette', t: 'UI kit', s: 'spartan helm (themed)<br>+ own primitives' },
+        icpt: { x: 1400, y: 560, c: 'shared', icon: 'filter', t: 'Interceptors', chain: ['cache', 'auth', 'error'] },
+
+        mock: { x: 1650, y: 560, c: 'ext', icon: 'server', t: 'Mock API', s: 'json-server 0.17<br><span class="mono">/api · check-unique</span>' },
+      };
+
+      /* Typical folders of a slice, per layer. */
+      const FOLDER = '<svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+      const FILE = '<svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/></svg>';
+      const TREES = [
+        {
+          c: 'features', x: 720, title: 'features/&lt;block&gt;/',
+          rows: [
+            ['index.ts', 'public API: the block component only', FILE],
+            ['ui/', 'components and templates, rendering only', FOLDER],
+            ['model/', 'block store: TableState, computed, form schemas', FOLDER],
+            ['lib/', 'pure helpers: view mappers, chart data', FOLDER],
+          ],
+        },
+        {
+          c: 'entities', x: 1000, title: 'entities/&lt;entity&gt;/',
+          rows: [
+            ['index.ts', 'public API of the entity', FILE],
+            ['model/', 'types, enums, Entity Service', FOLDER],
+            ['api/', 'EntityApi: HTTP only, no state', FOLDER],
+            ['ui/', 'small entity UI: status dots, badges', FOLDER],
+            ['lib/', 'pure business rules: levels, rate change', FOLDER],
+          ],
+        },
+        {
+          c: 'shared', x: 1280, title: 'shared/',
+          rows: [
+            ['api/', 'interceptors, ApiError, API URL, json-server params', FOLDER],
+            ['lib/', 'TableState, url-sync, OptimisticService, pipes, toasts, route dialogs', FOLDER],
+            ['ui/', 'helm parts (themed), gauge, charts, stepper, pill, roving rows, block-state', FOLDER],
+            ['config/', 'route paths, coming-soon sections', FOLDER],
+          ],
+        },
+      ];
+
+      const el = (tag, cls, html) => {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (html) e.innerHTML = html;
+        return e;
+      };
+
+      const f = el('div', 'app-frame');
+      Object.assign(f.style, { left: frame.x + 'px', top: frame.y + 'px', width: frame.w + 'px', height: frame.h + 'px' });
+      f.appendChild(
+        el('div', 'frame-tag', '<div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 2 3 5.5l1.4 12L12 22l7.6-4.5L21 5.5zm0 2.3 5.6 12.6h-2.1L14.4 14H9.6l-1.1 2.9H6.4zm0 4.3L10.3 12.4h3.4z"/></svg></div>Angular 22 app <span>· src/ · simplified Feature-Sliced Design</span>'),
+      );
+      canvas.appendChild(f);
+
+      for (const z of ZONES) {
+        const d = el('div', 'zone');
+        d.style.setProperty('--c', C(z.c));
+        Object.assign(d.style, { left: z.x + 'px', top: zoneTop + 'px', width: z.w + 'px', height: zoneH + 'px' });
+        d.appendChild(el('div', 'zone-tag', `${z.id} <i>${z.note}</i>`));
+        canvas.appendChild(d);
+      }
+
+      const boxes = {};
+      for (const n of Object.values(NODES)) n.y += 40;
+      for (const [id, n] of Object.entries(NODES)) {
+        const d = el('div', 'node');
+        d.style.setProperty('--c', C(n.c));
+        d.style.left = n.x - 98 + 'px';
+        d.style.top = n.y + 'px';
+        d.innerHTML =
+          `<div class="tile"><svg viewBox="0 0 24 24">${ICON[n.icon]}</svg></div><b>${n.t}</b>` +
+          (n.s ? `<div class="sub">${n.s}</div>` : '') +
+          (n.chain ? `<div class="chain">${n.chain.map((c) => `<span>${c}</span>`).join('<span style="border:0;background:none;padding:0;color:var(--wb-muted)">›</span>')}</div>` : '');
+        canvas.appendChild(d);
+        // Anchors are on the icon tile, so every wire meets a tile.
+        boxes[id] = { cx: n.x, cy: n.y + 32, l: n.x - 32, r: n.x + 32, t: n.y, b: n.y + 64 };
+      }
+
+      for (const t of TREES) {
+        const d = el('div', 'tree');
+        d.style.setProperty('--c', C(t.c));
+        Object.assign(d.style, { left: t.x - 4 + 'px', top: '770px', width: '248px' });
+        d.innerHTML = `<h4>${t.title}</h4>` + t.rows.map(([n, desc, ic]) => `<div class="f"><span class="fn">${ic}${n}</span><span class="fd">${desc}</span></div>`).join('');
+        canvas.appendChild(d);
+      }
+
+      /* Wires: orthogonal paths with rounded corners, arrow at the end, label at a chosen point. */
+      const defs = document.createElementNS(NS, 'defs');
+      wires.appendChild(defs);
+      const marker = (name, color) => {
+        const m = document.createElementNS(NS, 'marker');
+        Object.entries({ id: 'm-' + name, viewBox: '0 0 10 10', refX: 8.5, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }).forEach(([k, v]) => m.setAttribute(k, v));
+        m.innerHTML = `<path d="M0 0 10 5 0 10 2.5 5z" fill="${color}"/>`;
+        defs.appendChild(m);
+      };
+      const KIND = {
+        flow: { color: '#7c869c', dash: '' },
+        read: { color: '#5b9af8', dash: '' },
+        write: { color: '#3bb979', dash: '' },
+        err: { color: '#f87171', dash: '' },
+        uses: { color: '#5d6782', dash: '5 5' },
+        url: { color: '#a78bfa', dash: '7 5' },
+      };
+      for (const [k, v] of Object.entries(KIND)) marker(k, v.color);
+
+      function rounded(pts, r = 14) {
+        let d = `M${pts[0][0]} ${pts[0][1]}`;
+        for (let i = 1; i < pts.length - 1; i++) {
+          const [x0, y0] = pts[i - 1],
+            [x1, y1] = pts[i],
+            [x2, y2] = pts[i + 1];
+          const d1 = Math.hypot(x1 - x0, y1 - y0),
+            d2 = Math.hypot(x2 - x1, y2 - y1);
+          const rr = Math.min(r, d1 / 2, d2 / 2);
+          const ax = x1 - ((x1 - x0) / d1) * rr,
+            ay = y1 - ((y1 - y0) / d1) * rr;
+          const bx = x1 + ((x2 - x1) / d2) * rr,
+            by = y1 + ((y2 - y1) / d2) * rr;
+          d += ` L${ax} ${ay} Q${x1} ${y1} ${bx} ${by}`;
+        }
+        const [lx, ly] = pts[pts.length - 1];
+        return d + ` L${lx} ${ly}`;
+      }
+
+      function wire(points, kind, label, at, both = false) {
+        const p = document.createElementNS(NS, 'path');
+        const k = KIND[kind];
+        p.setAttribute('d', rounded(points));
+        p.setAttribute('fill', 'none');
+        p.setAttribute('stroke', k.color);
+        p.setAttribute('stroke-width', kind === 'uses' ? 1.6 : 2);
+        if (k.dash) p.setAttribute('stroke-dasharray', k.dash);
+        p.setAttribute('marker-end', `url(#m-${kind})`);
+        if (both) p.setAttribute('marker-start', `url(#m-${kind})`);
+        wires.appendChild(p);
+        if (label) {
+          const l = el('div', 'wl ' + (['read', 'write', 'err'].includes(kind) ? kind : ''), label);
+          l.style.left = at[0] + 'px';
+          l.style.top = at[1] + 'px';
+          canvas.appendChild(l);
+        }
+      }
+
+      const B = boxes;
+      const gap = 8; // arrows stop just short of a tile
+
+      // Browser → Router
+      wire([[B.user.r, B.user.cy], [B.router.l - gap, B.router.cy]], 'flow', 'navigate · deep link', [(B.user.r + B.router.l) / 2, B.user.cy]);
+      // URL ⇄ block stores (query params), over the top of the app
+      wire(
+        [[B.user.cx, B.user.t - gap], [B.user.cx, 108], [956, 108], [956, B.bstore.cy], [B.bstore.r + gap, B.bstore.cy]],
+        'url',
+        'query params ⇄ TableState (syncWithUrl)',
+        [600, 108],
+        true,
+      );
+      // Router renders the shell's outlet; lazy-loads the pages
+      wire([[B.router.cx, B.router.t - gap], [B.shell.cx, B.shell.b + 66]], 'uses', 'renders', [B.router.cx + 40, (B.router.t + B.shell.b + 58) / 2]);
+      wire([[B.router.r, B.router.cy - 12], [480, B.router.cy - 12], [480, B.dash.cy], [B.dash.l - gap, B.dash.cy]], 'flow', 'lazy load', [530, B.dash.cy - 16]);
+      wire([[B.router.r, B.router.cy + 12], [480, B.router.cy + 12], [480, B.acct.cy], [B.acct.l - gap, B.acct.cy]], 'flow', '', null);
+      // Pages compose blocks
+      wire([[B.dash.r, B.dash.cy], [700, B.dash.cy], [700, B.blocks.cy], [B.blocks.l - gap, B.blocks.cy]], 'flow', 'compose', [742, B.blocks.cy - 18]);
+      wire([[B.acct.r, B.acct.cy], [704, B.acct.cy], [704, B.blocks.cy + 14], [B.blocks.l - gap, B.blocks.cy + 14]], 'flow', '', null);
+      // Blocks ↔ stores and services
+      wire([[B.blocks.cx, B.blocks.b + 74], [B.bstore.cx, B.bstore.t - gap]], 'read', 'signals', [B.blocks.cx + 34, (B.blocks.b + 74 + B.bstore.t) / 2]);
+      wire([[B.blocks.r, B.blocks.cy], [980, B.blocks.cy], [980, B.eservice.cy - 12], [B.eservice.l - gap, B.eservice.cy - 12]], 'write', 'write (optimistic)', [980, (B.blocks.cy + B.eservice.cy - 12) / 2]);
+      wire([[B.blocks.cx, B.blocks.t - gap], [B.blocks.cx, 226], [B.ui.cx, 226], [B.ui.cx, B.ui.t - gap]], 'uses', 'uses', [1260, 226]);
+      // Reads go through the entity's API
+      wire([[B.bstore.cx, B.bstore.b + 66], [B.bstore.cx, B.api.cy - 12], [B.api.l - gap, B.api.cy - 12]], 'read', 'reads (httpResource)', [990, B.api.cy - 26]);
+      wire([[B.eservice.cx, B.eservice.b + 66], [B.eservice.cx, B.api.t - gap]], 'read', 'reads · writes', [B.eservice.cx + 52, (B.eservice.b + 66 + B.api.t) / 2]);
+      // API → interceptors → mock API, and the answer back
+      const m1 = (B.api.r + B.icpt.l) / 2,
+        m2 = (B.icpt.r + B.mock.l) / 2;
+      wire([[B.api.r, B.api.cy - 10], [B.icpt.l - gap, B.icpt.cy - 10]], 'read', 'HttpClient', [m1, B.api.cy - 24]);
+      wire([[B.icpt.r, B.icpt.cy - 10], [B.mock.l - gap, B.mock.cy - 10]], 'read', 'GET /api', [m2, B.icpt.cy - 24]);
+      wire([[B.mock.l - gap, B.mock.cy + 14], [B.icpt.r + gap, B.icpt.cy + 14]], 'flow', 'JSON', [m2, B.icpt.cy + 28]);
+      wire([[B.icpt.l - gap, B.icpt.cy + 14], [B.api.r + gap, B.api.cy + 14]], 'flow', 'value · errors', [m1, B.icpt.cy + 28]);
+
+      // Legend
+      const legend = el('div', 'legend');
+      const key = (kind, text) => {
+        const k = KIND[kind];
+        return `<span class="k"><svg viewBox="0 0 34 10"><path d="M1 5h28" stroke="${k.color}" stroke-width="2" ${k.dash ? `stroke-dasharray="${k.dash}"` : ''}/><path d="M26 1 33 5 26 9z" fill="${k.color}"/></svg>${text}</span>`;
+      };
+      legend.innerHTML =
+        key('read', 'read') +
+        key('write', 'write (optimistic, rolls back on refusal)') +
+        key('flow', 'navigation · composition') +
+        key('uses', 'provides · uses') +
+        key('url', 'URL sync') +
+        '<span class="k"><span class="arrow">app → pages → features → entities → shared</span>imports go one way, enforced by eslint-plugin-boundaries</span>';
+      canvas.appendChild(legend);
+    </script>
+  </body>
+</html>
