@@ -1,7 +1,7 @@
 <app-section heading="Policies">
   <div hlmCard>
     <div hlmCardContent>
-      <app-block-state [resource]="policyStore.policies" [rows]="2" emptyText="No policies yet.">
+      <app-block-state [resource]="policyStore.policies" [rows]="3" emptyText="No policies yet.">
         <ng-template>
           <ul class="flex gap-4 overflow-x-auto pb-1">
             @for (policy of policyStore.items(); track policy.id) {

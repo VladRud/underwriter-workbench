@@ -24,7 +24,7 @@ describe('accountResolver', () => {
   const resolve = (id: string) => {
     const route = { paramMap: convertToParamMap({ id }) } as ActivatedRouteSnapshot;
     const result = TestBed.runInInjectionContext(() =>
-      accountResolver(route, {} as RouterStateSnapshot),
+      accountResolver(route, { url: `/accounts/${id}` } as RouterStateSnapshot),
     );
     return { result: Promise.resolve(result), http: TestBed.inject(HttpTestingController) };
   };
@@ -41,6 +41,9 @@ describe('accountResolver', () => {
     const redirect = await result;
     expect(redirect).toBeInstanceOf(RedirectCommand);
     expect((redirect as RedirectCommand).redirectTo.toString()).toBe('/not-found');
+    expect((redirect as RedirectCommand).navigationBehaviorOptions?.browserUrl).toBe(
+      '/accounts/999',
+    );
   });
 
   it('lets other errors fail the navigation', async () => {

@@ -74,7 +74,7 @@ src/
 
 - json-server **0.17.x** (not v1) runs through `mock-api/server.js`. The server adds:
   - the `/api` prefix;
-  - a response delay set by `API_DELAY`;
+  - a response delay set by `API_DELAY` (400 ms locally, none on Vercel);
   - forced failures through `X-Mock-Fail: 500` or `?__fail=1`;
   - 401 when there is no `Authorization` header;
   - `GET /policies/check-unique`, which must be registered before the router;

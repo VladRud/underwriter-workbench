@@ -4,7 +4,6 @@ const path = require('node:path');
 const jsonServer = require('json-server');
 
 const PORT = Number(process.env.PORT ?? 3001);
-const API_DELAY = Number(process.env.API_DELAY ?? 400);
 // DB_FILE lets e2e run on its own copy of the data, next to a dev API on db.json.
 const dbFile = path.join(__dirname, process.env.DB_FILE ?? 'db.json');
 const seedFile = path.join(__dirname, 'seed.json');
@@ -13,6 +12,8 @@ const seedFile = path.join(__dirname, 'seed.json');
 // the data is one JSON value in Upstash Redis, shared by every instance. It goes back to the seed a day after the last
 // change. Without the Redis variables (a local VERCEL=1 run) the data stays in memory.
 const onVercel = Boolean(process.env.VERCEL);
+// A delay for local development, so skeletons and pending states can be seen; production answers as fast as it can.
+const API_DELAY = Number(process.env.API_DELAY ?? (onVercel ? 0 : 400));
 const redis =
   onVercel && (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL)
     ? require('@upstash/redis').Redis.fromEnv()
@@ -31,7 +32,7 @@ const router = jsonServer.router(onVercel ? seed() : dbFile);
 server.use(jsonServer.defaults({ static: path.join(__dirname, 'public') }));
 server.use(jsonServer.rewriter({ '/api/*': '/$1' }));
 
-server.use((req, res, next) => setTimeout(next, API_DELAY));
+if (API_DELAY > 0) server.use((req, res, next) => setTimeout(next, API_DELAY));
 
 // Forced failures for rollback and toast demos.
 server.use((req, res, next) => {

@@ -2,6 +2,8 @@
 
 A dashboard and an account screen for an insurance underwriter, built with Angular 22 on a json-server mock API.
 
+**🌐 Live demo: [underwriter-workbench.vercel.app](https://underwriter-workbench.vercel.app)**
+
 ## 🚀 Getting started
 
 You need **Node 24**.
@@ -19,7 +21,7 @@ npm run api:reset   # put the seed data back
 
 > **Try the roles.** Open the avatar menu in the top right and switch to **Viewer**. Write actions are now off, and the policy and account forms send you to `/forbidden`. The role lives in memory, so a reload makes you an underwriter again; use in-app links, not a typed URL.
 >
-> **Try a rollback.** Stop the mock API and press **Apply** on a recommendation. The button shows _Applied_ at once, then goes back and a toast explains that the change failed.
+> **Try a rollback** (locally). Stop the mock API and press **Apply** on a recommendation. The button shows _Applied_ at once, then goes back and a toast explains that the change failed.
 
 ## ✨ What it does
 
@@ -60,6 +62,8 @@ npm run api:reset   # put the seed data back
 - 🧩 **Angular CDK**: overlays, menus, dialogs, keyboard focus in tables
 - ✨ **Lucide icons** through `@ng-icons`
 - 🗄️ **json-server 0.17**: the mock API
+- ▲ **Vercel**: hosting for the app and the mock API
+- 🟥 **Upstash Redis**: the mock API's data in production
 - 🧪 **Vitest**: unit tests
 - 🎭 **Playwright + axe-core**: e2e and accessibility tests
 - 📏 **ESLint + Prettier**: with `eslint-plugin-boundaries` for the layer rules
@@ -90,6 +94,16 @@ Derived values such as counters and totals are `computed`. Table state is mirror
 - **Errors:** a GET is retried once, then the error becomes a friendly toast; every block has its own loading, empty and error states with Retry.
 - **Writes are optimistic:** a change shows at once and is undone if the server refuses it.
 
+## ☁️ Hosting
+
+One Vercel project serves both halves from the same origin, so the app calls `/api` exactly as it does locally:
+
+- **The app** is static files on Vercel's CDN, so the first page never waits for a server to wake up.
+- **The mock API** is the same `mock-api/server.js`, run as a Vercel Function.
+- **The data** lives in Upstash Redis, shared by every function instance. It goes back to the seed a day after the last change.
+- **Deploys:** every merge to `main` goes to production, and every pull request gets a preview link. `main` only takes pull requests that passed CI.
+- **Locally** nothing changes: the data is in `mock-api/db.json`, and the API waits 400 ms per request so the loading states can be seen (production has no delay).
+
 ## 📝 Forms: Signal Forms, not Reactive Forms
 
 Reactive Forms are built on Observables. In an app where everything else is a signal they would need bridges (`toSignal`, `valueChanges` subscriptions), and a debounced async validator would have to be written by hand with RxJS. Signal Forms, Angular 22's signal-based forms API, avoid both:
@@ -109,7 +123,7 @@ Every point of the forms requirement is still met:
 
 ## 🧪 Tests and CI
 
-- **121 unit tests** (Vitest) and **23 e2e tests** (Playwright with axe accessibility checks), including the happy path, rollback and the viewer role.
+- **121 unit tests** (Vitest) and **24 e2e tests** (Playwright with axe accessibility checks), including the happy path, rollback and the viewer role.
 - GitHub Actions runs **lint → test → build → e2e** on every pull request.
 
 ## ♿ Accessibility and layout
@@ -144,11 +158,11 @@ Built with **Claude Code** as the coding agent. I set the direction, made the de
 
 ## 📌 Status
 
-**✅ Done:** everything the assignment requires, apart from the hosted demo (below). Both screens, query-param state, lazy routes, the resolver and guard, interceptors, caching, optimistic writes with rollback, forms with async validation, charts, keyboard access, a responsive layout, unit and e2e tests, CI.
+**✅ Done:** everything the assignment requires, including the [hosted demo](https://underwriter-workbench.vercel.app). Both screens, query-param state, lazy routes, the resolver and guard, interceptors, caching, optimistic writes with rollback, forms with async validation, charts, keyboard access, a responsive layout, unit and e2e tests, CI, and deploys on merge.
 
 **⚖️ Trade-offs and known gaps**
 
-- **Hosting:** not done yet. The demo link will be added here once the app and its mock API are deployed.
+- **Shared demo data:** everyone who opens the demo edits the same data, and two changes saved at the same moment can lose one of them. The data goes back to the seed a day after the last change.
 - **No real authentication:** the token is a mock and the role is an in-memory switch, so a reload makes you an underwriter again. Keeping the role in localStorage was considered and rejected for the demo.
 - **Signal Forms instead of Reactive Forms:** a deliberate choice; see [Forms](#-forms-signal-forms-not-reactive-forms).
 - **Small differences from the mockups:**

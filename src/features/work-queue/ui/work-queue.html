@@ -6,7 +6,12 @@
   <!-- The gap matches the card spacing, so title, filters and table sit at equal distances. -->
   <div hlmCardContent class="flex flex-col gap-6">
     <app-work-queue-filters />
-    <app-block-state [resource]="tasks" [empty]="store.empty()" [emptyText]="store.emptyText()">
+    <app-block-state
+      [resource]="tasks"
+      [rows]="9"
+      [empty]="store.empty()"
+      [emptyText]="store.emptyText()"
+    >
       <ng-template>
         <app-work-queue-grid />
       </ng-template>

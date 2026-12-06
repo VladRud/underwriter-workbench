@@ -106,7 +106,7 @@ Fix the mockup typos ("Prorerty", "Meduim", `&#39;`).
 ## `mock-api/server.js` (json-server 0.17)
 
 - Rewrites `/api/*` to `/*`.
-- `API_DELAY` (default 400 ms) adds a delay so the skeletons are visible.
+- `API_DELAY` (default 400 ms locally, 0 on Vercel) adds a delay so the skeletons are visible during development.
 - `X-Mock-Fail: 500|422` or `?__fail=1` forces a failure, to demo rollbacks and toasts.
 - A request without an `Authorization` header gets 401.
 - `GET /policies/check-unique` is registered before the router and compares `policyNo` without case, ignoring `excludeId`.

@@ -10,17 +10,18 @@ import type { Account } from '../model/account.model';
 /** The route data key the account is resolved under; `AccountStore` reads it. */
 export const ACCOUNT_KEY = 'account';
 
-/** Loads `/accounts/:id` before the page opens. An unknown account shows the not-found page and keeps its URL. */
-export const accountResolver: ResolveFn<Account> = async (route) => {
+/**
+ * Loads `/accounts/:id` before the page opens. An unknown account shows the not-found page, and the address bar shows
+ * the account's URL, also when the link was followed inside the app.
+ */
+export const accountResolver: ResolveFn<Account> = async (route, state) => {
   const router = inject(Router);
   const request = inject(AccountApi).get(Number(route.paramMap.get('id')));
   try {
     return await firstValueFrom(request);
   } catch (error) {
     if (error instanceof ApiError && error.kind === ApiErrorKind.NotFound) {
-      return new RedirectCommand(router.parseUrl(`/${PATHS.notFound}`), {
-        skipLocationChange: true,
-      });
+      return new RedirectCommand(router.parseUrl(`/${PATHS.notFound}`), { browserUrl: state.url });
     }
     throw error;
   }

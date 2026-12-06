@@ -26,7 +26,7 @@ export class BlockState {
   /** Defaults to "the value is an empty array". */
   readonly empty = input<boolean>();
   readonly emptyText = input('Nothing here yet.');
-  /** Number of skeleton lines while loading. */
+  /** Skeleton lines while loading (44px each): as many as fill the loaded block, so the page doesn't jump when it comes. */
   readonly rows = input(3);
 
   protected readonly content = contentChild.required(TemplateRef);
