@@ -116,3 +116,51 @@ Every point of the forms requirement is still met:
 
 - **Keyboard and screen readers:** everything is reachable by keyboard, arrow keys move between table rows, icon buttons have labels, and colour is never the only signal.
 - **Screen sizes:** desktop, tablet and phone, and the page never scrolls sideways.
+
+## 🤖 How it was built with AI
+
+Built with **Claude Code** as the coding agent. I set the direction, made the decisions and reviewed every step. The agent did the analysis, the code, the tests and the checks. The work followed a fixed loop:
+
+1. **📋 Requirements first.** The assignment PDF and the mockups were turned into [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md), the source of truth for scope. Every later step was checked against it.
+2. **🗄️ Data model.** The seed collections and every endpoint were designed before any UI ([`docs/DATA-MODEL.md`](docs/DATA-MODEL.md)), so the screens were built on a real API shape.
+3. **🏗️ Architecture and decisions.** [`ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`FEATURES.md`](docs/FEATURES.md) and [`DECISIONS.md`](docs/DECISIONS.md) record the layers, the behaviour of every block, the decisions taken, and the questions left open for me rather than for the agent.
+4. **🗺️ Roadmap.** [`ROADMAP.md`](docs/ROADMAP.md) splits the work into phases, each with a "done when" gate. It also lists what to cut first if time runs short.
+5. **📏 Rules for the agent.** [`CLAUDE.md`](CLAUDE.md) holds the conventions the agent must follow (layers, signals, theming, tests), and project skills turn the routine into commands:
+   - `verify`: lint, test, build and e2e before anything counts as done;
+   - `fsd-slice`: scaffolds a new slice;
+   - `spartan` and `angular-developer`: library and framework guidance.
+6. **🧭 Docs drive every task.** Before each task the agent re-read the project docs, so that every change followed the agreed architecture rather than its own guess. Tasks for planning and implementation came straight from them: the phase in `ROADMAP.md`, the block's behaviour in `FEATURES.md`, the constraints in `ARCHITECTURE.md` and `DECISIONS.md`.
+7. **🔁 One phase, one branch, one PR.** The agent implemented a phase and ran the checks, then I reviewed it; CI had to pass before merge.
+8. **🔍 Independent reviews.** After each phase, separate sub-agents reviewed the work without seeing the main agent's conclusions:
+   - architecture and patterns;
+   - needless complexity;
+   - test quality and test lifecycle;
+   - the diff against the assignment.
+
+   Each finding was checked against the code before it was fixed.
+
+9. **📐 Measured, not eyeballed.** UI was compared with the SVG mockups by measuring geometry (sizes, gaps, radii, glyph heights). Pages were then screenshotted with Playwright and swept at six widths, with automatic checks for overlapping text, clipped text and sideways scrolling.
+10. **📚 Current docs, not memory.** Angular 22 and spartan APIs were looked up in their current docs before use, rather than written from what the model remembered.
+
+## 📌 Status
+
+**✅ Done:** everything the assignment requires, apart from the hosted demo (below). Both screens, query-param state, lazy routes, the resolver and guard, interceptors, caching, optimistic writes with rollback, forms with async validation, charts, keyboard access, a responsive layout, unit and e2e tests, CI.
+
+**⚖️ Trade-offs and known gaps**
+
+- **Hosting:** not done yet. The demo link will be added here once the app and its mock API are deployed.
+- **No real authentication:** the token is a mock and the role is an in-memory switch, so a reload makes you an underwriter again. Keeping the role in localStorage was considered and rejected for the demo.
+- **Signal Forms instead of Reactive Forms:** a deliberate choice; see [Forms](#-forms-signal-forms-not-reactive-forms).
+- **Small differences from the mockups:**
+  - the score pill is 4px narrower;
+  - the trend labels sit 2px lower;
+  - the gauge value stays dark on yellow and green, for contrast;
+  - policy cards form an even grid, not the mockup's strip of cards of different widths.
+- **Caching:** the cache keys on the URL only, which is enough for a single-user mock API; a real one would also clear it when the user changes.
+
+**🔭 Next steps**
+
+1. Real authentication (OIDC) with roles from the token, and the cache cleared when the user signs out.
+2. A real backend in place of json-server, with server-side validation of every rule the forms check.
+3. Virtual scrolling for long tables, and server-side search across all accounts.
+4. Visual regression tests on the measured layouts, and error monitoring in production.
