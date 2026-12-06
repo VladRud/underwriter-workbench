@@ -1,7 +1,9 @@
 <!-- A column, so the inline-flex separator does not sit on a line of text. -->
 <header class="flex flex-col">
   <div class="page-container flex w-full flex-wrap items-center gap-6 py-6">
-    <p class="page-title grow">Hi {{ firstName }}, welcome! {{ tasksText() }}</p>
+    <p class="page-title grow">
+      Hi {{ firstName }}, welcome! <span [class.invisible]="!tasksLoaded()">{{ tasksText() }}</span>
+    </p>
     <!-- Deferred: the autocomplete and menu pull in the CDK overlay, which the first paint doesn't need. -->
     <!-- Search and avatar 12px apart, as on the mockup. -->
     <div class="flex max-w-full min-w-0 items-center gap-3">

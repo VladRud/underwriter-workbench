@@ -17,8 +17,7 @@ export class Header {
   protected readonly firstName = inject(AuthStore).user.firstName;
   private readonly openTasks = inject(TaskStore).openTasks;
 
-  protected readonly tasksText = computed(() => {
-    const count = this.openTasks();
-    return count === null ? '' : openTasksText(count);
-  });
+  /** Until the count comes, a hidden stand-in of the same length holds the line, so the page doesn't jump on a phone. */
+  protected readonly tasksText = computed(() => openTasksText(this.openTasks() ?? 10));
+  protected readonly tasksLoaded = computed(() => this.openTasks() !== null);
 }
