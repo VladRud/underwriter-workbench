@@ -79,6 +79,7 @@ src/
   - 401 when there is no `Authorization` header;
   - `GET /policies/check-unique`, which must be registered before the router;
   - default values for nested fields on `POST /accounts`.
+- In production it runs as a Vercel Function (`api/index.js`, `vercel.json`) with the data in memory, copied from `seed.json` (`docs/DECISIONS.md` 010).
 - Data rules:
   - ids are numbers;
   - money is a plain number in dollars, and percentages are numbers;
@@ -120,5 +121,4 @@ src/
 
 ## Open questions (don't decide alone)
 
-- Where the API is hosted in production. The front end goes to Vercel; options for the API are in `docs/DECISIONS.md`.
 - How the mock role is chosen and kept. For now it is an in-memory switch in the avatar menu; persisting it (e.g. in localStorage) was rejected. Revisit before phase 7.

@@ -9,11 +9,17 @@ const API_DELAY = Number(process.env.API_DELAY ?? 400);
 const dbFile = path.join(__dirname, process.env.DB_FILE ?? 'db.json');
 const seedFile = path.join(__dirname, 'seed.json');
 
+// On Vercel (docs/DECISIONS.md 010) the function can't write files, so the data lives in memory, copied from the seed.
+// shortcut: every function instance has its own copy, and it is back to the seed when the instance stops; move it to a
+// shared store (Redis) if two instances ever show different data.
+const onVercel = Boolean(process.env.VERCEL);
+
 // DB_RESET=1 starts from the seed every time (e2e); otherwise the data of the last run is kept.
-if (process.env.DB_RESET === '1' || !fs.existsSync(dbFile)) fs.copyFileSync(seedFile, dbFile);
+if (!onVercel && (process.env.DB_RESET === '1' || !fs.existsSync(dbFile)))
+  fs.copyFileSync(seedFile, dbFile);
 
 const server = jsonServer.create();
-const router = jsonServer.router(dbFile);
+const router = jsonServer.router(onVercel ? require('./seed.json') : dbFile);
 
 server.use(jsonServer.defaults({ static: path.join(__dirname, 'public') }));
 server.use(jsonServer.rewriter({ '/api/*': '/$1' }));
@@ -124,6 +130,11 @@ server.post('/accounts', (req, res, next) => {
 
 server.use(router);
 
-server.listen(PORT, () => {
-  process.stdout.write(`Mock API on http://localhost:${PORT}/api (delay ${API_DELAY} ms)\n`);
-});
+// Run directly, it listens; on Vercel, api/index.js exports it as the function.
+if (require.main === module) {
+  server.listen(PORT, () => {
+    process.stdout.write(`Mock API on http://localhost:${PORT}/api (delay ${API_DELAY} ms)\n`);
+  });
+}
+
+module.exports = server;
