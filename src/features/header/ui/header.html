@@ -2,7 +2,22 @@
 <header class="flex flex-col">
   <div class="page-container flex w-full flex-wrap items-center gap-6 py-6">
     <p class="page-title grow">
-      Hi {{ firstName }}, welcome! <span [class.invisible]="!tasksLoaded()">{{ tasksText() }}</span>
+      Hi {{ firstName }}, welcome!
+      <!-- The number sits in a two-digit slot before and after it loads, so the line wraps the same either way. -->
+      You have
+      <span class="inline-block min-w-[2ch] text-center">
+        @if (openTasks() !== null) {
+          {{ openTasks() }}
+        } @else {
+          <span hlmSkeleton variant="text" aria-hidden="true">00</span>
+        }
+      </span>
+      open
+      <!-- "task." is stacked on a hidden "tasks.", so the noun is always as wide and one task wraps like many. -->
+      <span class="inline-grid">
+        <span class="invisible col-start-1 row-start-1" aria-hidden="true">tasks.</span>
+        <span class="col-start-1 row-start-1">{{ tasksNoun(openTasks()) }}.</span>
+      </span>
     </p>
     <!-- Deferred: the autocomplete and menu pull in the CDK overlay, which the first paint doesn't need. -->
     <!-- Search and avatar 12px apart, as on the mockup. -->
