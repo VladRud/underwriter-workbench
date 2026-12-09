@@ -27,9 +27,7 @@ npm run api:reset   # put the seed data back
 
 A 3-minute walkthrough of both screens: a new account found on page 2 of My accounts, then charts, recommendations, a reply, and editing and adding policies on an account.
 
-[![Demo: the dashboard and an account, played at 2x](docs/demo/preview.webp)](https://underwriter-workbench.vercel.app/demo.mp4)
-
-The preview above plays at 2x. **[▶ Watch the full video at normal speed (3 min)](https://underwriter-workbench.vercel.app/demo.mp4)**
+https://github.com/user-attachments/assets/815d8861-f39f-4905-9c63-943ca6c0e4f0
 
 ## ✨ What it does
 
