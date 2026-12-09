@@ -23,6 +23,14 @@ npm run api:reset   # put the seed data back
 >
 > **Try a rollback** (locally). Stop the mock API and press **Apply** on a recommendation. The button shows _Applied_ at once, then goes back and a toast explains that the change failed.
 
+## 🎬 Demo
+
+A 3-minute walkthrough of both screens: a new account found on page 2 of My accounts, then charts, recommendations, a reply, and editing and adding policies on an account.
+
+[![▶ Watch the demo video](docs/demo/poster.jpg)](docs/demo/demo.mp4)
+
+**[▶ Watch the demo (3 min, MP4)](docs/demo/demo.mp4)**
+
 ## ✨ What it does
 
 **📊 Dashboard**
